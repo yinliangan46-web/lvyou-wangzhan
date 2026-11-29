@@ -19,8 +19,12 @@ function genSheet(c){
       });
       return a;
     },[]);
+    if(!ticket.length){
+      ticket=(c.landmarks||c.bLandmarks||[]).map(function(x){return {spot:x,open:'以现场公示为准',price:'见景区公示',reserve:'出行前线上确认',channel:'携程购票'};});
+    }
     hotel=(c.hotels||[]).map(function(h){return {area:h.name,level:h.area||h.highlight||'',price:h.price||''};});
     foods=(c.foods||[]).map(function(f){return {name:f.name,price:f.price||'',note:f.desc||''};});
+    if(!foods.length) foods=(c.bFoods||[]).map(function(f){return {name:f,price:'',note:'当地特色饮食'};});
     go=(c.transport||[]).filter(function(t){return /飞机|高铁|火车/.test(t.label||'');}).map(function(t){return t.label+'：'+t.value;});
     local=(c.transport||[]).filter(function(t){return !/飞机|高铁|火车/.test(t.label||'');}).map(function(t){return t.label+'：'+t.value;}).join('；')||'市内交通建议以地图导航为准。';
   } else {

@@ -108,10 +108,14 @@ function planData(name){
         return {n:t.activity||'', d:t.detail||'', t:[t.ticket,t.duration].filter(Boolean).join(' · ')};
       })};
     });
+    if(!dayGroups.length && (c.landmarks||c.bLandmarks||[]).length){
+      dayGroups=[{label:'当地概览', nodes:(c.landmarks||c.bLandmarks||[]).map(function(x){return {n:x,d:'当地代表性地标',t:''};})}];
+    }
     spots=dayGroups.reduce(function(a,g){return a.concat(g.nodes);},[]);
     var seenA={}; spots=spots.filter(function(n){return n.n&&!seenA[n.n]&&(seenA[n.n]=1);});
     extraSpotNames().forEach(function(x){ if(x&&!seenA[x]){seenA[x]=1;spots.push({n:x,d:'当地代表性景点',t:''});} });
     foods=(c.foods||[]).map(function(f){return {n:f.name,d:f.desc||'',p:f.price||''};});
+    if(!foods.length) foods=(c.bFoods||[]).map(function(f){return {n:f,d:'',p:''};});
     hotels=(c.hotels||[]).map(function(h){return {a:h.name,l:h.area||h.highlight||'',p:h.price||''};});
     traffic=(c.transport||[]).map(function(t){return t.label+'：'+t.value;});
   } else {

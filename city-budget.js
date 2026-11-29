@@ -9454,439 +9454,511 @@ window.CITY_BUDGET = {
   "spots": [["喀纳斯景区(门票,旺季)",160],["喀纳斯区间车",70],["禾木景区(门票)",50]]
  },
  "台北": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["台北101观景台", 135],
+   ["台北故宫博物院", 80],
+   ["中正纪念堂", 0],
+   ["士林夜市", 0],
+   ["西门町", 0]
+  ]
  },
  "新北": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["九份老街", 0],
+   ["淡水老街", 0],
+   ["十分瀑布", 0]
+  ]
  },
  "桃园": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["大溪老街", 0],
+   ["中坜夜市", 0],
+   ["虎头山", 0]
+  ]
  },
  "台中": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["高美湿地", 0],
+   ["逢甲夜市", 0],
+   ["彩虹眷村", 0],
+   ["审计新村", 0]
+  ]
  },
  "台南": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["赤崁楼", 11],
+   ["安平古堡", 0],
+   ["台南孔子庙", 0],
+   ["台南夜市", 0]
+  ]
  },
  "高雄": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["打狗英国领事馆", 22],
+   ["西子湾", 0],
+   ["旗津渡轮", 6],
+   ["美丽岛捷运站", 0],
+   ["驳二艺术特区", 0]
+  ]
  },
  "基隆": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["基隆庙口夜市", 0],
+   ["和平岛公园", 0],
+   ["中正公园", 0]
+  ]
  },
  "新竹": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["新竹市政府", 0],
+   ["新竹城隍庙", 0],
+   ["青草湖", 0]
+  ]
  },
  "嘉义": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["嘉义公园", 0],
+   ["文化路夜市", 0],
+   ["阿里山森林游乐区", 0]
+  ]
  },
  "香港岛": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["香港海洋公园", 500],
+   ["太平山缆车", 80],
+   ["维多利亚港", 0],
+   ["天星小轮", 0],
+   ["中环", 0]
+  ]
  },
  "九龙": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["香港迪士尼乐园", 620],
+   ["星光大道", 0],
+   ["庙街夜市", 0],
+   ["尖沙咀海滨", 0]
+  ]
  },
  "新界": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["大屿山", 0],
+   ["沙田城门河", 0],
+   ["元朗老街", 0]
+  ]
  },
  "澳门半岛": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["大三巴牌坊", 0],
+   ["澳门博物馆", 13],
+   ["议事亭前地", 0],
+   ["澳门旅游塔", 120],
+   ["妈阁庙", 0]
+  ]
  },
  "氹仔": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["官也街", 0],
+   ["龙环葡韵", 5],
+   ["威尼斯人贡多拉游船", 110],
+   ["巴黎人观景台", 34]
+  ]
  },
  "路环": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["路环渔村", 0],
+   ["黑沙海滩", 0],
+   ["圣方济各教堂", 0]
+  ]
  },
  "兴安盟": {
   "tier": "normal",
@@ -11571,497 +11643,593 @@ window.CITY_BUDGET = {
   "spots": [["邛海泸山",0],["泸沽湖",70],["螺髻山",65],["西昌卫星发射中心",0],["会理古城",0]]
  },
  "台湾": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["台北故宫博物院", 0],
+   ["垦丁大街", 0],
+   ["阿里山", 0],
+   ["日月潭", 0]
+  ]
  },
  "澳门": {
-  "tier": "normal",
+  "tier": "first",
   "abroad": false,
   "transport": [
-   250,
-   1000
+   400,
+   1500
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 220,
+   "comfort": 380,
+   "luxury": 650
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 70,
+   "comfort": 110,
+   "luxury": 180
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 40,
+   "comfort": 80,
+   "luxury": 140
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 30,
+   "comfort": 50,
+   "luxury": 90
   },
-  "spots": []
+  "spots": [
+   ["大三巴牌坊", 0],
+   ["议事亭前地", 0],
+   ["官也街", 0],
+   ["威尼斯人度假村", 0]
+  ]
  },
  "京都": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["清水寺", 20],
+   ["金阁寺", 25],
+   ["银阁寺", 50],
+   ["岚山竹林", 0],
+   ["伏见稻荷大社", 0]
+  ]
  },
  "大阪": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["大阪城天守阁", 60],
+   ["通天阁", 75],
+   ["海游馆", 115],
+   ["道顿堀", 0],
+   ["心斋桥", 0]
+  ]
  },
  "奈良": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["东大寺", 40],
+   ["春日大社", 0],
+   ["奈良公园", 0],
+   ["兴福寺国宝殿", 35]
+  ]
  },
  "北海道": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["白色恋人公园", 58],
+   ["札幌电视塔", 47],
+   ["小樽运河", 0],
+   ["大通公园", 0],
+   ["登别地狱谷", 0]
+  ]
  },
  "罗马": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["斗兽场", 145],
+   ["梵蒂冈博物馆", 155],
+   ["圣彼得大教堂", 0],
+   ["西班牙广场", 0],
+   ["万神殿", 0]
+  ]
  },
  "巴塞罗那": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["圣家堂", 205],
+   ["古埃尔公园", 140],
+   ["米拉之家", 195],
+   ["巴特罗之家", 195],
+   ["哥特区", 0]
+  ]
  },
  "纽约": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["自由女神像渡轮", 185],
+   ["帝国大厦", 330],
+   ["中央公园", 0],
+   ["时代广场", 0],
+   ["大都会博物馆", 0]
+  ]
  },
  "清迈": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["双龙寺", 6],
+   ["契迪龙寺", 10],
+   ["帕辛寺", 10],
+   ["塔佩门", 0],
+   ["周日夜市", 0]
+  ]
  },
  "新加坡": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["鱼尾狮公园", 0],
+   ["滨海湾花园双馆", 130],
+   ["圣淘沙入岛", 25],
+   ["环球影城", 410],
+   ["OCBC空中步道", 75]
+  ]
  },
  "悉尼": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["悉尼歌剧院导览", 235],
+   ["海港大桥步道", 0],
+   ["蓝山景观世界", 225],
+   ["邦迪海滩", 0],
+   ["塔龙加动物园", 220]
+  ]
  },
  "墨尔本": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["墨尔本动物园", 250],
+   ["菲利普岛企鹅归巢", 155],
+   ["皇家植物园", 0],
+   ["霍西尔巷涂鸦街", 0],
+   ["大洋路", 0]
+  ]
  },
  "奥克兰": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["天空塔", 215],
+   ["奥克兰博物馆", 130],
+   ["奥克兰海滨", 0],
+   ["使命湾", 0]
+  ]
  },
  "皇后镇": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["天空缆车", 250],
+   ["瓦卡蒂普湖", 0],
+   ["Tiki步道", 0],
+   ["箭镇", 0]
+  ]
  },
  "开罗": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["吉萨金字塔", 100],
+   ["大埃及博物馆", 250],
+   ["埃及博物馆", 80],
+   ["汗哈利利集市", 0]
+  ]
  },
  "伊斯坦布尔": {
-  "tier": "normal",
-  "abroad": false,
+  "tier": "abroad",
+  "abroad": true,
   "transport": [
-   250,
-   1000
+   2500,
+   6000
   ],
   "hotel": {
-   "budget": 160,
-   "comfort": 280,
-   "luxury": 460
+   "budget": 400,
+   "comfort": 700,
+   "luxury": 1200
   },
   "food": {
-   "budget": 50,
-   "comfort": 80,
-   "luxury": 130
+   "budget": 120,
+   "comfort": 180,
+   "luxury": 300
   },
   "ticket": {
-   "budget": 30,
-   "comfort": 60,
-   "luxury": 100
+   "budget": 80,
+   "comfort": 150,
+   "luxury": 260
   },
   "local": {
-   "budget": 20,
-   "comfort": 35,
-   "luxury": 60
+   "budget": 60,
+   "comfort": 100,
+   "luxury": 180
   },
-  "spots": []
+  "spots": [
+   ["圣索菲亚大教堂二楼", 195],
+   ["蓝色清真寺", 0],
+   ["托普卡帕宫", 405],
+   ["加拉塔塔", 180],
+   ["地下水宫", 0]
+  ]
  }
 };
 

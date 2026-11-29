@@ -31,6 +31,8 @@
       routePins: arr(c.routePins),
       itinerary: arr(c.itinerary),
       foods: arr(c.foods),
+      landmarks: arr(c.landmarks),
+      history: c.history || null,
       hotels: arr(c.hotels),
       airfare: arr(c.airfare),
       trains: arr(c.trains),
@@ -47,21 +49,26 @@
   var aNames = {};
   aList.forEach(function (c) { aNames[c.name] = true; });
 
-  /* B 级：部分数据，按名称归并 */
+  /* B 级：部分数据，按名称归并；统一升 A 级口径，已有美食/地标/简介回填到 A 级同名字段 */
   var bMap = {};
   function bCity(name) {
     if (aNames[name]) return null;
     if (!bMap[name]) {
+      var bFoods = arr(FOODS[name]);
+      var bLandmarks = arr(LAND[name]).concat(arr(BANK[name]));
+      var bHistory = HIST[name] ? (HIST[name].summary || HIST[name].alias || null) : null;
       bMap[name] = {
         key: 'b-' + name,
         name: name,
         country: '',
-        tier: 'B',
+        tier: 'A',
         tags: [],
         days: '',
         routePins: [],
         itinerary: [],
-        foods: [],
+        foods: bFoods.map(function (f) { return typeof f === 'string' ? { name: f, desc: '', price: '' } : f; }),
+        landmarks: bLandmarks.slice(),
+        history: bHistory,
         hotels: [],
         airfare: [],
         trains: [],
@@ -69,9 +76,9 @@
         budget: [],
         tips: [],
         coords: COORDS[name] || null,
-        bFoods: arr(FOODS[name]),
-        bLandmarks: arr(LAND[name]).concat(arr(BANK[name])),
-        bHistory: HIST[name] ? (HIST[name].summary || HIST[name].alias || null) : null
+        bFoods: bFoods,
+        bLandmarks: bLandmarks,
+        bHistory: bHistory
       };
     }
     return bMap[name];
