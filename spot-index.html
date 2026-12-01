@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>景点与美食总索引 · MYL</title>
+<meta name="description" content="全站点位总索引：一座城的景点、一条街的吃食，一个搜索框全找到，点进去是各自的真实档案。">
+<link rel="stylesheet" href="tokens.css?v=20261202d">
+<link rel="stylesheet" href="spot-index.css?v=20261202d">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<header class="si-nav" id="siNav">
+  <a class="si-brand" href="index.html"><strong>MYL</strong><span>景点与美食总索引</span></a>
+  <a class="si-back" href="workbench.html"><i class="fas fa-arrow-left"></i> 旅行工作室</a>
+</header>
+
+<section class="si-hero">
+  <div class="si-wrap">
+    <p class="myl-kicker">INDEX · 全站一个搜索框</p>
+    <h1>要找的那个点，先在这儿搜</h1>
+    <p class="si-lede">景点和吃食都在同一个索引里：搜地名、搜城市、搜省都行。每张卡上的数字来自站内坐标与实拍库，不是套话。</p>
+    <div class="si-search">
+      <i class="fas fa-magnifying-glass"></i>
+      <input id="siQ" type="search" placeholder="搜景点名、美食名、城市或省份，例如 南京博物院、缸炉烧饼、潮汕" autocomplete="off" enterkeyhint="search">
+      <button id="siClear" class="si-clear" aria-label="清空">×</button>
+    </div>
+    <div class="si-tabs" id="siTabs">
+      <button class="is-on" data-t="all">全部 <em id="siN-all">0</em></button>
+      <button data-t="spot">景点 <em id="siN-spot">0</em></button>
+      <button data-t="food">美食 <em id="siN-food">0</em></button>
+    </div>
+    <p class="si-stat" id="siStat"></p>
+  </div>
+</section>
+
+<main class="si-main">
+  <div class="si-wrap">
+    <div class="si-grid" id="siGrid"></div>
+    <div class="si-more" id="siMore"></div>
+  </div>
+</main>
+
+<footer class="si-foot">
+  <div class="si-wrap"><p>点位档案全部来自站内城市数据与坐标库；图片只在已核验的实拍里取，缺图会直说缺图。</p></div>
+</footer>
+
+<script src="province-data-all.js?v=20261202d"></script>
+<script src="city-landmarks.js?v=20261202d"></script>
+<script src="city-foods.js?v=20261202d"></script>
+<script src="city-poi-bank.js?v=20261202d"></script>
+<script src="city-spot-coords.js?v=20261120c"></script>
+<script src="city-hotspots.js?v=20261114b"></script>
+<script src="poi-img.js?v=20261202d"></script>
+<script src="spot-index.js?v=20261202d"></script>
+<script src="site-foot.js?v=20261202b"></script>
+</body>
+</html>

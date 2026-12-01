@@ -25,3 +25,4 @@ https://yinliangan46-web.github.io/lvyou-wangzhan/ar-viewer.html
 https://yinliangan46-web.github.io/lvyou-wangzhan/stamps.html
 https://yinliangan46-web.github.io/lvyou-wangzhan/album.html
 https://yinliangan46-web.github.io/lvyou-wangzhan/share.html
+spot-index.html

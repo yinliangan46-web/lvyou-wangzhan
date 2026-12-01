@@ -54,6 +54,7 @@
         {
           name: '点位详情',
           items: [
+            { n: '景点与美食总索引', d: '4184 个景点与吃食在一个搜索框里：搜名字、城市、省份都行，点开是这个点自己的档案——坐标、距市中心多远、有没有站内实拍。', h: 'spot-index.html', i: 'fa-magnifying-glass', c: 'ink', b: '新', bn: 'new' },
             { n: '景点 / 美食详情', d: '每个点位的四段式：一句话、为什么来、看什么、注意什么。', h: 'spot-detail.html', i: 'fa-location-dot', c: 'green', b: '核心' },
             { n: '公园看点详情', d: '75 条看点的实拍大图 + 现场读法，站哪里、什么时间、看什么细节。', h: 'park-spots.html', i: 'fa-camera-retro', c: 'green' },
             { n: '城市画像', d: '一座城的性格速写，帮你判断该用走马观花还是慢住两天。', h: 'portrait.html', i: 'fa-user-astronaut', c: 'sea' },
