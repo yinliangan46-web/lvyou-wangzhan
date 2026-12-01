@@ -14,16 +14,17 @@
             { n: '主题线路库', d: '按主题串好的线路，不是按城市。冰川、荒野、夜食、岛链这几类各自成库，适合"我想玩这个类型"。', h: 'themes.html', i: 'fa-layer-group', c: 'green' },
             { n: '环线旅行百科', d: '把一条大环线拆成天，讲清哪一段值、哪一段只是赶路。', h: 'loop-guide.html', i: 'fa-route', c: 'green' },
             { n: '城市旅行百科', d: '单座城市的完整读本：看点、吃、住、交通、周边，一页装完。', h: 'city-guide.html', i: 'fa-city', c: 'ink' },
-            { n: '国家公园百科', d: '19 座园的速览、地图、三条线路、交通住宿与须知。', h: 'npark-guide.html', i: 'fa-mountain-sun', c: 'green', b: '主入口' }
+            { n: '国家公园百科', d: '19 座园的速览、地图、三条线路、交通住宿与须知。', h: 'npark-guide.html', i: 'fa-mountain-sun', c: 'green', b: '主入口' },
+            { n: '夜市图鉴', d: '全国 345 处夜食点位，按省分组，缺图零。', h: 'night-market.html', i: 'fa-bowl-food', c: 'amber', b: '新', bn: 'new' }
           ]
         },
         {
-          name: '横向索引（新）',
+          name: '国家公园 · 三张附属表',
+          note: '这三张都是从 19 座国家公园里拆出来的索引，不是独立板块；先去国家公园百科定园，再来这里对号。',
           items: [
-            { n: '看点图鉴', d: '75 个公园看点摊在一页，按大区或按公园翻，标签可搜。', h: 'park-spots.html', i: 'fa-images', c: 'green', b: '新', bn: 'new' },
-            { n: '夜市图鉴', d: '全国 345 处夜食点位，按省分组，缺图零。', h: 'night-market.html', i: 'fa-bowl-food', c: 'amber', b: '新', bn: 'new' },
-            { n: '全站地图总览', d: '只画点不画线：城市、夜食、公园三类点落在同一张图上。', h: 'atlas.html', i: 'fa-map', c: 'sea', b: '新', bn: 'new' },
-            { n: '季节矩阵', d: '19 座公园 × 12 个月的热力表，一眼看出这个月该去哪座。', h: 'monthly.html', i: 'fa-calendar-days', c: 'sea', b: '新', bn: 'new' }
+            { n: '看点图鉴', d: '75 个公园看点摊在一页，按大区或按公园翻，标签可搜。', h: 'park-spots.html', i: 'fa-images', c: 'green', b: '附属', bn: 'sub' },
+            { n: '季节矩阵', d: '19 座公园 × 12 个月的热力表，一眼看出这个月该去哪座。', h: 'monthly.html', i: 'fa-calendar-days', c: 'sea', b: '附属', bn: 'sub' },
+            { n: '全站地图总览', d: '只画点不画线：城市、夜食、公园三类点落在同一张图上，用来判断"离得远不远"。', h: 'atlas.html', i: 'fa-map', c: 'sea', b: '附属', bn: 'sub' }
           ]
         },
         {
@@ -108,7 +109,8 @@
     var html = DATA.map(function (st) {
       var groups = st.groups.map(function (g) {
         return '<div class="wb-group">' +
-          '<div class="wb-gtitle">' + esc(g.name) + '</div>' +
+          '<div class="wb-gtitle">' + esc(g.name) +
+          (g.note ? '<span class="wb-gnote">' + esc(g.note) + '</span>' : '') + '</div>' +
           '<div class="wb-grid">' + g.items.map(card).join('') + '</div></div>';
       }).join('');
       return '<section class="wb-stage" id="' + st.id + '"><div class="wb-stage-inner">' +

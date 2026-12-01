@@ -118,3 +118,7 @@ a { color: inherit; text-decoration: none; }
   .wb-cname { font-size: 14px; }
   .wb-cdesc { font-size: 11.5px; -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* 附属表组的说明 */
+.wb-gnote { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 400; color: var(--ink-400, #8b918d); line-height: 1.7; }
+.wb-cbadge.is-sub { background: rgba(43, 91, 116, .12); color: #2b5b74; }

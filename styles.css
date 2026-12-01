@@ -190,6 +190,8 @@ ul {
 
 /* 分组标题只在抽屉（移动端）里出现 */
 .nav-group { display: none; }
+/* 附属入口：桌面端不进一级导航，只在抽屉里做子项 */
+.nav a.nav-sub { display: none; }
 
 .nav a {
     color: rgba(255, 255, 255, 0.85);
@@ -1875,6 +1877,18 @@ body.modal-open {
 
     /* 抽屉里取消下划线动画，改成左侧高亮条 */
     .nav a::after { display: none; }
+
+    /* 国家公园的附属页：缩进 + 小字，表明是子入口 */
+    .nav a.nav-sub {
+        display: block;
+        margin-left: 18px;
+        padding: 6px 12px 6px 10px;
+        font-size: 12.5px;
+        color: #6d766f !important;
+        border-left: 2px solid rgba(201, 160, 99, .35);
+        border-radius: 0 8px 8px 0;
+    }
+    .nav a.nav-sub:hover { background: #f4f7f4; color: #2c6450 !important; }
 
     .nav a.nav-mobile-only {
         display: block;

@@ -15,7 +15,10 @@
   var layers = { city: true, food: true, park: true };
   var z = 1, ox = 0, oy = 0;
 
-  var canvas, ctx, W = 0, H = 0, DPR = 1;
+  // 注意：canvas 必须在绑定事件之前取到，否则整段脚本会在 addEventListener 处中断
+  var canvas = document.getElementById('atCanvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var W = 0, H = 0, DPR = 1;
   var points = [];       // 当前视图的可点集合
   var hover = null;
 
@@ -96,7 +99,7 @@
         if (!inBox(p.lon, p.lat)) return;
         var s = project(p.lon, p.lat);
         if (s.x < -50 || s.x > W + 50 || s.y < -50 || s.y > H + 50) return;
-        ctx.fillStyle = 'rgba(86,132,158,.78)';
+        ctx.fillStyle = 'rgba(96,148,178,.8)';
         ctx.beginPath(); ctx.arc(s.x, s.y, 2.1, 0, 6.2832); ctx.fill();
         points.push({ x: s.x, y: s.y, p: p });
       });
@@ -107,8 +110,8 @@
         if (!inBox(p.lon, p.lat)) return;
         var s = project(p.lon, p.lat);
         if (s.x < -50 || s.x > W + 50 || s.y < -50 || s.y > H + 50) return;
-        ctx.fillStyle = 'rgba(215,154,52,.62)';
-        ctx.beginPath(); ctx.arc(s.x, s.y, 1.9, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = 'rgba(215,154,52,.5)';
+        ctx.beginPath(); ctx.arc(s.x, s.y, 1.6, 0, 6.2832); ctx.fill();
         points.push({ x: s.x, y: s.y, p: p });
       });
     }
@@ -139,7 +142,7 @@
 
   /* ---------- 命中 ---------- */
   function pick(mx, my) {
-    var best = null, dist = 11;
+    var best = null, dist = z > 2.5 ? 9 : 13;
     for (var i = 0; i < points.length; i++) {
       var d = Math.hypot(points[i].x - mx, points[i].y - my);
       if (d < dist) { dist = d; best = points[i]; }
@@ -210,6 +213,9 @@
   }, { passive: false });
 
   window.addEventListener('resize', resize);
+  // 布局稳定后再画一次，避免首帧拿到 0 宽
+  window.addEventListener('load', function () { if (canvas) resize(); });
+  setTimeout(function () { if (canvas) resize(); }, 260);
 
   /* ---------- 控件 ---------- */
   document.getElementById('atSwitch').addEventListener('click', function (e) {
@@ -260,7 +266,6 @@
   document.getElementById('cntPark').textContent = ALL.park.length;
   document.getElementById('atTotal').textContent = ALL.city.length + ALL.food.length + ALL.park.length;
 
-  canvas = document.getElementById('atCanvas');
-  ctx = canvas.getContext('2d');
+  if (!canvas || !ctx) return;
   resize();
 })();
