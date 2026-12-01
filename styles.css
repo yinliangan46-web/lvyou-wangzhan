@@ -2947,3 +2947,28 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
         padding: 52px 16px 88px;
     }
 }
+/* ========== MYL 国家公园板块 ========== */
+.npark-group-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 30px 0 16px;
+    color: var(--text);
+}
+.npark-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.npark-cover-ico {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.88);
+}
+.npark-tags {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+@media (max-width: 768px) {
+    .npark-group-title { margin: 22px 0 12px; }
+}

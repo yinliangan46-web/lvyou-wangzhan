@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2f6b4f" />
+    <title>国家公园百科 | MYL 旅行</title>
+    <meta name="description" content="MYL 国家公园百科：档案印象、地图方位、分级线路、交通住宿、出发须知与官方链接。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="city-guide.css?v=20261119a" />
+    <link rel="stylesheet" href="npark-guide.css?v=20261201c" />
+</head>
+<body>
+
+<nav class="cg-nav" id="npNav">
+    <a class="cg-brand" href="index.html#nparks" aria-label="返回 MYL 国家公园板块">
+        <strong>MYL</strong><span>Park Guide</span>
+    </a>
+    <div class="cg-links">
+        <a href="#npOverview">速览</a>
+        <a href="#npMap">地图</a>
+        <a href="#npPlan">线路</a>
+        <a href="#npStay">交通住宿</a>
+        <a href="#npTips">须知</a>
+        <a href="#npLinks">官方链接</a>
+    </div>
+</nav>
+
+<header class="cg-hero np-hero" id="npTop">
+    <div class="cg-hero-inner">
+        <p class="cg-kicker" id="npKicker">MYL 国家公园百科</p>
+        <h1 id="npTitle">国家公园</h1>
+        <p class="cg-sub" id="npSub"></p>
+        <div class="cg-chips" id="npChips"></div>
+        <div class="cg-hero-facts" id="npFacts"></div>
+    </div>
+</header>
+
+<main>
+    <section class="cg-sec" id="npOverview">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>公园速览</b> / 01</div>
+                <h2 id="npOvTitle">先花一分钟，建立整体印象</h2>
+                <p id="npOvDesc"></p>
+            </div>
+            <div class="cg-ov-grid">
+                <div class="cg-lead" id="npLead"></div>
+                <div class="cg-facts" id="npHighlights"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cg-sec cg-map-sec" id="npMap">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>地理方位</b> / 02</div>
+                <h2>先在地图上认清位置</h2>
+                <p>标注公园中心位置，境外底图采用全球可用的 Esri 街道图。</p>
+            </div>
+            <div class="cg-map-frame">
+                <div id="npMapBox" aria-label="国家公园地图"></div>
+                <div class="cg-map-hint">拖动查看 · 点标注看名称</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npPlan">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>分级线路</b> / 03</div>
+                <h2>三种走法，按体力与时间选</h2>
+                <p>从轻量半日到多日穿越，标注时长与难度；高难度线路务必结合当地向导与许可。</p>
+            </div>
+            <div class="cg-plan-cards" id="npPlanCards"></div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npStay">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>交通住宿</b> / 04</div>
+                <h2>怎么抵达、住在哪里</h2>
+            </div>
+            <div class="np-two-col">
+                <div class="np-panel">
+                    <h3><i class="fas fa-car-side"></i> 抵达与园内交通</h3>
+                    <p id="npTransport"></p>
+                </div>
+                <div class="np-panel">
+                    <h3><i class="fas fa-bed"></i> 住宿区域</h3>
+                    <p id="npLodging"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npTips">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>出发须知</b> / 05</div>
+                <h2>出发前把这几件事想好</h2>
+            </div>
+            <ul class="np-tips" id="npTipsList"></ul>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npPanorama">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>全景漫游</b> / 06</div>
+                <h2>全景 AR / 360 漫游</h2>
+                <p>全景素材与接入状态如下；未上线条目先以图文档案为准。</p>
+            </div>
+            <div class="np-pano" id="npPanoBox"></div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npLinks">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>官方链接</b> / 07</div>
+                <h2>前往官方渠道核实最新信息</h2>
+                <p>门票、开放时间、预约与许可以官方公示为准；本站不虚构票价与开放状态。</p>
+            </div>
+            <div class="np-links" id="npLinksBox"></div>
+        </div>
+    </section>
+</main>
+
+<footer class="cg-footer">
+    <a href="index.html#nparks">← 返回国家公园板块</a>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js?v=20261110za"></script>
+<script src="npark-data.js?v=20261201c"></script>
+<script src="npark-guide.js?v=20261201c"></script>
+</body>
+</html>

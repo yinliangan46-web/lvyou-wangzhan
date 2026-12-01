@@ -1,0 +1,55 @@
+/* MYL 国家公园详情页专属样式（容器类复用 city-guide.css） */
+
+.np-hero {
+    background: linear-gradient(150deg, #22503c 0%, #2f6b4f 50%, #4f8f6b 100%);
+    color: #fff;
+}
+.np-hero .cg-sub { color: rgba(255, 255, 255, 0.85); }
+.np-hero .cg-chip { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+.cg-fact-k { display: block; font-size: 12px; color: var(--cg-muted, #8b97a8); margin-bottom: 6px; }
+.cg-fact-v { display: block; font-family: var(--cg-serif, serif); font-size: 20px; font-weight: 600; line-height: 1.3; }
+
+.np-panel-title { font-size: 16px; margin: 0 0 12px; }
+.np-hl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.np-hl-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.7; color: #33414f; }
+.np-hl-list i { color: #2f6b4f; font-size: 8px; margin-top: 8px; }
+
+.np-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.np-panel { background: #fff; border: 1px solid var(--cg-line, #e6ecf0); border-radius: 16px; padding: 22px; }
+.np-panel h3 { font-size: 16px; margin: 0 0 12px; }
+.np-panel h3 i { color: #2f6b4f; margin-right: 8px; }
+.np-panel p { font-size: 14px; line-height: 1.8; color: #33414f; }
+
+.np-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.np-tips li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.7; color: #33414f; }
+.np-tips i { color: #2f6b4f; margin-top: 3px; }
+
+.np-plan-card { background: #fff; border: 1px solid var(--cg-line, #e6ecf0); border-radius: 16px; padding: 22px; }
+.np-plan-level { display: inline-block; font-size: 12px; font-weight: 600; color: #2f6b4f; background: #eaf3ee; border-radius: 50px; padding: 4px 12px; margin-bottom: 12px; }
+.np-plan-card h3 { font-size: 17px; margin: 0 0 8px; }
+.np-plan-card p { font-size: 14px; line-height: 1.75; color: #33414f; }
+.np-plan-meta { display: flex; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--cg-muted, #8b97a8); }
+.np-plan-meta i { margin-right: 6px; color: #2f6b4f; }
+
+.np-links { display: grid; gap: 14px; }
+.np-link-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #fff; border: 1px solid var(--cg-line, #e6ecf0); border-radius: 16px; padding: 20px 22px; text-decoration: none; color: inherit; transition: 0.2s; }
+.np-link-card:hover { border-color: #2f6b4f; transform: translateY(-2px); }
+.np-link-card b { display: block; font-size: 15px; }
+.np-link-card span { font-size: 12px; color: var(--cg-muted, #8b97a8); }
+.np-link-card i { color: #2f6b4f; }
+
+.np-pano { display: grid; gap: 16px; }
+.np-pano-card { background: #fff; border: 1px dashed var(--cg-line, #d7e2e8); border-radius: 16px; padding: 26px; text-align: center; }
+.np-pano-card i { font-size: 28px; color: #2f6b4f; margin-bottom: 12px; }
+.np-pano-card h3 { font-size: 16px; margin: 0 0 8px; }
+.np-pano-card p { font-size: 14px; line-height: 1.8; color: #33414f; max-width: 42em; margin: 0 auto; }
+
+.np-muted { color: var(--cg-muted, #8b97a8); font-size: 13px; }
+
+.cg-footer { padding: 30px 16px; text-align: center; }
+.cg-footer a { color: #2f6b4f; text-decoration: none; font-size: 14px; }
+
+@media (max-width: 768px) {
+    .np-two-col { grid-template-columns: 1fr; }
+}
