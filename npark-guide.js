@@ -71,20 +71,22 @@
 
   /* ---------------- 节点类型识别 ---------------- */
   var TYPE_RULES = [
-    { re: /营地|住宿|民宿|宾馆|酒店|度假村|营位|客栈/, icon: 'fa-campground', label: '住宿营位' },
-    { re: /码头|游船|竹筏|乘船|登船|渡|船/, icon: 'fa-ship', label: '乘船段' },
-    { re: /观兽|观鸟|物种|兽群|鸟|踪迹|保护站|管护|监测|样方|样线|观测点/, icon: 'fa-paw', label: '生态观测' },
-    { re: /寺|庙|塔|碑|文化|纪念|故居|遗址|古城|祠|宫$/, icon: 'fa-landmark', label: '人文点' },
-    { re: /观景|远眺|眺|视点|平台|窗口|草甸|平原|峡谷|河谷|峰|岭|顶|边缘|垭口/, icon: 'fa-binoculars', label: '观景点' },
-    { re: /步道|栈道|徒步|登山|阶梯|碎石|下撤|林道|穿越|环线|山麓|山脚|步廊/, icon: 'fa-person-hiking', label: '步行段' },
-    { re: /湖|河|溪|瀑|冰川|冰舌|冰洞|海|湾|湿地|泉|滩|湖面/, icon: 'fa-water', label: '水域' },
-    { re: /站|入口|门区|山门|停车场|游客中心|市区|县城|镇|村|集合|集合点|镇港|乡/, icon: 'fa-location-dot', label: '进出点' }
+    { re: /营地|营位|住宿|民宿|宾馆|酒店|度假村|客栈/, icon: 'fa-campground', label: '住宿营位' },
+    { re: /码头|游船|竹筏|乘船|登船|渡|船|急流|漂流/, icon: 'fa-ship', label: '乘船段' },
+    { re: /停车场|集合点|游客中心|入园|门区|山门|入口|起点|终点/, icon: 'fa-location-dot', label: '进出点' },
+    { re: /观兽|观鸟|物种|兽群|踪迹|保护站|管护|监测|样方|样线|观测点|辨识/, icon: 'fa-paw', label: '生态观测' },
+    { re: /片区|廊道|样段|林区|基地|景区/, icon: 'fa-route', label: '廊道片区' },
+    { re: /寺|庙|碑|文化|纪念|故居|古城|祠|宫$/, icon: 'fa-landmark', label: '人文点' },
+    { re: /观景|远眺|眺|视点|平台|窗口|草甸|平原|峡谷|河谷|峰|岭|顶|边缘|垭口|洞$|马斯维普|马瑟点|火山口/, icon: 'fa-binoculars', label: '观景点' },
+    { re: /步道|栈道|徒步|登山|阶梯|碎石|下撤|林道|穿越|环线|山麓|山脚|步廊|冰缝|冰上/, icon: 'fa-person-hiking', label: '步行段' },
+    { re: /湖|河|溪|瀑|冰川|冰舌|冰洞|海|湾|湿地|泉|滩/, icon: 'fa-water', label: '水域' },
+    { re: /镇|县城|市区|村|乡|玛多|珲春|卡通巴|卡拉法特|霍芬|玉树|曲麻莱/, icon: 'fa-city', label: '城镇补给' }
   ];
   function nodeType(name) {
     for (var i = 0; i < TYPE_RULES.length; i++) {
       if (TYPE_RULES[i].re.test(name)) return TYPE_RULES[i];
     }
-    if (name && name.length <= 4) return { icon: 'fa-city', label: '城镇补给' };
+    if (name && name.length <= 4 && /^(玛多|珲春|卡通巴|霍芬|卡拉法特)$/.test(name)) return { icon: 'fa-city', label: '城镇补给' };
     return { icon: 'fa-map-pin', label: '途经点' };
   }
 
@@ -113,6 +115,8 @@
 
   /* ---------------- 线路卡 + 节点时间轴 ---------------- */
   var planStore = [];
+  var NOTES = window.NPARK_NOTE || {};
+
   function renderPlans(p) {
     if (!p.routes || !p.routes.length) { $('npPlanCards').innerHTML = ''; return; }
     var ex = EXTRA[p.id] || {};
@@ -128,11 +132,13 @@
             var ty = nodeType(s);
             var flag = si === 0 ? '<span class="np-flag start">起点</span>'
               : (si === stops.length - 1 ? '<span class="np-flag end">终点</span>' : '');
+            var note = NOTES[s] || '';
             return '<div class="np-step">' +
               '<span class="np-step-no">' + (si + 1 < 10 ? '0' : '') + (si + 1) + '</span>' +
               '<div class="np-step-body">' +
                 '<span class="np-step-main"><span class="np-step-name">' + esc(s) + '</span>' + flag + '</span>' +
                 '<span class="np-step-sub"><span class="np-step-tag"><i class="fas ' + ty.icon + '"></i>' + ty.label + '</span></span>' +
+                (note ? '<span class="np-step-note">' + esc(note) + '</span>' : '') +
               '</div>' +
             '</div>';
           }).join('')
@@ -214,6 +220,7 @@
   function renderPanorama(p) {
     var pan = p.panorama || {};
     var box = $('npPanoBox');
+    mountParkVr(p);
     if (pan.provider === 'qianyun') {
       box.innerHTML = '<div class="np-pano-card"><i class="fas fa-panorama"></i><h3>国内全景（芊云全景）</h3>' +
         '<p>' + esc(pan.note || '全景素材待上线') + '。素材到位后将在此内嵌 360° 漫游。</p></div>';
@@ -223,6 +230,28 @@
         (pan.location ? '<p class="np-muted">坐标：' + esc(pan.location) + '</p>' : '') + '</div>';
     } else {
       box.innerHTML = '<div class="np-pano-card"><i class="fas fa-image"></i><p>全景待规划。</p></div>';
+    }
+  }
+
+  /* ---------------- 公园级实景云游 ---------------- */
+  var vrMounted = false;
+  function mountParkVr(p) {
+    if (vrMounted || !window.MYL_VR || !window.MYL_VR.mount) return;
+    var host = $('meMap');
+    if (!host) return;
+    vrMounted = true;
+    try {
+      var pbox = $('npPanoBox');
+      if (pbox) pbox.innerHTML = '';
+      window.MYL_VR.mount({
+        name: p.name,
+        city: (p.province || '').replace(/省$|自治区$|特别行政区$/g, ''),
+        gallery: [{ src: 'images/parks/' + encodeURIComponent(p.id) + '.jpg', label: '实拍', credit: 'MYL 公园档案实拍' }]
+      });
+    } catch (e) {
+      vrMounted = false;
+      var fb = $('npVrFallback');
+      if (fb) { fb.hidden = false; var im = $('npVrImg'); if (im) im.src = 'images/parks/' + encodeURIComponent(p.id) + '.jpg'; }
     }
   }
 

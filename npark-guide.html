@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="city-guide.css?v=20261119a" />
-    <link rel="stylesheet" href="npark-guide.css?v=20261202b" />
+    <link rel="stylesheet" href="npark-guide.css?v=20261202e" />
 </head>
 <body>
 
@@ -122,9 +122,13 @@
     <section class="cg-sec" id="npPanorama">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>全景漫游</b> / 06</div>
-                <h2>全景 AR / 360 漫游</h2>
-                <p>全景素材与接入状态如下；未上线条目先以图文档案为准。</p>
+                <div class="cg-eyebrow"><b>实景云游</b> / 06</div>
+                <h2>先在园里转一圈</h2>
+                <p>用公园实拍画面合成 360° 环视，可拖动、开陀螺仪与语音解说；有真实现场全景素材时自动优先使用，素材来源见画面下方。</p>
+            </div>
+            <div class="np-vr-host" id="meMap"></div>
+            <div class="np-vr-fallback" id="npVrFallback" hidden>
+                <img src="" alt="公园实拍" id="npVrImg" />
             </div>
             <div class="np-pano" id="npPanoBox"></div>
         </div>
@@ -150,6 +154,8 @@
 <script src="npark-data.js?v=20261202a"></script>
 <script src="npark-extra.js?v=20261202a"></script>
 <script src="npark-spot-data.js?v=20261202c"></script>
-<script src="npark-guide.js?v=20261202b"></script>
+<script src="npark-note-data.js?v=20261202e"></script>
+<script src="vr-guide.js?v=20261202e"></script>
+<script src="npark-guide.js?v=20261202e"></script>
 </body>
 </html>

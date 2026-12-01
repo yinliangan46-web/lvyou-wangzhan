@@ -285,3 +285,16 @@
 }
 .np-hl-card-body em { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-style: normal; font-size: 11px; color: var(--np-green, #2f6b4f); }
 .np-hl-card-body em i:last-child { margin-left: auto; opacity: .7; }
+
+/* 节点说明：这一段到底看什么 */
+.np-step-note {
+  display: block; margin-top: 7px; padding-left: 2px;
+  font-size: 11.5px; line-height: 1.72; color: #6b7a8d;
+  border-left: 2px solid rgba(47, 107, 79, .22);
+  padding-left: 10px;
+}
+
+/* 公园级实景云游 */
+.np-vr-host { margin-bottom: 10px; }
+.np-vr-host #meMap { height: 0; overflow: hidden; }
+.np-vr-fallback img { width: 100%; border-radius: 16px; margin-bottom: 14px; }
