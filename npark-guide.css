@@ -412,3 +412,7 @@
 
 .np-lg-all { margin-bottom: 2px; }
 .np-lg-dot.is-all { background: linear-gradient(90deg, #2f6b4f 0 33%, #c2703d 33% 66%, #3a5f9e 66% 100%); }
+
+/* 起点/终点：编号贴片填色，扫一眼知道从哪进、到哪收 */
+.np-node-pin.is-start b { background: var(--nc); color: #fff; }
+.np-node-pin.is-end b { background: #fff; color: var(--nc); border: 1px solid var(--nc); }

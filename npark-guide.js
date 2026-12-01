@@ -305,17 +305,19 @@
       pts.forEach(function (pt) {
         var num = (pt.si + 1 < 10 ? '0' : '') + (pt.si + 1);
         var ty = nodeType(pt.n);
+        var isEnd = pt.si === stops.length - 1;
+        var pinCls = 'np-node-pin' + (pt.approx ? ' is-approx' : '') + (pt.si === 0 ? ' is-start' : '') + (isEnd ? ' is-end' : '');
         var m = L.marker([pt.lat, pt.lng], {
           icon: L.divIcon({
             className: 'np-node',
-            html: '<span class="np-node-pin' + (pt.approx ? ' is-approx' : '') + '" style="--nc:' + color + '"><i></i><b>' + num + '</b></span>',
+            html: '<span class="' + pinCls + '" style="--nc:' + color + '"><i></i><b>' + num + '</b></span>',
             iconSize: [58, 20], iconAnchor: [5, 10]
           }),
           zIndexOffset: 300 - pt.si
         });
         m.bindPopup(
           '<b class="np-pop-name">' + num + ' · ' + esc(pt.n) + '</b>' +
-          '<span class="np-pop-type"><i class="fas ' + ty.icon + '"></i> ' + ty.label + ' · 线路 ' + (ri + 1) + (pt.approx ? ' · 位置示意' : '') + '</span>' +
+          '<span class="np-pop-type"><i class="fas ' + ty.icon + '"></i> ' + ty.label + ' · 线路 ' + (ri + 1) + (pt.approx ? ' · 沿线示意' : '') + '</span>' +
           (NOTES[pt.n] ? '<p>' + esc(NOTES[pt.n]) + '</p>' : ''),
           { maxWidth: 250, minWidth: 190 }
         );
@@ -460,7 +462,7 @@
     var shown = drawn.all.length;
     var txt = '共 ' + total + ' 个节点，' + shown + ' 个已上图';
     if (total - shown > 0) txt += '（' + (total - shown) + ' 个无公开坐标，未画线）';
-    txt += ' · 实心点为可定位点位，空心点为园区范围示意';
+    txt += ' · 实心点按公开资料定位，空心点沿线示意';
     el.textContent = txt;
   }
 
