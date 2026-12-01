@@ -117,6 +117,14 @@
   var planStore = [];
   var NOTES = window.NPARK_NOTE || {};
 
+
+  function navHref(overseas, lat, lng, name) {
+    var q = encodeURIComponent(name);
+    return overseas
+      ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng + '&q=' + q
+      : 'https://uri.amap.com/navigation?to=' + lng + ',' + lat + ',' + q + '&mode=car&callnative=1&coordinate=gaode';
+  }
+
   function renderPlans(p) {
     if (!p.routes || !p.routes.length) { $('npPlanCards').innerHTML = ''; return; }
     var ex = EXTRA[p.id] || {};
@@ -143,6 +151,14 @@
             '</div>';
           }).join('')
         : '<div class="np-step"><span class="np-step-no">–</span><div class="np-step-body"><span class="np-step-main"><span class="np-step-tag">节点序列整理中</span></span></div></div>';
+      var C = window.NPARK_COORD || {}, ov = p.region === 'world';
+      function navBtn(name, label, icon) {
+        if (!name) return '';
+        var cc = C[p.id + '|' + name];
+        if (!cc) return '';
+        return '<a class="np-route-nav" href="' + navHref(ov, cc[0], cc[1], name) + '" target="_blank" rel="noopener">' +
+          '<i class="fas ' + icon + '"></i>' + label + '</a>';
+      }
       return '<article class="np-route" data-kind="' + planKind(r) + '" data-i="' + i + '" style="--rc:' + c + '">' +
         '<div class="np-route-top">' +
           '<span class="np-route-lv"><i class="fas ' + KIND_META[planKind(r)].icon + '"></i>' + esc(r.level) + '</span>' +
@@ -155,6 +171,10 @@
           '<span><i class="fas fa-route"></i>' + (stops.length ? stops.length + ' 个节点' : '节点待补') + '</span>' +
           (stops.length ? '<button class="np-route-map" data-i="' + i + '" type="button"><i class="fas fa-map-location-dot"></i>地图上看这条</button>' : '') +
         '</div>' +
+        (stops.length ? '<div class="np-route-navs">' +
+          navBtn(stops[0], '导航到起点', 'fa-location-arrow') +
+          navBtn(stops[stops.length - 1], '导航到终点', 'fa-flag-checkered') +
+        '</div>' : '') +
         '<div class="np-track">' +
           '<div class="np-track-cap"><b>怎么走</b><span>· 节点顺序</span></div>' +
           stepsHtml +
@@ -318,7 +338,9 @@
         m.bindPopup(
           '<b class="np-pop-name">' + num + ' · ' + esc(pt.n) + '</b>' +
           '<span class="np-pop-type"><i class="fas ' + ty.icon + '"></i> ' + ty.label + ' · 线路 ' + (ri + 1) + (pt.approx ? ' · 沿线示意' : '') + '</span>' +
-          (NOTES[pt.n] ? '<p>' + esc(NOTES[pt.n]) + '</p>' : ''),
+          (NOTES[pt.n] ? '<p>' + esc(NOTES[pt.n]) + '</p>' : '') +
+          '<a class="np-pop-nav" href="' + navHref(p.region === 'world', pt.lat, pt.lng, pt.n) + '" target="_blank" rel="noopener">' +
+          '<i class="fas fa-diamond-turn-right"></i> 导航到这里' + (pt.approx ? '（示意位）' : '') + '</a>',
           { maxWidth: 250, minWidth: 190 }
         );
         m.addTo(g);
