@@ -338,6 +338,13 @@
         m.bindPopup(
           '<b class="np-pop-name">' + num + ' · ' + esc(pt.n) + '</b>' +
           '<span class="np-pop-type"><i class="fas ' + ty.icon + '"></i> ' + ty.label + ' · 线路 ' + (ri + 1) + (pt.approx ? ' · 沿线示意' : '') + '</span>' +
+          (function () {
+            var ph = (window.NPARK_PHOTO || {})[p.id + '|' + pt.n];
+            if (!ph) return '';
+            return '<a class="np-pop-shot" href="npark-spot.html?id=' + encodeURIComponent(ph.img) + '">' +
+              '<img src="images/parks/spots/' + encodeURIComponent(ph.img) + '.jpg" alt="' + esc(ph.name) + ' 实拍" loading="lazy" />' +
+              '<span class="np-pop-shot-cap"><em>' + esc(ph.name) + '</em><i>' + esc(ph.credit) + '</i></span></a>';
+          })() +
           (NOTES[pt.n] ? '<p>' + esc(NOTES[pt.n]) + '</p>' : '') +
           '<a class="np-pop-nav" href="' + navHref(p.region === 'world', pt.lat, pt.lng, pt.n) + '" target="_blank" rel="noopener">' +
           '<i class="fas fa-diamond-turn-right"></i> 导航到这里' + (pt.approx ? '（示意位）' : '') + '</a>',
