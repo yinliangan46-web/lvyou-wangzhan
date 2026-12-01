@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>夜市图鉴 · 全国 349 处夜食点位 | MYL 旅行</title>
+    <meta name="description" content="MYL 夜市图鉴：全国 340 余座城市的夜市、美食街、小吃街与集市点位，按省份归集，配实拍或示意图，可一键进入点位详情。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="night-market.css?v=20261201a" />
+</head>
+<body class="nm-body">
+
+<nav class="nm-nav">
+    <a class="nm-brand" href="index.html" aria-label="返回 MYL 旅行首页">
+        <strong>MYL</strong><span>Night Market</span>
+    </a>
+    <div class="nm-links">
+        <a href="index.html#china">国内游</a>
+        <a href="npark-guide.html?park=yellowstone">国家公园</a>
+        <a href="index.html#planner">AI 定制</a>
+    </div>
+</nav>
+
+<header class="nm-hero">
+    <div class="nm-hero-inner">
+        <p class="nm-kicker">Night Market Atlas · 夜食图鉴</p>
+        <h1>夜市<em>一条街，就是一座城的深夜</em></h1>
+        <p class="nm-lead">
+            把散落在全国城市里的夜市、美食街、小吃街和集市收进一张图鉴：按省份归集，点开就是这条街的照片与详情。
+            从台北士林到喀什环疆，从兰州正宁路到都匀石板街，晚饭之后的那两个小时，才是本地人真正的生活现场。
+        </p>
+        <div class="nm-stats" id="nmStats"></div>
+    </div>
+</header>
+
+<div class="nm-bar">
+    <div class="nm-bar-in">
+        <div class="nm-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input id="nmSearchInput" type="search" placeholder="搜城市或夜市名" aria-label="搜索夜市" />
+        </div>
+        <div class="nm-chips" id="nmChips" role="group" aria-label="按省份筛选"></div>
+    </div>
+</div>
+
+<main class="nm-main" id="nmMain">
+    <p class="nm-empty">正在整理夜市清单…</p>
+</main>
+
+<footer class="nm-foot">
+    <div class="nm-foot-in">
+        <a class="nm-back" href="index.html"><i class="fas fa-arrow-left"></i> 回到 MYL 旅行首页</a>
+        <p>
+            数据来自站内城市点位库，共 349 处夜市 / 美食街 / 集市，覆盖 342 座城市与地区。
+            配图分两类：标有<b>「示意图」</b>角标的，是同省或同大区同类夜市的照片，用来说明这一带夜市的氛围与形制，并非该条街的实拍；
+            没有角标的，是该点位能找到的可核验实拍图。
+        </p>
+        <p>
+            夜市营业时间、摊位变动频繁，出发前建议再查一次当地公告。点位详情可点卡片进入，或在
+            <a href="index.html#planner">AI 行程</a>里直接加进某一天的晚饭。
+        </p>
+    </div>
+</footer>
+
+<script src="province-data-all.js"></script>
+<script src="city-hotspots.js"></script>
+<script src="poi-img.js?v=20261201f"></script>
+<script src="night-market.js?v=20261201a"></script>
+</body>
+</html>
