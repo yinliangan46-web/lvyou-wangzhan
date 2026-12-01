@@ -132,6 +132,84 @@ function planData(name){
   return {spots:spots,foods:foods,hotels:hotels,traffic:traffic,dayGroups:dayGroups,flight:flight,train:train,ctrip:'https://you.ctrip.com',hotelsUrl:hotelsUrl,isA:isA};
 }
 
+/* ============ AI 行程助手：同一趟行程内餐食不重复 + 每日补排午晚餐 ============ */
+var MEAL_RE=/午餐|晚餐|早餐|夜宵|下午茶|小吃|招牌菜|特色菜|美食|饮品/;
+var MEAL_SLOT_RE=/^(午餐|晚餐|早餐|夜宵|下午茶)/;
+function mealCoreName(node){
+  var raw=String(node.n||'');
+  return raw.replace(/^(午餐|晚餐|早餐|夜宵|下午茶|小吃|招牌菜|特色菜|美食|饮品)\s*[·:：\-]?\s*/,'')
+    .replace(/一带|人均|¥[\d\-/人]*|[\d\-/人]*元?\/人/g,'').trim();
+}
+/* 按天节点里的午/晚/夜宵等餐食：同一道菜本行程只上一次，重复则换本城/全局库未用过的菜；
+   当天缺午餐/晚餐时，从未用过的菜池里补排，跨城一日游当天不补。必须在 rebalanceDays 之后调用，
+   否则餐食节点会被景点均衡重构丢掉。 */
+function dedupeMealNodes(days, foods, city){
+  if(!days||!days.length) return days;
+  var used={};
+  var pool=(foods||[]).map(function(f){return f.n;}).filter(Boolean);
+  var local=(window.CITY_FOODS||{})[city]||[];
+  /* 全局美食池：本城耗尽后兜底取其他城市名菜，避免连日回退重复 */
+  var globalPool=[], gSeen={};
+  Object.keys(window.CITY_FOODS||{}).forEach(function(c){
+    (window.CITY_FOODS[c]||[]).forEach(function(n){
+      if(n&&!gSeen[n]){gSeen[n]=1;globalPool.push(n);}
+    });
+  });
+  var pi=0, li=0, gi=0;
+  function nextUnused(){
+    while(pi<pool.length){var n=pool[pi++]; if(n&&!used[n])return n;}
+    while(li<local.length){var n2=local[li++]; if(n2&&!used[n2])return n2;}
+    while(gi<globalPool.length){var n3=globalPool[gi++]; if(n3&&!used[n3])return n3;}
+    return null;
+  }
+  function mark(n){ if(n) used[n]=1; }
+  days.forEach(function(g){
+    g.nodes=g.nodes||[];
+    var hasLunch=false, hasDinner=false;
+    /* 第一轮：识别现有餐食节点，重复的换成未用过的菜 */
+    g.nodes.forEach(function(node){
+      if(!node||!node.n) return;
+      var slot=String(node.n).match(MEAL_SLOT_RE);
+      if(!MEAL_RE.test(node.n) && !MEAL_RE.test(node.d||'')) return;
+      var core=mealCoreName(node);
+      if(!core) return;
+      if(slot){
+        if(slot[1]==='午餐'||slot[1]==='早餐'||slot[1]==='下午茶') hasLunch=true;
+        if(slot[1]==='晚餐'||slot[1]==='夜宵') hasDinner=true;
+      }
+      if(used[core]){
+        var rep=nextUnused();
+        if(rep){
+          mark(rep);
+          node.n=(slot?slot[1]+' · ':'')+rep;
+          node.d='';
+        }
+      } else { mark(core); }
+    });
+    /* 第二轮：本地天缺午餐/晚餐则补排；跨城一日游当天不补 */
+    if(!/跨城/.test(g.label||'')){
+      if(!hasLunch){
+        var l=nextUnused();
+        if(l){ mark(l); g.nodes.push({n:'午餐 · '+l, d:'当地特色午餐，就近餐厅用餐', t:''}); }
+      }
+      if(!hasDinner){
+        var d=nextUnused();
+        if(d){ mark(d); g.nodes.push({n:'晚餐 · '+d, d:'当地特色晚餐，建议尝本地风味', t:''}); }
+      }
+    }
+  });
+  return days;
+}
+/* 美食推荐清单按菜名去重，同一道菜不重复列出 */
+function dedupeFoods(foods){
+  var seen={}, out=[];
+  (foods||[]).forEach(function(f){
+    var n=(f&&(f.n||f.name))||'';
+    if(n&&!seen[n]){seen[n]=1;out.push(f);}
+  });
+  return out;
+}
+
 /* ============ 行程组装：天数严格对齐 + 跨城景点 + 兜底补齐 ============ */
 var curExcursions=[];
 
@@ -247,7 +325,10 @@ function rebalanceDays(days, poolSpots, reqDays, cityName){
 }
 
 function ruleData(pd, name, reqDays){
-  return {days:rebalanceDays(buildDayGroups(pd, reqDays, curExcursions, name), pd.spots, reqDays, name), foods:pd.foods, hotels:pd.hotels, traffic:pd.traffic};
+  var raw=buildDayGroups(pd, reqDays, curExcursions, name);
+  var days=rebalanceDays(raw, pd.spots, reqDays, name);
+  days=dedupeMealNodes(days, pd.foods, name);
+  return {days:days, foods:dedupeFoods(pd.foods), hotels:pd.hotels, traffic:pd.traffic};
 }
 
 /* ============ 行程动态报价表：按本行程节点 + 城市三档基准累加 ============ */
@@ -393,8 +474,9 @@ function llmGenerate(name,c,pd,reqDays,cb,fromTune,tuneText,rawText){
       j.days=j.days.slice(0,reqDays);
       while(j.days.length<reqDays)j.days.push({label:'Day X · 自由深度', nodes:[{n:'自由活动', d:'慢节奏补充一天，逛吃为主。', t:''}]});
       j.days=rebalanceDays(j.days, pd.spots, reqDays, name);
+      j.days=dedupeMealNodes(j.days, pd.foods, name);
       j.days.forEach(function(g,i){g.label='Day '+(i+1)+' · '+String(g.label||'行程').replace(/^Day\s*\d+\s*(?:·\s*)?/,'').replace(/^·\s*/,'');});
-      j.foods=(j.foods&&j.foods.length?j.foods:pd.foods).map(function(f){return {n:f.n||f.name||'', d:f.d||f.desc||'', p:f.p||f.price||''};});
+      j.foods=dedupeFoods((j.foods&&j.foods.length?j.foods:pd.foods).map(function(f){return {n:f.n||f.name||'', d:f.d||f.desc||'', p:f.p||f.price||''};}));
       j.hotels=(j.hotels&&j.hotels.length?j.hotels:pd.hotels).map(function(h){return {a:h.a||h.name||'', l:h.l||h.area||'', p:h.p||h.price||''};});
       j.traffic=(j.traffic&&j.traffic.length)?j.traffic.map(String):pd.traffic;
       cb(true,j);

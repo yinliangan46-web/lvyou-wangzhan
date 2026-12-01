@@ -569,6 +569,59 @@
         return foods[(i || 0) % foods.length].name;
     }
 
+    /* 同一行程内，同城午/晚餐不重复：先轮取本地未上过的菜；本地菜单用完后，
+       再从全局美食池挑一道本行程还没出现过的菜兜底，避免连日重复。 */
+    var mealUsed = {};
+    var mealAllUsed = null;
+    var mealPoolCache = null;
+    function resetMealUsed() { mealUsed = {}; mealAllUsed = new Set(); }
+    function mealPool() {
+        if (mealPoolCache) return mealPoolCache;
+        var pool = [], seen = new Set();
+        Object.keys(window.CITY_FOODS || {}).forEach(function (c) {
+            (window.CITY_FOODS[c] || []).forEach(function (n) {
+                if (n && !seen.has(n)) { seen.add(n); pool.push(n); }
+            });
+        });
+        Object.keys(CATALOG || {}).forEach(function (c) {
+            var cat = CATALOG[c]; if (!cat || !cat.items) return;
+            cat.items.forEach(function (it) {
+                if ((it.cat || []).indexOf('food') >= 0 && !/街|巷|夜市|市场|古镇|古城|广场|一带/.test(it.name) && !seen.has(it.name)) {
+                    seen.add(it.name); pool.push(it.name);
+                }
+            });
+        });
+        mealPoolCache = pool;
+        return pool;
+    }
+    function mealFood(city) {
+        var arr = (window.CITY_FOODS || {})[city] || [];
+        if (!arr.length) {
+            var cat = CATALOG[city];
+            var fs = cat ? cat.items.filter(function (it) {
+                return (it.cat || []).indexOf('food') >= 0 && !/街|巷|夜市|市场|古镇|古城|广场|一带/.test(it.name);
+            }) : [];
+            if (!fs.length && cat) fs = cat.items.filter(function (it) { return (it.cat || []).indexOf('food') >= 0; });
+            arr = fs.map(function (x) { return x.name; });
+        }
+        mealUsed[city] = mealUsed[city] || new Set();
+        if (!mealAllUsed) mealAllUsed = new Set();
+        var pick = null;
+        var unused = arr.filter(function (n) { return !mealUsed[city].has(n); });
+        if (unused.length) {
+            pick = unused[0];
+        } else {
+            var pool = mealPool();
+            var fallback = pool.filter(function (n) { return !mealAllUsed.has(n); });
+            if (fallback.length) pick = fallback[0];
+            else if (pool.length) pick = pool[0];
+            else pick = city + '特色小吃';
+        }
+        mealUsed[city].add(pick);
+        mealAllUsed.add(pick);
+        return pick;
+    }
+
     function buildPlan() {
         if (state.loop) {
             var lp = (window.LOOP_ROUTES || []).filter(function (x) { return x.id === state.loop.id; })[0];
@@ -578,6 +631,7 @@
         if (state.baseCity && CATALOG[state.baseCity]) return buildBaseTripPlan();
         var cities = state.cities.filter(function (c) { return CATALOG[c]; });
         if (!cities.length) return null;
+        resetMealUsed();
 
         var nDays = clamp(Math.max(state.days, cities.length), 1, 20);
         var picks = {};
@@ -677,10 +731,13 @@
                         desc: poiDesc(city, p),
                         poi: p
                     });
-                    if (i === 0) blocks.push({
-                        time: '12:30', type: 'meal', title: '午餐 · ' + lunchName(city),
-                        food: foodOf(city, 0), city: city
-                    });
+                    if (i === 0) {
+                        var lf = mealFood(city);
+                        blocks.push({
+                            time: '12:30', type: 'meal', title: '午餐 · ' + lf + '一带 · 人均 ¥45-70',
+                            food: lf, city: city
+                        });
+                    }
                 });
                 /* 单景点日：午餐后接着续游同一景点，不空下午 */
                 if (poiArr.length === 1) {
@@ -690,9 +747,10 @@
                         poi: poiArr[0]
                     });
                 }
+                var df = mealFood(city);
                 blocks.push({
-                    time: '18:30', type: 'meal', title: '晚餐 · ' + dinnerName(city),
-                    food: foodOf(city, 1), city: city
+                    time: '18:30', type: 'meal', title: '晚餐 · ' + df + ' · 人均 ¥60-100',
+                    food: df, city: city
                 });
                 var lastPoi = poiArr[poiArr.length - 1];
                 blocks.push({
@@ -703,12 +761,13 @@
                 });
                 if (!poiArr.length) {
                     var spare = CATALOG[city].items.filter(function (it) { return picks[city].indexOf(it.name) < 0; })[0];
+                    var df0 = mealFood(city);
                     blocks = [
                         {
                             time: '10:00', type: 'free', title: city + '深度漫游 · 自由活动',
                             desc: '睡到自然醒，逛老城 / 咖啡馆 / 补拍照片' + (spare ? '；如果还想玩，可以去「' + spare.name + '」' : '')
                         },
-                        { time: '18:30', type: 'meal', title: '晚餐 · ' + dinnerName(city), food: foodOf(city, 1), city: city },
+                        { time: '18:30', type: 'meal', title: '晚餐 · ' + df0 + ' · 人均 ¥60-100', food: df0, city: city },
                         { time: '21:00', type: 'hotel', title: '入住 · ' + city + '市中心', hotelCity: city }
                     ];
                 }
@@ -765,6 +824,7 @@
        不另立城市段。大本营未点名景点时，由引擎补本地代表景点兜底。 */
     function buildBaseTripPlan() {
         var base = state.baseCity;
+        resetMealUsed();
         var nDays = clamp(Math.max(state.days, 1), 1, 20);
         var trips = (state.dayTrips || []).filter(function (t) {
             return CATALOG[t.city] && CATALOG[t.city].items.some(function (i) { return i.name === t.poi; });
@@ -816,7 +876,8 @@
                     ticket += ticketOf(item.name);
                     ticketSum += ticketOf(item.name);
                     blocks.push({ time: '10:30', type: 'poi', title: item.name, desc: poiDesc(trip.city, item), poi: item });
-                    blocks.push({ time: '12:30', type: 'meal', title: '午餐 · ' + lunchName(trip.city), food: foodOf(trip.city, 0), city: trip.city });
+                    var tlf = mealFood(trip.city);
+                    blocks.push({ time: '12:30', type: 'meal', title: '午餐 · ' + tlf + '一带 · 人均 ¥45-70', food: tlf, city: trip.city });
                     blocks.push({ time: '14:00', type: 'poi', title: '午后续游 · ' + item.name, desc: '餐后接着逛，补完上午没走到的角落', poi: item });
                 }
                 blocks.push({
@@ -824,7 +885,8 @@
                     title: '返程 · 回' + base,
                     desc: '游玩结束返回大本营，当晚仍住' + base + '，不另换酒店'
                 });
-                blocks.push({ time: '18:30', type: 'meal', title: '晚餐 · ' + dinnerName(base), food: foodOf(base, 1), city: base });
+                var bdf = mealFood(base);
+                blocks.push({ time: '18:30', type: 'meal', title: '晚餐 · ' + bdf + ' · 人均 ¥60-100', food: bdf, city: base });
                 blocks.push({
                     time: '21:00', type: 'hotel', title: '入住 · ' + base + '大本营',
                     desc: '参考价 ¥' + hotelPrice(base) + '/晚（双床）· 全程不换酒店', hotelCity: base
@@ -840,7 +902,8 @@
                         title: item.name, desc: poiDesc(base, item), poi: item
                     });
                     if (bi === 0) {
-                        blocks.push({ time: '12:30', type: 'meal', title: '午餐 · ' + lunchName(base), food: foodOf(base, 0), city: base });
+                        var blf = mealFood(base);
+                        blocks.push({ time: '12:30', type: 'meal', title: '午餐 · ' + blf + '一带 · 人均 ¥45-70', food: blf, city: base });
                     }
                 });
                 for (var bd = 1; bd < todayBase.length; bd++) {
@@ -857,7 +920,8 @@
                         desc: '住在大本营，睡到自然醒；可自行逛老城 / 咖啡馆 / 周边，未额外安排推荐景点。'
                     });
                 }
-                blocks.push({ time: '18:30', type: 'meal', title: '晚餐 · ' + dinnerName(base), food: foodOf(base, 1), city: base });
+                var bdf2 = mealFood(base);
+                blocks.push({ time: '18:30', type: 'meal', title: '晚餐 · ' + bdf2 + ' · 人均 ¥60-100', food: bdf2, city: base });
                 blocks.push({
                     time: '21:00', type: 'hotel', title: '入住 · ' + base + '市中心',
                     desc: '参考价 ¥' + hotelPrice(base) + '/晚（双床）· 可查携程实时房价', hotelCity: base
@@ -927,6 +991,7 @@
     }
 
     function buildLoopPlan(loop) {
+        resetMealUsed();
         var fallbackCity = loopCityOf(loop.mapPoints[0] && loop.mapPoints[0].name, '西宁') || '西宁';
         var byDay = {};
         (loop.mapPoints || []).forEach(function (p) {
@@ -974,7 +1039,7 @@
                 return {
                     time: t.time || '', type: type, title: act, desc: desc.join(' · '),
                     hotelCity: type === 'hotel' ? city : null,
-                    food: type === 'meal' ? foodOf(city, /晚餐/.test(act) ? 1 : 0) : '',
+                    food: type === 'meal' ? mealFood(city) : '',
                     city: type === 'meal' ? city : ''
                 };
             });
