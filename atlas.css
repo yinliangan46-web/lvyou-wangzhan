@@ -93,3 +93,16 @@ a { color: inherit; text-decoration: none; }
   .at-canvas-wrap { height: 62vh; }
   .at-legend { left: 18px; right: auto; bottom: 34px; }
 }
+
+/* 测距 */
+.at-mbtn { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); }
+.at-mbtn.is-on { background: var(--sand-500); color: #12202a; font-weight: 600; border-color: transparent; }
+.at-measure {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 25;
+  display: flex; flex-direction: column; gap: 2px; align-items: center;
+  background: rgba(11,17,22,.94); border: 1px solid rgba(201,160,99,.45);
+  padding: 8px 16px; border-radius: 10px; max-width: min(88vw, 420px); text-align: center;
+}
+.at-measure b { font-size: 15px; color: #fff; font-variant-numeric: tabular-nums; }
+.at-measure span { font-size: 11.5px; color: rgba(255,255,255,.62); }
+.at-measure em { font-style: normal; font-size: 10.5px; color: rgba(255,255,255,.4); line-height: 1.6; }

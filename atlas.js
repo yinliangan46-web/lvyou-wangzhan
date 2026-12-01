@@ -13,6 +13,8 @@
 
   var view = 'china';
   var layers = { city: true, food: true, park: true };
+  var measuring = false;      // 测距模式
+  var mpts = [];              // 已点的两个点
   var z = 1, ox = 0, oy = 0;
 
   // 注意：canvas 必须在绑定事件之前取到，否则整段脚本会在 addEventListener 处中断
@@ -132,6 +134,8 @@
       });
     }
 
+    if (measuring) drawMeasure();
+
     // hover 高亮
     if (hover) {
       ctx.strokeStyle = 'rgba(201,160,99,.9)';
@@ -195,7 +199,17 @@
   });
   canvas.addEventListener('pointerup', function (e) {
     dragging = false;
-    if (moved < 6) go(pick(e.offsetX, e.offsetY));
+    if (moved >= 6) return;
+    var pt = pick(e.offsetX, e.offsetY);
+    if (measuring) {
+      if (!pt) return;
+      if (mpts.length >= 2) mpts = [];
+      mpts.push(pt.p);
+      measurePanel();
+      draw();
+      return;
+    }
+    go(pt);
   });
   canvas.addEventListener('pointerleave', function () {
     dragging = false; hover = null; document.getElementById('atTip').hidden = true; draw();
@@ -216,6 +230,47 @@
   // 布局稳定后再画一次，避免首帧拿到 0 宽
   window.addEventListener('load', function () { if (canvas) resize(); });
   setTimeout(function () { if (canvas) resize(); }, 260);
+
+  /* ---------- 测距 ---------- */
+  function distKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function drawMeasure() {
+    if (mpts.length < 2) return;
+    var p1 = project(mpts[0].lon, mpts[0].lat);
+    var p2 = project(mpts[1].lon, mpts[1].lat);
+    ctx.strokeStyle = 'rgba(201,160,99,.92)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    ctx.setLineDash([]);
+    [p1, p2].forEach(function (p) {
+      ctx.strokeStyle = 'rgba(201,160,99,.95)';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 6.2832); ctx.stroke();
+    });
+  }
+
+  function measurePanel() {
+    var box = document.getElementById('atMeasure');
+    if (!box) return;
+    if (!measuring) { box.hidden = true; return; }
+    box.hidden = false;
+    if (mpts.length === 0) { box.innerHTML = '<b>测距</b><span>点第一个点</span>'; return; }
+    if (mpts.length === 1) { box.innerHTML = '<b>' + esc2(mpts[0].name) + '</b><span>再点第二个点</span>'; return; }
+    var km = distKm(mpts[0], mpts[1]);
+    var hrs = km / 72;
+    box.innerHTML = '<b>' + num2(km) + ' km</b>' +
+      '<span>' + esc2(mpts[0].name) + ' → ' + esc2(mpts[1].name) + '</span>' +
+      '<em>直线距离；驾车按 72 km/h 粗估约 ' + (hrs < 1 ? Math.round(hrs * 60) + ' 分钟' : hrs.toFixed(1) + ' 小时') + '，不含山路与绕行</em>';
+  }
+
+  function esc2(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function num2(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   /* ---------- 控件 ---------- */
   document.getElementById('atSwitch').addEventListener('click', function (e) {
@@ -259,6 +314,26 @@
     hover = { x: s.x, y: s.y, p: hit };
     draw();
   });
+
+  var tools = document.querySelector('.at-tools-inner');
+  if (tools) {
+    var mbtn = document.createElement('button');
+    mbtn.type = 'button';
+    mbtn.className = 'at-sbtn at-mbtn';
+    mbtn.textContent = '测距';
+    tools.insertBefore(mbtn, tools.querySelector('.at-search'));
+    var mpanel = document.createElement('div');
+    mpanel.id = 'atMeasure';
+    mpanel.className = 'at-measure';
+    mpanel.hidden = true;
+    document.querySelector('.at-canvas-wrap').appendChild(mpanel);
+    mbtn.addEventListener('click', function () {
+      measuring = !measuring;
+      mpts = [];
+      mbtn.classList.toggle('is-on', measuring);
+      measurePanel(); draw();
+    });
+  }
 
   /* ---------- 计数 ---------- */
   document.getElementById('cntCity').textContent = ALL.city.length;
