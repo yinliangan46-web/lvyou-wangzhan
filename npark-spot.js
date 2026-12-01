@@ -40,9 +40,9 @@
     var i = SPOTS.indexOf(s);
     var next = SPOTS[(i + 1) % SPOTS.length];
     $('nsNext').href = 'npark-spot.html?id=' + encodeURIComponent(next.id);
-    $('nsNext').querySelector('span').textContent = '下一个：' + next.name;
+    $('nsNext').querySelector('span').textContent = next.name;
     $('nsFootNext').href = $('nsNext').href;
-    $('nsFootNext').innerHTML = '下一个：' + esc(next.name) + ' <i class="fas fa-arrow-right"></i>';
+    $('nsFootNext').innerHTML = '下一个看点：' + esc(next.name) + ' <i class="fas fa-arrow-right"></i>';
   }
 
   function renderFacts(s, p) {
