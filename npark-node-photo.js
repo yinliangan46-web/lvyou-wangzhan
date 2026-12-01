@@ -19,5 +19,17 @@ window.NPARK_PHOTO = {
   "wuyishan|九曲溪竹筏": { img: "wuyishan-0", name: "九曲溪竹筏", credit: "新华社 · 姜克红 摄" },
   "wuyishan|天游峰登顶": { img: "wuyishan-1", name: "天游峰登顶", credit: "郑祚声 摄（天游峰俯瞰）" },
   "wuyishan|岩谷茶园步道": { img: "wuyishan-2", name: "大红袍岩谷茶园", credit: "实拍（九龙窠岩谷茶园）" },
-  "wuyishan|华东最高峰一带": { img: "wuyishan-3", name: "黄岗山主峰", credit: "新华社 · 姜克红 摄（黄岗山云雾）" }
+  "wuyishan|华东最高峰一带": { img: "wuyishan-3", name: "黄岗山主峰", credit: "新华社 · 姜克红 摄（黄岗山云雾）" },
+  "yellowstone|老忠实泉停车场": { img: "yellowstone-0", name: "老忠实间歇泉", credit: "图虫创意（老忠实泉喷发）" },
+  "yellowstone|上间歇泉盆地观景点": { img: "yellowstone-0", name: "老忠实间歇泉", credit: "图虫创意（老忠实泉喷发）" },
+  "yellowstone|大棱镜温泉": { img: "yellowstone-1", name: "大棱镜温泉", credit: "James St. John（CC BY 2.0，高处俯瞰）" },
+  "yellowstone|下瀑布观景点": { img: "yellowstone-2", name: "黄石大峡谷与瀑布", credit: "Steven Shaw（Artist Point 视角）" },
+  "yellowstone|南缘观景台": { img: "yellowstone-2", name: "黄石大峡谷与瀑布", credit: "Steven Shaw（Artist Point 视角）" },
+  "yellowstone|拉马尔河谷": { img: "yellowstone-3", name: "拉马尔河谷观兽", credit: "图虫创意（拉马尔河谷野牛群）" },
+  "yosemite|隧道视图观景台": { img: "yosemite-0", name: "酋长岩与半圆顶", credit: "图虫创意（Tunnel View）" },
+  "yosemite|酋长岩仰望点": { img: "yosemite-0", name: "酋长岩与半圆顶", credit: "图虫创意（Tunnel View）" },
+  "yosemite|优胜美地瀑布步道": { img: "yosemite-1", name: "优胜美地瀑布", credit: "Daniel Erlandson / Pexels" },
+  "yosemite|马里波萨巨杉林": { img: "yosemite-2", name: "马里波萨巨杉林", credit: "One More Step Travels（Mariposa Grove）" },
+  "yosemite|图奥勒米草甸": { img: "yosemite-3", name: "图奥勒米高山草甸", credit: "Erin Exploring（图奥勒米草甸日出）" }
+
 };
