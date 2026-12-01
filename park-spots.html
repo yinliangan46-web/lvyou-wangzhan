@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看点图鉴 · 世界国家公园 · MYL</title>
+<link rel="stylesheet" href="park-spots.css?v=20261202a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<header class="ps-nav" id="psNav">
+  <a class="ps-brand" href="index.html">
+    <strong>MYL</strong><span>世界国家公园 · 看点图鉴</span>
+  </a>
+  <nav class="ps-links">
+    <a href="index.html">首页</a>
+    <a href="npark-guide.html">国家公园</a>
+    <a href="park-spots.html" class="on">看点图鉴</a>
+    <a href="night-market.html">夜市图鉴</a>
+  </nav>
+</header>
+
+<section class="ps-hero">
+  <div class="ps-hero-inner">
+    <div class="ps-kicker">SPOT ATLAS · 75 个看点 · 19 座公园</div>
+    <h1>把十九座公园的看点<br>摊在同一张桌上</h1>
+    <p class="ps-lede">每一张图都是现场实拍，每一条文案都落在"站哪里、什么时间、看什么细节"。
+      按大区翻，或者按公园翻——两种读法，同一批地方。</p>
+    <div class="ps-stats" id="psStats"></div>
+  </div>
+</section>
+
+<section class="ps-bar">
+  <div class="ps-bar-inner">
+    <div class="ps-view" id="psView" role="tablist" aria-label="分组方式">
+      <button class="ps-vbtn on" data-view="region" role="tab" aria-selected="true">按大区</button>
+      <button class="ps-vbtn" data-view="park" role="tab" aria-selected="false">按公园</button>
+    </div>
+    <div class="ps-search">
+      <i class="fas fa-search"></i>
+      <input id="psQ" type="search" placeholder="搜看点、公园、标签，例如：冰、迁徙、栈道" autocomplete="off">
+    </div>
+    <button class="ps-rand" id="psRand" title="随机抽一个看点">
+      <i class="fas fa-dice"></i> 随手翻一个
+    </button>
+  </div>
+  <div class="ps-chips" id="psChips"></div>
+</section>
+
+<main class="ps-main">
+  <div class="ps-wrap" id="psBody"></div>
+  <p class="ps-empty" id="psEmpty" hidden>这一组里没有匹配的看点，换个词试试。</p>
+</main>
+
+<footer class="ps-foot">
+  <div class="ps-foot-inner">
+    <p>配图均来自公开图库，逐张人工核对；文案只写现场能看到的东西，不编票价与开放时间。</p>
+    <p class="ps-foot-nav">
+      <a href="index.html">首页</a><span>·</span>
+      <a href="npark-guide.html">国家公园</a><span>·</span>
+      <a href="night-market.html">夜市图鉴</a>
+    </p>
+  </div>
+</footer>
+
+<script src="npark-data.js?v=20261202q"></script>
+<script src="npark-spot-data.js?v=20261202q"></script>
+<script src="park-spots.js?v=20261202a"></script>
+</body>
+</html>
