@@ -47,6 +47,31 @@
 
 .np-muted { color: var(--cg-muted, #8b97a8); font-size: 13px; }
 
+/* ---- 线路途经点节点链 ---- */
+.np-stops { list-style: none; margin: 16px 0 0; padding: 0; }
+.np-stop { display: flex; gap: 12px; align-items: flex-start; position: relative; padding-bottom: 14px; }
+.np-stop:last-child { padding-bottom: 0; }
+.np-stop-dot { width: 10px; height: 10px; border-radius: 50%; background: #2f6b4f; margin-top: 5px; flex: none; position: relative; z-index: 1; }
+.np-stop:not(:last-child)::before {
+    content: ""; position: absolute; left: 4.5px; top: 17px; bottom: 0; width: 1.5px; background: #cfe3d6;
+}
+.np-stop.start .np-stop-dot { background: #2f6b4f; box-shadow: 0 0 0 4px #eaf3ee; }
+.np-stop.end .np-stop-dot { background: #1f4d38; }
+.np-stop-txt { font-size: 13.5px; line-height: 1.6; color: #33414f; }
+.np-stop.start .np-stop-txt, .np-stop.end .np-stop-txt { font-weight: 600; }
+.np-stop.end .np-stop-txt { color: #1f4d38; }
+
+/* ---- 前后公园导航 ---- */
+.np-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.np-nav-side { flex: 1; min-width: 0; }
+.np-nav-next { text-align: right; }
+.np-nav-link {
+    display: inline-block; max-width: 100%; color: #2f6b4f; text-decoration: none; font-size: 13.5px;
+    border: 1px solid #d7e2e8; border-radius: 12px; padding: 10px 14px; background: #fff; transition: 0.2s;
+}
+.np-nav-link:hover { border-color: #2f6b4f; }
+.np-nav-empty { font-size: 12.5px; color: #9aa7b2; }
+
 .cg-footer { padding: 30px 16px; text-align: center; }
 .cg-footer a { color: #2f6b4f; text-decoration: none; font-size: 14px; }
 

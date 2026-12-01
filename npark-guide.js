@@ -1,6 +1,7 @@
 /* MYL 国家公园详情页：按 ?id= 读取 npark-data.js 档案并渲染 */
 (function () {
   var DATA = window.NPARKS || [];
+  var EXTRA = window.NPARK_EXTRA || {};
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -14,9 +15,10 @@
   var id = params.get('id') || '';
   var park = DATA.filter(function (p) { return p.id === id; })[0] || null;
 
-  function renderFacts(p) {
+  function renderFacts(p, ex) {
     var facts = [
       { k: '最佳季节', v: p.bestSeason },
+      { k: '建议避开', v: ex.offSeason },
       { k: '建议天数', v: p.days },
       { k: '海拔/地形', v: p.elevation }
     ].filter(function (f) { return f.v; });
@@ -36,12 +38,22 @@
 
   function renderPlans(p) {
     if (!p.routes || !p.routes.length) { $('npPlanCards').innerHTML = ''; return; }
+    var ex = EXTRA[p.id] || {};
+    var stopsAll = ex.stops || [];
     $('npPlanCards').innerHTML = p.routes.map(function (r, i) {
+      var stops = stopsAll[i] || [];
+      var stopsHtml = stops.length
+        ? '<ol class="np-stops">' + stops.map(function (s, si) {
+            var cls = si === 0 ? ' start' : (si === stops.length - 1 ? ' end' : '');
+            return '<li class="np-stop' + cls + '"><span class="np-stop-dot"></span><span class="np-stop-txt">' + esc(s) + '</span></li>';
+          }).join('') + '</ol>'
+        : '';
       return (
         '<div class="cg-plan-card np-plan-card">' +
           '<div class="np-plan-level">' + esc(r.level) + '</div>' +
           '<h3>' + esc(r.title) + '</h3>' +
           '<p>' + esc(r.desc) + '</p>' +
+          stopsHtml +
           '<div class="np-plan-meta">' +
             '<span><i class="far fa-clock"></i> ' + esc(r.duration) + '</span>' +
             '<span><i class="fas fa-signal"></i> 难度 ' + esc(r.difficulty) + '</span>' +
@@ -115,7 +127,36 @@
     map.setView(ll, overseas ? 6 : 9);
   }
 
+  function renderHeroMedia(p) {
+    var hero = $('npTop');
+    if (!hero) return;
+    var media = document.createElement('div');
+    media.className = 'cg-hero-media';
+    media.innerHTML = '<img src="images/parks/' + encodeURIComponent(p.id) + '.jpg" alt="' + esc(p.name) + '实拍图" onerror="this.parentElement.remove()" />';
+    hero.insertBefore(media, hero.firstChild);
+  }
+
+  function renderNav(p) {
+    var idx = DATA.indexOf(p);
+    var prev = idx > 0 ? DATA[idx - 1] : null;
+    var next = idx < DATA.length - 1 ? DATA[idx + 1] : null;
+    var footer = document.querySelector('.cg-footer');
+    if (!footer) return;
+    var link = function (park, dir) {
+      if (!park) return '<span class="np-nav-empty">' + (dir === 'prev' ? '已是首个' : '已是末个') + '</span>';
+      var arrow = dir === 'prev' ? '← ' : ' ';
+      var arrowR = dir === 'next' ? ' →' : '';
+      return '<a class="np-nav-link" href="npark-guide.html?id=' + encodeURIComponent(park.id) + '">' + arrow + esc(park.name) + arrowR + '</a>';
+    };
+    footer.insertAdjacentHTML('beforeend',
+      '<nav class="np-nav">' +
+        '<div class="np-nav-side">' + link(prev, 'prev') + '</div>' +
+        '<div class="np-nav-side np-nav-next">' + link(next, 'next') + '</div>' +
+      '</nav>');
+  }
+
   function render(p) {
+    var ex = EXTRA[p.id] || {};
     document.title = p.name + ' | MYL 国家公园百科';
     $('npKicker').textContent = (p.region === 'china' ? '中国国家公园' : '世界国家公园') + ' · MYL 百科';
     $('npTitle').textContent = p.name;
@@ -125,13 +166,15 @@
     $('npLead').textContent = p.overview || '';
     $('npTransport').textContent = p.transport || '暂无交通信息。';
     $('npLodging').textContent = p.lodging || '暂无住宿信息。';
-    renderFacts(p);
+    renderHeroMedia(p);
+    renderFacts(p, ex);
     renderHighlights(p);
     renderPlans(p);
     renderTips(p);
     renderLinks(p);
     renderPanorama(p);
     renderMap(p);
+    renderNav(p);
   }
 
   function fallback() {

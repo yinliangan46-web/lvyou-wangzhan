@@ -16,9 +16,11 @@
     var grad = isChina
       ? 'linear-gradient(150deg,#2f6b4f 0%,#5a9a72 55%,#8fbfa4 100%)'
       : 'linear-gradient(150deg,#274b6b 0%,#4f7fa3 55%,#8fb6cf 100%)';
+    var cover = 'images/parks/' + encodeURIComponent(p.id) + '.jpg';
     return (
       '<div class="dest-card china-card npark-card" onclick="location.href=\'npark-guide.html?id=' + encodeURIComponent(p.id) + '\'">' +
         '<div class="dest-img npark-cover" style="background:' + grad + '">' +
+          '<img class="npark-photo" src="' + cover + '" alt="' + esc(p.name) + '实拍图" loading="lazy" onerror="this.remove()" />' +
           '<i class="fas fa-mountain npark-cover-ico"></i>' +
           '<span class="dest-price">' + esc(tagLabel) + '</span>' +
         '</div>' +
