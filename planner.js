@@ -1753,7 +1753,7 @@
 
     // 把中文数字字符串转成阿拉伯数字（支持"五"/"十"/"十五"/"二十"）
     function cnToNum(s) {
-        var map = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+        var map = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
         if (/^\d+$/.test(s)) return parseInt(s, 10);
         if (s === '十') return 10;
         if (s.charAt(0) === '十') return 10 + (map[s.charAt(1)] || 0);
@@ -1764,10 +1764,10 @@
 
     // 从文本中提取天数，支持 "5天"/"5日"/"五日"/"七天"/"十晚" 等
     function extractDays(text) {
-        var m = text.match(/(\d{1,2}|[一二三四五六七八九十]{1,3})\s*[天日晚夜]/);
+        var m = text.match(/(\d{1,2}|[一二两三四五六七八九十]{1,3})\s*[天日晚夜]/);
         if (m) return cnToNum(m[1]);
         // 兜底："X天游"/"X日游" 不带量词
-        m = text.match(/(\d{1,2}|[一二三四五六七八九十]{1,3})\s*[天日晚夜]?\s*(游|之旅|旅行|行程|假期)/);
+        m = text.match(/(\d{1,2}|[一二两三四五六七八九十]{1,3})\s*[天日晚夜]?\s*(游|之旅|旅行|行程|假期)/);
         if (m) return cnToNum(m[1]);
         return null;
     }
@@ -2260,9 +2260,9 @@
             var dayNum = extractDays(text);
             var wantFullPlan = /规划|规划一下|规划一下路线|帮我规划|安排|行程|路线|攻略|怎么玩/.test(text) ||
                 /酒店|住|交通|高铁|飞机|票|费用|预算|多少钱/.test(text) ||
-                /[一二三四五六七八九十\d]\s*[天日晚夜]\s*(游|之旅|旅行|行程)?/.test(text) ||
-                /去.{0,8}[一二三四五六七八九十\d]/.test(text) ||
-                /[一二三四五六七八九十\d].{0,4}(天|日).{0,6}(去|到|玩|游)/.test(text);
+                /[一二两三四五六七八九十\d]\s*[天日晚夜]\s*(游|之旅|旅行|行程)?/.test(text) ||
+                /去.{0,8}[一二两三四五六七八九十\d]/.test(text) ||
+                /[一二两三四五六七八九十\d].{0,4}(天|日).{0,6}(去|到|玩|游)/.test(text);
             if (citiesIn.length && (wantFullPlan || dayNum)) {
                 // 扫描所有用户提到的景点，把跨城景点所属的城市也补进来（如"大理+玉龙雪山"→大理+丽江）
                 var allPois = findAllPoisInText(text);
