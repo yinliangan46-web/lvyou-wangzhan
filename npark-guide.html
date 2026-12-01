@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="city-guide.css?v=20261119a" />
-    <link rel="stylesheet" href="npark-guide.css?v=20261201d" />
+    <link rel="stylesheet" href="npark-guide.css?v=20261202a" />
 </head>
 <body>
 
@@ -60,11 +60,20 @@
             <div class="cg-head">
                 <div class="cg-eyebrow"><b>地理方位</b> / 02</div>
                 <h2>先在地图上认清位置</h2>
-                <p>标注公园中心位置，境外底图采用全球可用的 Esri 街道图。</p>
+                <p>公园中心标在图上，可切地形、卫星与街道；能全屏看，也能一键跳到手机地图做导航。</p>
             </div>
-            <div class="cg-map-frame">
+            <div class="np-map-tools">
+                <div class="cg-mapbar" id="npMapBar" role="group" aria-label="底图切换"></div>
+            </div>
+            <div class="cg-map-frame" id="npMapFrame">
                 <div id="npMapBox" aria-label="国家公园地图"></div>
-                <div class="cg-map-hint">拖动查看 · 点标注看名称</div>
+                <button class="np-map-close" id="npMapClose" aria-label="退出全屏"><i class="fas fa-xmark"></i></button>
+                <a class="np-map-open" id="npMapOpen" href="#" target="_blank" rel="noopener"><i class="fas fa-diamond-turn-right"></i> 地图 App 导航</a>
+                <div class="cg-map-hint">双指缩放 · 点标注看名称</div>
+            </div>
+            <div class="np-map-legend">
+                <span><i></i>公园中心标记</span>
+                <span>底图：高德 / Esri，可切地形与卫星</span>
             </div>
         </div>
     </section>
@@ -74,9 +83,10 @@
             <div class="cg-head">
                 <div class="cg-eyebrow"><b>分级线路</b> / 03</div>
                 <h2>三种走法，按体力与时间选</h2>
-                <p>从轻量半日到多日穿越，标注时长与难度；高难度线路务必结合当地向导与许可。</p>
+                <p>先按你手里的时间挑一条，再看节点顺序、时长与难度；高难度线路务必结合当地向导与许可。</p>
             </div>
-            <div class="cg-plan-cards" id="npPlanCards"></div>
+            <div class="np-picker" id="npPicker" role="group" aria-label="按时间筛选线路"></div>
+            <div class="np-routes" id="npPlanCards"></div>
         </div>
     </section>
 
@@ -137,8 +147,8 @@
 </footer>
 
 <script src="vendor/leaflet/leaflet.js?v=20261110za"></script>
-<script src="npark-data.js?v=20261201d"></script>
-<script src="npark-extra.js?v=20261201d"></script>
-<script src="npark-guide.js?v=20261201d"></script>
+<script src="npark-data.js?v=20261202a"></script>
+<script src="npark-extra.js?v=20261202a"></script>
+<script src="npark-guide.js?v=20261202a"></script>
 </body>
 </html>

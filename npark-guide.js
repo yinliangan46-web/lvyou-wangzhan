@@ -1,4 +1,4 @@
-/* MYL 国家公园详情页：按 ?id= 读取 npark-data.js 档案并渲染 */
+/* MYL 国家公园详情页 v2：档案渲染 + 线路筛选 + 可切换地图 */
 (function () {
   var DATA = window.NPARKS || [];
   var EXTRA = window.NPARK_EXTRA || {};
@@ -8,76 +8,177 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-
   function $(id) { return document.getElementById(id); }
 
   var params = new URLSearchParams(location.search);
   var id = params.get('id') || '';
   var park = DATA.filter(function (p) { return p.id === id; })[0] || null;
 
+  /* ---------------- 首屏数据条（玻璃块） ---------------- */
   function renderFacts(p, ex) {
     var facts = [
       { k: '最佳季节', v: p.bestSeason },
       { k: '建议避开', v: ex.offSeason },
       { k: '建议天数', v: p.days },
-      { k: '海拔/地形', v: p.elevation }
+      { k: '海拔 / 地形', v: p.elevation }
     ].filter(function (f) { return f.v; });
     $('npFacts').innerHTML = facts.map(function (f) {
-      return '<div class="cg-fact"><span class="cg-fact-k">' + esc(f.k) + '</span><span class="cg-fact-v">' + esc(f.v) + '</span></div>';
+      return '<div class="cg-hf"><span>' + esc(f.k) + '</span><b>' + esc(f.v) + '</b></div>';
     }).join('');
   }
 
+  /* ---------------- 核心看点：编号卡片 ---------------- */
   function renderHighlights(p) {
     if (!p.highlights || !p.highlights.length) { $('npHighlights').innerHTML = ''; return; }
     $('npHighlights').innerHTML =
-      '<h3 class="np-panel-title">核心看点</h3>' +
-      '<ul class="np-hl-list">' +
-      p.highlights.map(function (h) { return '<li><i class="fas fa-circle"></i>' + esc(h) + '</li>'; }).join('') +
-      '</ul>';
+      '<h3 class="np-panel-title" style="margin-bottom:14px">核心看点</h3>' +
+      '<div class="np-hl-grid">' +
+      p.highlights.map(function (h, i) {
+        return '<div class="np-hl-item"><span class="np-hl-no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+          '<span class="np-hl-name">' + esc(h) + '</span></div>';
+      }).join('') +
+      '</div>';
   }
 
+  /* ---------------- 节点类型识别 ---------------- */
+  var TYPE_RULES = [
+    { re: /营地|住宿|民宿|宾馆|酒店|度假村|营位|客栈/, icon: 'fa-campground', label: '住宿营位' },
+    { re: /码头|游船|竹筏|乘船|登船|渡|船/, icon: 'fa-ship', label: '乘船段' },
+    { re: /观兽|观鸟|物种|兽群|鸟|踪迹|保护站|管护|监测|样方|样线|观测点/, icon: 'fa-paw', label: '生态观测' },
+    { re: /寺|庙|塔|碑|文化|纪念|故居|遗址|古城|祠|宫$/, icon: 'fa-landmark', label: '人文点' },
+    { re: /观景|远眺|眺|视点|平台|窗口|草甸|平原|峡谷|河谷|峰|岭|顶|边缘|垭口/, icon: 'fa-binoculars', label: '观景点' },
+    { re: /步道|栈道|徒步|登山|阶梯|碎石|下撤|林道|穿越|环线|山麓|山脚|步廊/, icon: 'fa-person-hiking', label: '步行段' },
+    { re: /湖|河|溪|瀑|冰川|冰舌|冰洞|海|湾|湿地|泉|滩|湖面/, icon: 'fa-water', label: '水域' },
+    { re: /站|入口|门区|山门|停车场|游客中心|市区|县城|镇|村|集合|集合点|镇港|乡/, icon: 'fa-location-dot', label: '进出点' }
+  ];
+  function nodeType(name) {
+    for (var i = 0; i < TYPE_RULES.length; i++) {
+      if (TYPE_RULES[i].re.test(name)) return TYPE_RULES[i];
+    }
+    if (name && name.length <= 4) return { icon: 'fa-city', label: '城镇补给' };
+    return { icon: 'fa-map-pin', label: '途经点' };
+  }
+
+  var TONE = {
+    '低': '#2f6b4f', '中': '#c2701e', '中高': '#b4571c', '高': '#bf3b2f'
+  };
+  function tone(d) { return TONE[d] || '#2f6b4f'; }
+  function sigLevel(d) { if (d === '低') return 1; if (d === '高') return 3; return 2; }
+  function sigHtml(d) {
+    var lv = sigLevel(d);
+    return '<div class="np-sig"><span>难度</span><b>' +
+      [1, 2, 3].map(function (i) { return '<s class="' + (i <= lv ? 'on' : '') + '"></s>'; }).join('') +
+      '</b><span>' + esc(d || '') + '</span></div>';
+  }
+  function planKind(r) {
+    var t = (r.level || '') + (r.duration || '');
+    if (/半日|轻量/.test(t)) return 'half';
+    if (/多日|天/.test(t)) return 'multi';
+    return 'day';
+  }
+  var KIND_META = {
+    half: { label: '半日轻量', icon: 'fa-sun', hint: '半天就能走完' },
+    day: { label: '整日深度', icon: 'fa-compass', hint: '留出一整天' },
+    multi: { label: '多日穿越', icon: 'fa-mountain-sun', hint: '两天以上' }
+  };
+
+  /* ---------------- 线路卡 + 节点时间轴 ---------------- */
+  var planStore = [];
   function renderPlans(p) {
     if (!p.routes || !p.routes.length) { $('npPlanCards').innerHTML = ''; return; }
     var ex = EXTRA[p.id] || {};
     var stopsAll = ex.stops || [];
+    planStore = p.routes.map(function (r, i) {
+      return { index: i, kind: planKind(r), title: r.title };
+    });
     $('npPlanCards').innerHTML = p.routes.map(function (r, i) {
       var stops = stopsAll[i] || [];
-      var stopsHtml = stops.length
-        ? '<ol class="np-stops">' + stops.map(function (s, si) {
-            var cls = si === 0 ? ' start' : (si === stops.length - 1 ? ' end' : '');
-            return '<li class="np-stop' + cls + '"><span class="np-stop-dot"></span><span class="np-stop-txt">' + esc(s) + '</span></li>';
-          }).join('') + '</ol>'
-        : '';
-      return (
-        '<div class="cg-plan-card np-plan-card">' +
-          '<div class="np-plan-level">' + esc(r.level) + '</div>' +
-          '<h3>' + esc(r.title) + '</h3>' +
-          '<p>' + esc(r.desc) + '</p>' +
-          stopsHtml +
-          '<div class="np-plan-meta">' +
-            '<span><i class="far fa-clock"></i> ' + esc(r.duration) + '</span>' +
-            '<span><i class="fas fa-signal"></i> 难度 ' + esc(r.difficulty) + '</span>' +
-          '</div>' +
-        '</div>'
-      );
+      var c = tone(r.difficulty);
+      var stepsHtml = stops.length
+        ? stops.map(function (s, si) {
+            var ty = nodeType(s);
+            var flag = si === 0 ? '<span class="np-flag start">起点</span>'
+              : (si === stops.length - 1 ? '<span class="np-flag end">终点</span>' : '');
+            return '<div class="np-step">' +
+              '<span class="np-step-no">' + (si + 1 < 10 ? '0' : '') + (si + 1) + '</span>' +
+              '<div class="np-step-body">' +
+                '<span class="np-step-main"><span class="np-step-name">' + esc(s) + '</span>' + flag + '</span>' +
+                '<span class="np-step-sub"><span class="np-step-tag"><i class="fas ' + ty.icon + '"></i>' + ty.label + '</span></span>' +
+              '</div>' +
+            '</div>';
+          }).join('')
+        : '<div class="np-step"><span class="np-step-no">–</span><div class="np-step-body"><span class="np-step-main"><span class="np-step-tag">节点序列整理中</span></span></div></div>';
+      return '<article class="np-route" data-kind="' + planKind(r) + '" data-i="' + i + '" style="--rc:' + c + '">' +
+        '<div class="np-route-top">' +
+          '<span class="np-route-lv"><i class="fas ' + KIND_META[planKind(r)].icon + '"></i>' + esc(r.level) + '</span>' +
+          sigHtml(r.difficulty) +
+        '</div>' +
+        '<h3>' + esc(r.title) + '</h3>' +
+        '<p class="np-route-desc">' + esc(r.desc) + '</p>' +
+        '<div class="np-route-meta">' +
+          '<span><i class="far fa-clock"></i>' + esc(r.duration) + '</span>' +
+          '<span><i class="fas fa-route"></i>' + (stops.length ? stops.length + ' 个节点' : '节点待补') + '</span>' +
+        '</div>' +
+        '<div class="np-track">' +
+          '<div class="np-track-cap"><b>怎么走</b><span>· 节点顺序</span></div>' +
+          stepsHtml +
+        '</div>' +
+      '</article>';
     }).join('');
   }
 
+  /* ---------------- 决策条：按时间筛选 ---------------- */
+  function renderPicker() {
+    var box = $('npPicker');
+    if (!box) return;
+    var kinds = ['half', 'day', 'multi'].filter(function (k) {
+      return planStore.some(function (s) { return s.kind === k; });
+    });
+    var all = { label: '全部 ' + planStore.length + ' 条', icon: 'fa-layer-group', hint: '看完整方案' };
+    box.innerHTML = '<button class="np-pill" data-kind="all" aria-pressed="true"><i class="fas ' + all.icon + '"></i>' + all.label + '</button>' +
+      kinds.map(function (k) {
+        var m = KIND_META[k];
+        var n = planStore.filter(function (s) { return s.kind === k; }).length;
+        return '<button class="np-pill" data-kind="' + k + '" aria-pressed="false"><i class="fas ' + m.icon + '"></i>' + m.label + ' · ' + n + '</button>';
+      }).join('');
+
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest('.np-pill');
+      if (!btn) return;
+      var k = btn.getAttribute('data-kind');
+      Array.prototype.forEach.call(box.querySelectorAll('.np-pill'), function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      var cards = $('npPlanCards').querySelectorAll('.np-route');
+      var first = null;
+      Array.prototype.forEach.call(cards, function (c) {
+        var show = (k === 'all' || c.getAttribute('data-kind') === k);
+        c.hidden = !show;
+        c.classList.remove('is-active');
+        if (show && !first) first = c;
+      });
+      if (first) {
+        first.classList.add('is-active');
+        var top = first.getBoundingClientRect().top + window.pageYOffset - 104;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      }
+    });
+  }
+
+  /* ---------------- 其余板块 ---------------- */
   function renderTips(p) {
     $('npTipsList').innerHTML = (p.tips || []).map(function (t) {
-      return '<li><i class="fas fa-check-circle"></i>' + esc(t) + '</li>';
+      return '<li><i class="fas fa-circle-check"></i><span>' + esc(t) + '</span></li>';
     }).join('');
   }
 
   function renderLinks(p) {
     if (!p.links || !p.links.length) { $('npLinksBox').innerHTML = '<p class="np-muted">暂无官方链接。</p>'; return; }
     $('npLinksBox').innerHTML = p.links.map(function (l) {
-      return (
-        '<a class="np-link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+      return '<a class="np-link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
           '<div><b>' + esc(l.label) + '</b><span>' + esc(l.type || '链接') + '</span></div>' +
-          '<i class="fas fa-arrow-right"></i>' +
-        '</a>'
-      );
+          '<i class="fas fa-arrow-up-right-from-square"></i>' +
+        '</a>';
     }).join('');
   }
 
@@ -85,46 +186,109 @@
     var pan = p.panorama || {};
     var box = $('npPanoBox');
     if (pan.provider === 'qianyun') {
-      box.innerHTML =
-        '<div class="np-pano-card np-pano-pending">' +
-          '<i class="fas fa-panorama"></i>' +
-          '<h3>国内全景（芊云全景）</h3>' +
-          '<p>' + esc(pan.note || '全景素材待上线') + '。素材到位后将在此内嵌 360° 漫游。</p>' +
-        '</div>';
+      box.innerHTML = '<div class="np-pano-card"><i class="fas fa-panorama"></i><h3>国内全景（芊云全景）</h3>' +
+        '<p>' + esc(pan.note || '全景素材待上线') + '。素材到位后将在此内嵌 360° 漫游。</p></div>';
     } else if (pan.provider === 'google_streetview') {
-      box.innerHTML =
-        '<div class="np-pano-card np-pano-pending">' +
-          '<i class="fas fa-street-view"></i>' +
-          '<h3>国外全景 · Google Street View</h3>' +
-          '<p>' + esc(pan.note || '待接入 Maps Embed API Key') + '。接入后按坐标内嵌街景 360° 全景；无街景覆盖条目将回退实拍图。</p>' +
-          (pan.location ? '<p class="np-muted">坐标：' + esc(pan.location) + '</p>' : '') +
-        '</div>';
+      box.innerHTML = '<div class="np-pano-card"><i class="fas fa-street-view"></i><h3>国外全景 · Google Street View</h3>' +
+        '<p>' + esc(pan.note || '待接入 Maps Embed API Key') + '。接入后按坐标内嵌街景 360° 全景；无街景覆盖条目将回退实拍图。</p>' +
+        (pan.location ? '<p class="np-muted">坐标：' + esc(pan.location) + '</p>' : '') + '</div>';
     } else {
-      box.innerHTML = '<div class="np-pano-card np-pano-pending"><i class="fas fa-image"></i><p>全景待规划。</p></div>';
+      box.innerHTML = '<div class="np-pano-card"><i class="fas fa-image"></i><p>全景待规划。</p></div>';
     }
   }
 
+  /* ---------------- 地图：可切底图 / 全屏 / 外部导航 ---------------- */
+  var TILES = {
+    amap: function () {
+      return L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=7&x={x}&y={y}&z={z}', {
+        subdomains: ['1', '2', '3', '4'], maxZoom: 18, minZoom: 4, attribution: '&copy; 高德'
+      });
+    },
+    amapSat: function () {
+      return L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}', {
+        subdomains: ['1', '2', '3', '4'], maxZoom: 18, minZoom: 4, attribution: '&copy; 高德卫星'
+      });
+    },
+    topo: function () {
+      return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18, minZoom: 3, attribution: 'Tiles &copy; Esri'
+      });
+    },
+    street: function () {
+      return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, minZoom: 3, attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>'
+      });
+    }
+  };
+
   function renderMap(p) {
     var box = $('npMapBox');
-    if (!window.L || !p.coords) { box.innerHTML = '<div class="np-muted" style="padding:40px 20px;text-align:center">暂无坐标。</div>'; return; }
-    var overseas = p.region === 'world';
-    var map = L.map(box, { scrollWheelZoom: false, attributionControl: overseas, zoomControl: true, zoomSnap: 0.5 });
-    if (overseas) {
-      map.attributionControl.setPrefix('');
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, minZoom: 3, attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>'
-      }).addTo(map);
-    } else {
-      L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=7&x={x}&y={y}&z={z}', {
-        subdomains: ['1', '2', '3', '4'], maxZoom: 18, minZoom: 5
-      }).addTo(map);
+    if (!window.L || !p.coords) {
+      box.innerHTML = '<div class="np-muted" style="padding:60px 20px;text-align:center">暂无坐标。</div>';
+      return;
     }
+    var overseas = p.region === 'world';
     var ll = [p.coords[1], p.coords[0]];
-    L.marker(ll, {
-      icon: L.divIcon({ className: 'cg-marker', html: '<div class="cg-dot" style="--c:#2f6b4f"></div>', iconSize: [32, 32], iconAnchor: [16, 16] }),
+    var map = L.map(box, {
+      scrollWheelZoom: false, zoomControl: true, zoomSnap: 0.5,
+      attributionControl: overseas
+    });
+    if (overseas) map.attributionControl.setPrefix('');
+
+    var current = [];
+    function labelLayer() {
+      return L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}', {
+        subdomains: ['1', '2', '3', '4'], maxZoom: 18, minZoom: 4, opacity: 0.92
+      });
+    }
+    function setBase(key) {
+      current.forEach(function (l) { map.removeLayer(l); });
+      current = [TILES[key]().addTo(map)];
+      if (key === 'amapSat') current.push(labelLayer().addTo(map));
+      Array.prototype.forEach.call($('npMapBar').querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-base') === key ? 'true' : 'false');
+      });
+    }
+
+    var buttons = overseas
+      ? [{ k: 'street', t: '街道' }, { k: 'topo', t: '地形' }, { k: 'amapSat', t: '卫星' }]
+      : [{ k: 'amap', t: '矢量' }, { k: 'amapSat', t: '卫星' }, { k: 'topo', t: '地形' }];
+
+    $('npMapBar').innerHTML = buttons.map(function (b) {
+      return '<button class="cg-mapbtn" data-base="' + b.k + '" aria-pressed="false">' + b.t + '</button>';
+    }).join('') + '<button class="cg-mapbtn" data-act="full" aria-pressed="false"><i class="fas fa-expand"></i> 全屏</button>';
+
+    setBase(buttons[0].k);
+
+    var marker = L.marker(ll, {
+      icon: L.divIcon({ className: 'cg-marker', html: '<div class="np-pin"><i class="fas fa-tree"></i></div>', iconSize: [38, 38], iconAnchor: [19, 19] }),
       title: p.name
     }).addTo(map).bindPopup('<b>' + esc(p.name) + '</b>', { closeButton: false });
-    map.setView(ll, overseas ? 6 : 9);
+    map.setView(ll, overseas ? 7 : 8);
+
+    var frame = $('npMapFrame');
+    $('npMapBar').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      if (b.getAttribute('data-act') === 'full') { toggleFull(true); return; }
+      setBase(b.getAttribute('data-base'));
+    });
+    function toggleFull(on) {
+      frame.classList.toggle('is-full', on);
+      setTimeout(function () { map.invalidateSize(); }, 60);
+    }
+    if ($('npMapClose')) $('npMapClose').addEventListener('click', function () { toggleFull(false); });
+
+    var lng = p.coords[0], lat = p.coords[1], nm = encodeURIComponent(p.name);
+    var open = $('npMapOpen');
+    if (open) {
+      open.href = overseas
+        ? 'https://maps.apple.com/?ll=' + lat + ',' + lng + '&q=' + nm
+        : 'https://uri.amap.com/marker?position=' + lng + ',' + lat + '&name=' + nm + '&coordinate=gaode&callnative=1';
+    }
+
+    map.whenReady(function () { setTimeout(function () { map.invalidateSize(); }, 200); });
+    window.addEventListener('resize', function () { map.invalidateSize(); });
   }
 
   function renderHeroMedia(p) {
@@ -142,17 +306,30 @@
     var next = idx < DATA.length - 1 ? DATA[idx + 1] : null;
     var footer = document.querySelector('.cg-footer');
     if (!footer) return;
-    var link = function (park, dir) {
-      if (!park) return '<span class="np-nav-empty">' + (dir === 'prev' ? '已是首个' : '已是末个') + '</span>';
+    var link = function (pk, dir) {
+      if (!pk) return '<span class="np-nav-empty">' + (dir === 'prev' ? '已是首个' : '已是末个') + '</span>';
       var arrow = dir === 'prev' ? '← ' : ' ';
       var arrowR = dir === 'next' ? ' →' : '';
-      return '<a class="np-nav-link" href="npark-guide.html?id=' + encodeURIComponent(park.id) + '">' + arrow + esc(park.name) + arrowR + '</a>';
+      return '<a class="np-nav-link" href="npark-guide.html?id=' + encodeURIComponent(pk.id) + '">' + arrow + esc(pk.name) + arrowR + '</a>';
     };
     footer.insertAdjacentHTML('beforeend',
-      '<nav class="np-nav">' +
-        '<div class="np-nav-side">' + link(prev, 'prev') + '</div>' +
-        '<div class="np-nav-side np-nav-next">' + link(next, 'next') + '</div>' +
-      '</nav>');
+      '<nav class="np-nav"><div class="np-nav-side">' + link(prev, 'prev') + '</div>' +
+      '<div class="np-nav-side np-nav-next">' + link(next, 'next') + '</div></nav>');
+  }
+
+  /* ---------------- 顶部滚动进度 ---------------- */
+  function initProgress() {
+    var nav = document.getElementById('npNav');
+    if (!nav) return;
+    var bar = document.createElement('div');
+    bar.className = 'cg-progress';
+    nav.appendChild(bar);
+    function upd() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? Math.min(100, window.scrollY / h * 100) : 0) + '%';
+    }
+    window.addEventListener('scroll', upd, { passive: true });
+    upd();
   }
 
   function render(p) {
@@ -170,11 +347,13 @@
     renderFacts(p, ex);
     renderHighlights(p);
     renderPlans(p);
+    renderPicker();
     renderTips(p);
     renderLinks(p);
     renderPanorama(p);
     renderMap(p);
     renderNav(p);
+    initProgress();
   }
 
   function fallback() {
