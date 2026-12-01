@@ -32,7 +32,7 @@
 
   var css = ''
     + '.psi{margin:16px 0 4px;padding:16px;border:1px solid rgba(0,0,0,.07);border-radius:14px;background:#fff;'
-    + 'max-width:100%;overflow:hidden;box-sizing:border-box;touch-action:pan-y}'
+    + 'max-width:100%;box-sizing:border-box}'
     + '.psi-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}'
     + '.psi-h b{font-size:13.5px;color:#1b2a24}'
     + '.psi-h span{font-size:11.5px;color:#8b918d}'
@@ -45,7 +45,8 @@
     + '.psi-n{font-size:11.5px;color:#4a554f;white-space:nowrap}'
     + '.psi-b{height:6px;border-radius:3px;background:#2c6450;opacity:.85}'
     + '.psi-v{font-size:11px;color:#a0a6a2;font-variant-numeric:tabular-nums}'
-    + '.psi-note{margin:12px 0 0;font-size:11px;color:#9aa19c;line-height:1.7}';
+    + '.psi-note{margin:12px 0 0;font-size:11px;color:#9aa19c;line-height:1.7}'
+    + '@media(max-width:720px){.psi-body{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}}';
 
   var st = document.createElement('style');
   st.textContent = css;
