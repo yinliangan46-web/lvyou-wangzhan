@@ -46,7 +46,12 @@
     + '.psi-b{height:6px;border-radius:3px;background:#2c6450;opacity:.85}'
     + '.psi-v{font-size:11px;color:#a0a6a2;font-variant-numeric:tabular-nums}'
     + '.psi-note{margin:12px 0 0;font-size:11px;color:#9aa19c;line-height:1.7}'
-    + '@media(max-width:720px){.psi-body{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}}';
+    + '.psi-min .psi-body{display:none}'
+    + '.psi-h{justify-content:space-between}'
+    + '.psi-fold{appearance:none;border:0;background:#f2f5f3;color:#2c6450;font:inherit;font-size:11.5px;'
+    + 'padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}'
+    + '@media(max-width:720px){.psi{padding:13px 14px}.psi-body{max-height:42vh;overflow-y:auto;'
+    + '-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}}';
 
   var st = document.createElement('style');
   st.textContent = css;
@@ -54,6 +59,7 @@
 
   var narrow = window.matchMedia('(max-width: 720px)').matches;
   var open = false;
+  var folded = narrow;
 
   function bodyHtml() {
     var tN = (narrow && !open) ? 6 : tagRows.length;
@@ -72,14 +78,25 @@
 
   var el = document.createElement('div');
   el.className = 'psi';
-  el.innerHTML =
-    '<div class="psi-h"><b>这些看点都在讲什么</b><span>' + SPOTS.length + ' 条看点 · 覆盖 ' + parkCount +
-      ' 座园 · 另有 ' + (PARKS.length - parkCount) + ' 座园还没有看点条目</span></div>' +
-    '<div class="psi-body">' + bodyHtml() + '</div>';
+  function headHtml() {
+    return '<div class="psi-h"><div><b>这些看点都在讲什么</b>' +
+      '<span style="margin-left:8px">' + SPOTS.length + ' 条 · ' + parkCount + ' 座园 · ' + tagRows.length + ' 个标签</span></div>' +
+      (narrow ? '<button class="psi-fold" data-fold="1">' + (folded ? '展开 ▾' : '收起 ▴') + '</button>' : '') +
+      '</div>';
+  }
+  el.innerHTML = headHtml() + '<div class="psi-body">' + bodyHtml() + '</div>';
+  if (folded) el.classList.add('psi-min');
 
   chips.parentNode.insertBefore(el, chips.nextSibling);
 
   el.addEventListener('click', function (e) {
+    var fold = e.target.closest('.psi-fold');
+    if (fold) {
+      folded = !folded;
+      el.classList.toggle('psi-min', folded);
+      fold.textContent = folded ? '展开 ▾' : '收起 ▴';
+      return;
+    }
     var more = e.target.closest('.psi-more');
     if (more) {
       open = !open;

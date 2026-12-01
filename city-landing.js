@@ -87,6 +87,8 @@
 
   function cardImg(name, raw) {
     if (LOCAL_IMG[name]) return LOCAL_IMG[name];
+    var poi = (window.CITY_CARD_IMG || {})[name];
+    if (poi) return poi;
     if (raw && !/text_to_image/.test(raw)) return raw;
     return 'images/city-fallback.jpg';
   }

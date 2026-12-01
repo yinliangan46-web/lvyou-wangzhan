@@ -66,11 +66,13 @@
     });
   }
 
+  var CARD_N = 0;
   function card(s) {
     var img = 'images/parks/spots/' + encodeURIComponent(s.id) + '.jpg';
     var fb = 'images/parks/' + encodeURIComponent(s.park) + '.jpg';
+    var eager = (++CARD_N <= 8) ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
     return '<a class="ps-card" href="npark-spot.html?id=' + encodeURIComponent(s.id) + '">' +
-      '<div class="ps-thumb"><img loading="lazy" src="' + img + '" alt="' + esc(s.name) + '" ' +
+      '<div class="ps-thumb"><img' + eager + ' decoding="async" src="' + img + '" alt="' + esc(s.name) + '" ' +
         'onerror="this.onerror=null;this.src=\'' + fb + '\'">' +
         '<span class="ps-idx">' + String(s.idx + 1).padStart(2, '0') + '</span></div>' +
       '<div class="ps-body">' +
@@ -88,6 +90,7 @@
   }
 
   function render() {
+    CARD_N = 0;
     var list = visible();
     var html = '';
 
