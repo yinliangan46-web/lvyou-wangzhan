@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<title>汇率时差换算 · MYL旅行</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{--primary:#2563eb;--bg:#f4f7fc;--card:#fff;--text:#1a2433;--muted:#6b7787;--line:#e6ecf5;--soft:#eef3ff;--radius:16px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:920px;margin:0 auto;padding:0 18px}
+  header{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
+  .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
+  .nav-links a:hover{color:var(--primary)}
+  .hero{padding:30px 0 14px}
+  .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:15px}
+  .panel{background:var(--card);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(20,50,100,.06)}
+  .panel>h3{font-size:16px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--primary)}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .field select,.field input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:#fff;font-family:inherit}
+  .swap{border:none;background:var(--soft);color:var(--primary);border-radius:10px;width:100%;height:44px;cursor:pointer;font-size:15px;margin-top:26px}
+  .btn{border:none;border-radius:10px;padding:11px 18px;font-size:14px;cursor:pointer;background:var(--primary);color:#fff;display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:inherit}
+  .result{margin-top:16px;padding:16px;background:var(--soft);border-radius:14px}
+  .result .num{font-size:30px;font-weight:900;color:var(--primary)}
+  .result .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  table.quick{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+  table.quick td,table.quick th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+  table.quick td:last-child{text-align:right;font-weight:700}
+  table.quick th{color:var(--muted);font-size:12px;font-weight:700}
+  .tz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:16px}
+  .tz-card{border:1px solid var(--line);border-radius:14px;padding:14px;transition:.15s}
+  .tz-card:hover{border-color:var(--primary);background:var(--soft)}
+  .tz-card .city{font-size:14px;font-weight:700}
+  .tz-card .time{font-size:22px;font-weight:900;color:var(--primary);margin:4px 0}
+  .tz-card .diff{font-size:12px;color:var(--muted)}
+  .tz-card .diff.fast{color:#d97706}
+  .conv-row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .conv-row input{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;width:110px;font-family:inherit}
+  .conv-row span{font-size:13px;color:var(--muted)}
+  .conv-row .arrow{color:var(--primary)}
+  .conv-out{font-size:16px;font-weight:900;color:var(--primary)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--primary);margin-left:8px;font-weight:500}
+  @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+    <nav class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="discover.html">✨ 发现 MYL</a>
+      <a href="tools.html">🧰 智能工具</a>
+      <a href="converter.html">汇率时差</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>汇率时差换算器</h1>
+    <p>出发前算清两件事：钱怎么换、时差怎么倒。汇率优先拉取实时数据，网络不可用时自动使用内置参考汇率。</p>
+  </section>
+
+  <!-- 汇率换算 -->
+  <section class="panel">
+    <h3><i class="fas fa-money-bill-transfer"></i>货币换算<span class="badge" id="rateStatus"><i class="fas fa-circle-notch fa-spin"></i> 正在获取汇率…</span></h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>金额</label>
+        <input type="number" id="amount" value="1000" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label>从</label>
+        <select id="fromCur"></select>
+      </div>
+      <div class="field">
+        <label>换到</label>
+        <select id="toCur"></select>
+      </div>
+    </div>
+    <div class="result" id="fxOut">
+      <div class="num">—</div>
+      <div class="sub">输入金额后自动换算</div>
+    </div>
+    <table class="quick" id="fxQuick"></table>
+    <div class="note" id="rateTime"></div>
+  </section>
+
+  <!-- 时差换算 -->
+  <section class="panel">
+    <h3><i class="fas fa-earth-asia"></i>两地时差</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>我的城市</label>
+        <select id="tzHome"></select>
+      </div>
+      <div class="field">
+        <label>目的地城市</label>
+        <select id="tzAway"></select>
+      </div>
+    </div>
+    <div class="tz-grid" id="tzCards"></div>
+    <div class="conv-row">
+      <span>当我这边是</span>
+      <input type="time" id="convTime" value="12:00" />
+      <span><i class="fas fa-arrow-right arrow"></i> 目的地是</span>
+      <span class="conv-out" id="convOut">—</span>
+    </div>
+    <div class="note">时差基于浏览器内置时区库实时计算，自动处理夏令时；推荐按「抵达当天」规划作息，每往西飞一个时区大约晚睡 1 小时更容易倒时差。</div>
+  </section>
+</div>
+
+<script>
+/* ================= 货币换算 ================= */
+var CURRENCIES = [
+  {c:'CNY', n:'人民币', s:'¥'},
+  {c:'USD', n:'美元', s:'$'},
+  {c:'EUR', n:'欧元', s:'€'},
+  {c:'JPY', n:'日元', s:'¥ JP'},
+  {c:'KRW', n:'韩元', s:'₩'},
+  {c:'THB', n:'泰铢', s:'฿'},
+  {c:'SGD', n:'新加坡元', s:'S$'},
+  {c:'MYR', n:'林吉特', s:'RM'},
+  {c:'GBP', n:'英镑', s:'£'},
+  {c:'AUD', n:'澳元', s:'A$'},
+  {c:'CAD', n:'加元', s:'C$'},
+  {c:'HKD', n:'港币', s:'HK$'},
+  {c:'TWD', n:'新台币', s:'NT$'},
+  {c:'AED', n:'迪拉姆', s:'د.إ'},
+  {c:'CHF', n:'瑞士法郎', s:'CHF'},
+  {c:'NZD', n:'新西兰元', s:'NZ$'},
+  {c:'PHP', n:'菲律宾比索', s:'₱'},
+  {c:'VND', n:'越南盾', s:'₫'},
+  {c:'IDR', n:'印尼盾', s:'Rp'},
+  {c:'TRY', n:'土耳其里拉', s:'₺'}
+];
+/* 每 1 单位该货币兑人民币的内置参考汇率（仅离线兜底用） */
+var FALLBACK_TO_CNY = {CNY:1, USD:7.15, EUR:7.8, JPY:0.048, KRW:0.0052, THB:0.21, SGD:5.4, MYR:1.55, GBP:9.0, AUD:4.7, CAD:5.2, HKD:0.92, TWD:0.22, AED:1.95, CHF:8.0, NZD:4.3, PHP:0.125, VND:0.00028, IDR:0.00044, TRY:0.20};
+
+var rates = null;      /* rates[c] = 1 CNY 兑多少 c */
+var ratesLive = false;
+
+function fmtMoney(v){
+  if(v>=100) return v.toLocaleString('zh-CN',{maximumFractionDigits:0});
+  return v.toLocaleString('zh-CN',{maximumFractionDigits:2});
+}
+function curMeta(c){ for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i].c===c) return CURRENCIES[i]; return {c:c,n:c,s:''}; }
+
+function fillCurSelect(el, def){
+  el.innerHTML = CURRENCIES.map(function(x){
+    return '<option value="'+x.c+'"'+(x.c===def?' selected':'')+'>'+x.n+' '+x.c+'</option>';
+  }).join('');
+}
+fillCurSelect(document.getElementById('fromCur'),'CNY');
+fillCurSelect(document.getElementById('toCur'),'JPY');
+
+function convert(){
+  if(!rates) return;
+  var amt=parseFloat(document.getElementById('amount').value);
+  if(isNaN(amt)||amt<0){ return; }
+  var f=document.getElementById('fromCur').value, t=document.getElementById('toCur').value;
+  /* rates 基于 CNY：f->t = amt * (1/rates[f]) * rates[t] */
+  var out=amt/rates[f]*rates[t];
+  var rate=1/rates[f]*rates[t];
+  var mf=curMeta(f), mt=curMeta(t);
+  document.getElementById('fxOut').innerHTML =
+    '<div class="num">'+mt.s+' '+fmtMoney(out)+'</div>'
+    +'<div class="sub">'+mf.n+' '+fmtMoney(amt)+' ≈ '+mt.n+' '+fmtMoney(out)+'　·　1 '+f+' ≈ '+rate.toPrecision(6).replace(/0+$/,'').replace(/\.$/,'')+' '+t+'</div>';
+  /* 常用币种速查：从当前「从」币出发 */
+  var quick=['CNY','USD','EUR','JPY','KRW','THB','SGD','HKD'].filter(function(c){return c!==f;});
+  document.getElementById('fxQuick').innerHTML='<tr><th>币种</th><th>'+fmtMoney(amt)+' '+f+' ≈</th></tr>'
+    +quick.map(function(c){
+      var m=curMeta(c);
+      var v=amt/rates[f]*rates[c];
+      return '<tr><td>'+m.n+' '+c+'</td><td>'+m.s+' '+fmtMoney(v)+'</td></tr>';
+    }).join('');
+}
+document.getElementById('amount').addEventListener('input',convert);
+document.getElementById('fromCur').addEventListener('change',convert);
+document.getElementById('toCur').addEventListener('change',convert);
+
+function applyRates(obj, live, when){
+  rates=obj; ratesLive=live;
+  var badge=document.getElementById('rateStatus');
+  badge.innerHTML = live
+    ? '<i class="fas fa-circle-check"></i> 实时汇率'
+    : '<i class="fas fa-triangle-exclamation"></i> 内置参考汇率（离线）';
+  badge.style.background = live ? 'var(--soft)' : '#fef3c7';
+  badge.style.color = live ? 'var(--primary)' : '#b45309';
+  if(when) document.getElementById('rateTime').textContent='汇率更新时间：'+when+'　·　汇率仅供参考，实际以银行/兑换点牌价为准。';
+  convert();
+}
+
+/* 优先拉实时汇率（er-api 免费接口，无需 Key），失败则用内置 */
+(function fetchRates(){
+  var xhr=new XMLHttpRequest();
+  var timer=setTimeout(function(){
+    if(!rates) applyRates(invert(FALLBACK_TO_CNY), false, null);
+  }, 6000);
+  xhr.open('GET','https://open.er-api.com/v6/latest/CNY');
+  xhr.onload=function(){
+    clearTimeout(timer);
+    try{
+      var d=JSON.parse(xhr.responseText);
+      if(d && d.result==='ok' && d.rates){ applyRates(d.rates, true, d.time_last_update_utc||null); }
+      else applyRates(invert(FALLBACK_TO_CNY), false, null);
+    }catch(e){ applyRates(invert(FALLBACK_TO_CNY), false, null); }
+  };
+  xhr.onerror=function(){ clearTimeout(timer); if(!rates) applyRates(invert(FALLBACK_TO_CNY), false, null); };
+  xhr.send();
+})();
+
+function invert(map){ var o={}; for(var k in map){ o[k]=1/map[k]; } return o; }
+
+/* ================= 时差换算 ================= */
+var ZONES = [
+  {n:'中国 · 北京', z:'Asia/Shanghai'},
+  {n:'中国 · 香港', z:'Asia/Hong_Kong'},
+  {n:'日本 · 东京', z:'Asia/Tokyo'},
+  {n:'韩国 · 首尔', z:'Asia/Seoul'},
+  {n:'泰国 · 曼谷', z:'Asia/Bangkok'},
+  {n:'新加坡', z:'Asia/Singapore'},
+  {n:'马来西亚 · 吉隆坡', z:'Asia/Kuala_Lumpur'},
+  {n:'越南 · 河内', z:'Asia/Ho_Chi_Minh'},
+  {n:'阿联酋 · 迪拜', z:'Asia/Dubai'},
+  {n:'土耳其 · 伊斯坦布尔', z:'Europe/Istanbul'},
+  {n:'希腊 · 雅典', z:'Europe/Athens'},
+  {n:'意大利 · 罗马', z:'Europe/Rome'},
+  {n:'法国 · 巴黎', z:'Europe/Paris'},
+  {n:'德国 · 柏林', z:'Europe/Berlin'},
+  {n:'西班牙 · 马德里', z:'Europe/Madrid'},
+  {n:'英国 · 伦敦', z:'Europe/London'},
+  {n:'俄罗斯 · 莫斯科', z:'Europe/Moscow'},
+  {n:'埃及 · 开罗', z:'Africa/Cairo'},
+  {n:'美国 · 纽约', z:'America/New_York'},
+  {n:'美国 · 洛杉矶', z:'America/Los_Angeles'},
+  {n:'美国 · 夏威夷', z:'Pacific/Honolulu'},
+  {n:'加拿大 · 温哥华', z:'America/Vancouver'},
+  {n:'澳大利亚 · 悉尼', z:'Australia/Sydney'},
+  {n:'新西兰 · 奥克兰', z:'Pacific/Auckland'}
+];
+var HOME='Asia/Shanghai';
+
+function fillTz(el, def){
+  el.innerHTML = ZONES.map(function(x){
+    return '<option value="'+x.z+'"'+(x.z===def?' selected':'')+'>'+x.n+'</option>';
+  }).join('');
+}
+fillTz(document.getElementById('tzHome'), HOME);
+fillTz(document.getElementById('tzAway'), 'Asia/Tokyo');
+
+/* 某时区在某时刻的 UTC 偏移（毫秒，含夏令时） */
+function zoneOffsetMs(tz, date){
+  var dtf=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var parts={};
+  dtf.formatToParts(date).forEach(function(p){ parts[p.type]=p.value; });
+  var asUTC=Date.UTC(+parts.year, +parts.month-1, +parts.day, (+parts.hour)%24, +parts.minute, +parts.second);
+  return asUTC - Math.floor(date.getTime()/1000)*1000;
+}
+function wallTimeIn(tz, date){
+  var off=zoneOffsetMs(tz,date);
+  var d=new Date(date.getTime()+off);
+  var hh=('0'+d.getUTCHours()).slice(-2), mm=('0'+d.getUTCMinutes()).slice(-2);
+  return {h:+hh, m:+mm, str:hh+':'+mm};
+}
+function fmtDiff(ms){
+  var total=Math.round(ms/60000);
+  var sign=total>=0?'+':'-';
+  var a=Math.abs(total);
+  var h=Math.floor(a/60), m=a%60;
+  return sign+h+' 小时'+(m?' '+m+' 分钟':'');
+}
+
+function renderTz(){
+  var now=new Date();
+  var homeZ=document.getElementById('tzHome').value;
+  var awayZ=document.getElementById('tzAway').value;
+  var homeOff=zoneOffsetMs(homeZ, now);
+  var html='';
+  ZONES.forEach(function(x){
+    if(x.z===homeZ) return;
+    var w=wallTimeIn(x.z, now);
+    var diff=zoneOffsetMs(x.z, now)-homeOff;
+    var cls=diff>=0?'fast':'';
+    html+='<div class="tz-card"><div class="city">'+x.n+'</div>'
+      +'<div class="time">'+w.str+'</div>'
+      +'<div class="diff '+cls+'">'+(diff===0?'与本地同时间':'比本地'+(diff>=0?'快':'慢')+fmtDiff(Math.abs(diff)).replace('+',''))+'</div></div>';
+  });
+  document.getElementById('tzCards').innerHTML=html;
+  /* 换算：本地时刻 -> 目的地时刻（用当天偏移，够旅行场景使用） */
+  var tv=document.getElementById('convTime').value.split(':');
+  if(tv.length===2){
+    var base=new Date(); base.setHours(+tv[0], +tv[1], 0, 0);
+    var diff=zoneOffsetMs(awayZ, base)-zoneOffsetMs(homeZ, base);
+    var out=new Date(base.getTime()+diff);
+    document.getElementById('convOut').textContent=('0'+out.getHours()).slice(-2)+':'+('0'+out.getMinutes()).slice(-2);
+  }
+}
+document.getElementById('tzHome').addEventListener('change',renderTz);
+document.getElementById('tzAway').addEventListener('change',renderTz);
+document.getElementById('convTime').addEventListener('input',renderTz);
+
+renderTz();
+setInterval(renderTz, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<title>智能行李清单 · MYL旅行</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{--primary:#2563eb;--bg:#f4f7fc;--card:#fff;--text:#1a2433;--muted:#6b7787;--line:#e6ecf5;--soft:#eef3ff;--radius:16px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:920px;margin:0 auto;padding:0 18px}
+  header{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
+  .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
+  .nav-links a:hover{color:var(--primary)}
+  .hero{padding:30px 0 14px}
+  .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:15px}
+  .panel{background:var(--card);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(20,50,100,.06)}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .field select,.field input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:#fff;font-family:inherit}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .seg button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn{border:none;border-radius:10px;padding:11px 18px;font-size:14px;cursor:pointer;background:var(--primary);color:#fff;display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:inherit}
+  .btn-ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary);margin-top:16px}
+  .progress-wrap{display:flex;align-items:center;gap:14px;margin-top:16px}
+  .progress-track{flex:1;height:14px;background:var(--line);border-radius:10px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#5b8def,var(--primary));border-radius:10px;transition:width .35s ease}
+  .progress-num{font-size:14px;font-weight:900;color:var(--primary);white-space:nowrap}
+  .cat{margin-top:18px}
+  .cat h4{font-size:14px;color:var(--primary);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .cat h4 .cnum{font-size:12px;color:var(--muted);font-weight:500}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+  .item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;cursor:pointer;transition:.15s;background:#fff}
+  .item:hover{border-color:var(--primary);background:var(--soft)}
+  .item .box{width:18px;height:18px;border:1.5px solid var(--line);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent}
+  .item.done{opacity:.55}
+  .item.done .box{background:var(--primary);border-color:var(--primary);color:#fff}
+  .item.done .lbl{text-decoration:line-through}
+  .item .why{color:var(--muted);font-size:11px;margin-left:auto;text-align:right}
+  .add-row{display:flex;gap:8px;margin-top:10px}
+  .add-row input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;font-family:inherit}
+  .add-row button{border:none;border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;background:var(--soft);color:var(--primary);font-family:inherit}
+  .tips{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:16px}
+  .tips b{color:var(--primary)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+    <nav class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="discover.html">✨ 发现 MYL</a>
+      <a href="tools.html">🧰 智能工具</a>
+      <a href="packing.html">智能行李清单</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>智能行李清单</h1>
+    <p>选择旅程类型、天数、季节与同行人，自动生成分类装备清单；勾选进度自动保存在本机，换行装不再凭记忆。</p>
+  </section>
+
+  <section class="panel">
+    <div class="form-grid">
+      <div class="field">
+        <label>旅程类型</label>
+        <select id="trip">
+          <option value="city">城市观光</option>
+          <option value="beach">海岛海滨</option>
+          <option value="mountain">山地徒步</option>
+          <option value="ancient">古镇人文</option>
+          <option value="snow">雪地冰雪</option>
+          <option value="desert">沙漠戈壁</option>
+          <option value="roadtrip">自驾环线</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>出行天数</label>
+        <select id="days">
+          <option value="short">1–3 天</option>
+          <option value="mid" selected>4–6 天</option>
+          <option value="long">7–10 天</option>
+          <option value="xlong">10 天以上</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>季节</label>
+        <select id="season">
+          <option value="spring">春</option>
+          <option value="summer" selected>夏</option>
+          <option value="autumn">秋</option>
+          <option value="winter">冬</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>同行人</label>
+        <select id="party">
+          <option value="solo">独自出行</option>
+          <option value="couple">情侣 / 朋友</option>
+          <option value="kids">带儿童</option>
+          <option value="elders">带老人</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>特殊需求（可多选）</label>
+      <div class="seg" id="extras">
+        <button data-k="camp">露营过夜</button>
+        <button data-k="photo">摄影爱好者</button>
+        <button data-k="dive">浮潜 / 水上活动</button>
+        <button data-k="formal">有正式场合</button>
+        <button data-k="pet">携带宠物</button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+      <div class="progress-num" id="pnum">0 / 0</div>
+    </div>
+    <button class="btn" id="regenBtn"><i class="fas fa-wand-magic-sparkles"></i> 按当前条件重新生成</button>
+    <button class="btn btn-ghost" id="resetBtn"><i class="fas fa-rotate-left"></i> 清空勾选</button>
+  </section>
+
+  <section class="panel" id="listPanel"></section>
+
+  <div class="tips">
+    <b>小贴士：</b>证件护照建议「原件随身 + 备份云端」双保险；液体超过 100ml 需托运；充电宝必须随身携带且 ≤100Wh；清单与勾选进度保存在浏览器本机，不会上传到任何服务器。
+  </div>
+</div>
+
+<script>
+var LS_KEY='myl-packing';
+
+/* ---------- 清单规则引擎 ---------- */
+var BASE = [
+  {cat:'证件财务', ico:'fa-passport', items:[
+    ['身份证','国内出行必备'], ['护照 / 签证','出境必备，核对有效期'],
+    ['机票 / 火车票行程单','截图或打印'], ['酒店预订确认单','含地址与联系电话'],
+    ['现金（人民币 + 外币）','小额现金应对小摊'], ['银行卡 / 信用卡','确认境外取现手续费'],
+    ['证件复印件 / 照片备份','与原件分开放'], ['驾照','自驾或租车必备']
+  ]},
+  {cat:'电子设备', ico:'fa-plug', items:[
+    ['手机充电器',''], ['充电宝（≤100Wh）','必须随身不可托运'],
+    ['数据线 ×2','多备一条防丢失'], ['插头转换器','出境按目的国家/地区准备'],
+    ['耳机','长途交通消遣'], ['相机 + 存储卡','出片必备'],
+    ['三脚架 / 自拍杆','部分景区禁用，提前确认'], ['备用电池','低温环境耗电快']
+  ]},
+  {cat:'衣物穿搭', ico:'fa-shirt', items:[
+    ['换洗衣物','按天数 +1 套冗余'], ['外套 / 冲锋衣','早晚温差与降温备用'],
+    ['舒适运动鞋','每天 2 万步的快乐'], ['拖鞋','酒店与长途交通'],
+    ['睡衣',''], ['帽子 / 遮阳帽','防晒保暖两用'],
+    ['围巾 / 披肩','防晒、保暖、拍照三合一'], ['泳衣','酒店泳池或海滨']
+  ]},
+  {cat:'洗护用品', ico:'fa-pump-soap', items:[
+    ['牙刷 / 牙膏','部分酒店不提供'], ['洗面奶 / 洁面',''],
+    ['护肤品小样','分装瓶省空间'], ['防晒霜','高原 / 海边选高倍数'],
+    ['洗发水 / 沐浴露旅行装',''], ['梳子 / 剃须刀',''],
+    ['毛巾 / 压缩毛巾',''], ['湿巾 / 纸巾','车上路上都用得上'],
+    ['卫生用品','按需'], ['洗衣皂 / 洗衣液片','长线旅行换洗']
+  ]},
+  {cat:'药品健康', ico:'fa-briefcase-medical', items:[
+    ['常用药（感冒 / 肠胃 / 止痛）',''], ['创可贴 / 碘伏棉签','小伤口应急'],
+    ['晕车药','山路 / 长途必备'], ['退烧药',''],
+    ['抗过敏药','换环境易过敏体质注意'], ['藿香正气水 / 防中暑','夏季出行'],
+    ['驱蚊液','夏秋与热带地区'], ['口罩 × 若干','交通与人群密集处']
+  ]},
+  {cat:'其他杂物', ico:'fa-bag-shopping', items:[
+    ['雨伞 / 便携雨衣',''], ['水杯','机场与景区可接水'],
+    ['零食（独立包装）','延误与低血糖救急'], ['行李锁','托运防盗'],
+    ['折叠背包 / 袋子','回程装手信'], ['眼罩耳塞','长途飞机与浅眠星'],
+    ['便携衣架','酒店晾衣'], ['当地离线地图已下载','出发前检查']
+  ]}
+];
+
+var TRIP_ADD = {
+  city:[['环保购物袋','商圈购物方便']],
+  beach:[['浮潜三宝（镜/呼吸管/袜）','有水上活动时'], ['速干浴巾',''], ['防晒修复啫喱','晒后镇静'], ['防水手机袋','']],
+  mountain:[['登山杖','省膝盖 30%'], ['徒步鞋','防滑中帮更稳'], ['头灯 / 手电',''], ['雨衣（非伞）','山风大伞难撑'], ['能量补给（坚果/能量棒）',''], ['保温杯','山上喝口热水很治愈']],
+  ancient:[['舒适布鞋','石板路走一天'], ['旗袍 / 汉服','古镇拍照氛围感'], ['折扇 / 油纸伞','出片道具'], ['护膝','累了用']],
+  snow:[['雪地靴','防水防滑'], ['加绒保暖内衣',''], ['羽绒 / 厚外套',''], ['手套帽子围巾三件套',''], ['暖宝宝 ×N','一天 2–3 片'], ['雪镜 / 墨镜','雪地反光伤眼'], ['润唇膏 / 保湿霜','干冷环境']],
+  desert:[['防晒面巾 / 魔术头巾','防沙防晒'], ['沙套 / 高帮鞋',''], ['墨镜',''], ['大量润肤露','极度干燥'], ['薄羽绒服','沙漠昼夜温差大']],
+  roadtrip:[['车载充电器',''], ['行车记录仪 / 手机支架',''], ['提神饮品','疲劳驾驶零容忍'], ['应急工具（拖车绳/搭电线）',''], ['备胎检查','出发前确认']]
+};
+
+var SEASON_ADD = {
+  spring:[['防花粉过敏药',''], ['薄外套','']],
+  summer:[['防晒霜高倍数','2–3 小时补涂'], ['藿香正气水',''], ['冰袖','']],
+  autumn:[['润肤乳',''], ['薄羽绒 / 卫衣','']],
+  winter:[['暖宝宝',''], ['加绒裤',''], ['保温杯','']]
+};
+
+var PARTY_ADD = {
+  solo:[['贴身钱包 / 防盗包','']], 
+  couple:[['挂脖手机支架','合照神器']],
+  kids:[['儿童身份证明件',''], ['婴儿车 / 腰凳',''], ['儿童常用药（退烧/补液盐）',''], ['零食玩具','安抚神器'], ['儿童防晒 / 驱蚊','儿童配方更温和']],
+  elders:[['老人常用药 + 病历摘要',''], ['血压计 / 血糖仪','按需'], ['折叠拐杖凳','排队爬山都用得上'], ['老花镜备用','']]
+};
+
+var EXTRA_ADD = {
+  camp:[['帐篷 / 天幕',''], ['睡袋 / 充气垫',''], ['营地灯 / 炉具',''], ['防潮垫','']],
+  photo:[['广角 + 长焦镜头',''], ['ND / CPL 滤镜',''], ['备用存储卡 ×2',''], ['镜头清洁布','']],
+  dive:[['水母衣 / 潜水服',''], ['防水袋',''], ['晕船药','']],
+  formal:[['正装 / 礼服',''], ['皮鞋 / 高跟鞋',''], ['领带 / 配饰','']],
+  pet:[['宠物疫苗证明 / 检疫证明','出行前办妥'], ['便携水碗 / 牵引绳',''], ['宠物垫 / 尿垫','']]
+};
+
+var DAYS_TIP = {
+  short:'行李建议「一个背包走天下」，衣物按 1–2 套准备即可。',
+  mid:'20 寸登机箱最合适，液体托运按 100ml 标准分装。',
+  long:'24–26 寸托运箱，衣物可带 5–6 套，洗护用旅行装。',
+  xlong:'考虑行程中洗衣（酒店或自助洗衣店），衣物带 6–7 套轮换即可，不必背一周的量。'
+};
+
+/* ---------- 状态 ---------- */
+var state = {
+  trip:'city', days:'mid', season:'summer', party:'solo', extras:[],
+  checked:{}, custom:{}   /* custom: {cat: [{name,why}]}, checked: {itemKey:true} */
+};
+
+function loadState(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    if(s && s.trip){ state=s; syncForm(); }
+  }catch(e){}
+}
+function saveState(){ localStorage.setItem(LS_KEY,JSON.stringify(state)); }
+
+function syncForm(){
+  $('trip').value=state.trip; $('days').value=state.days;
+  $('season').value=state.season; $('party').value=state.party;
+  Array.prototype.forEach.call(document.querySelectorAll('#extras button'),function(b){
+    b.classList.toggle('active', state.extras.indexOf(b.dataset.k)>-1);
+  });
+}
+
+/* ---------- 生成清单 ---------- */
+function buildList(){
+  var byCat={};
+  function put(cat, name, why, tag){
+    if(!byCat[cat]) byCat[cat]=[];
+    var arr=byCat[cat];
+    for(var i=0;i<arr.length;i++){ if(arr[i].name===name) return; }
+    arr.push({name:name,why:why||'',tag:tag||''});
+  }
+  BASE.forEach(function(g){ g.items.forEach(function(it){ put(g.cat,it[0],it[1]); }); });
+  [TRIP_ADD[state.trip]||[], SEASON_ADD[state.season]||[], PARTY_ADD[state.party]||[]].forEach(function(extra){
+    extra.forEach(function(it){ put(findCatOf(it[0]), it[0], it[1], '按条件推荐'); });
+  });
+  state.extras.forEach(function(k){
+    (EXTRA_ADD[k]||[]).forEach(function(it){ put(findCatOf(it[0]), it[0], it[1], '按需勾选'); });
+  });
+  (state.custom[state.trip+'|'+state.season]||[]).forEach(function(it){ put(it.cat,it.name,it.why,'自定义'); });
+  return byCat;
+}
+
+var CAT_ORDER=['证件财务','电子设备','衣物穿搭','洗护用品','药品健康','其他杂物'];
+function findCatOf(name){
+  for(var i=0;i<BASE.length;i++){
+    for(var j=0;j<BASE[i].items.length;j++){ if(BASE[i].items[j][0]===name) return BASE[i].cat; }
+  }
+  return '其他杂物';
+}
+
+function itemKey(name){ return state.trip+'|'+state.season+'|'+state.days+'|'+name; }
+
+function render(){
+  var byCat=buildList();
+  var html='';
+  var total=0, done=0;
+  CAT_ORDER.forEach(function(cat){
+    var items=byCat[cat];
+    if(!items||!items.length) return;
+    html+='<div class="cat"><h4><i class="fas '+BASE.filter(function(g){return g.cat===cat;})[0].ico+'"></i>'+cat
+      +' <span class="cnum">'+items.length+' 项</span></h4><div class="items">';
+    items.forEach(function(it){
+      var k=itemKey(it.name); total++;
+      var isDone=!!state.checked[k]; if(isDone) done++;
+      html+='<div class="item'+(isDone?' done':'')+'" data-k="'+esc(it.name)+'">'
+        +'<span class="box"><i class="fas fa-check"></i></span>'
+        +'<span class="lbl">'+esc(it.name)+'</span>'
+        +(it.why?'<span class="why">'+esc(it.why)+'</span>':'')
+        +(it.tag==='自定义'?'<span class="del" data-del="'+esc(it.name)+'" title="删除"><i class="fas fa-times"></i></span>':'')
+        +'</div>';
+    });
+    html+='</div>';
+    var cKey='custom-input|'+cat;
+    html+='<div class="add-row"><input placeholder="补充'+cat+'物品…" data-add-cat="'+cat+'" id="'+esc(cKey)+'"/>'
+      +'<button data-add-btn="'+cat+'"><i class="fas fa-plus"></i> 添加</button></div>';
+    html+='</div>';
+  });
+  $('listPanel').innerHTML=html;
+  $('pfill').style.width=(total?Math.round(done/total*100):0)+'%';
+  $('pnum').textContent=done+' / '+total;
+  bindItems();
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function bindItems(){
+  Array.prototype.forEach.call(document.querySelectorAll('.item'),function(el){
+    el.onclick=function(ev){
+      if(ev.target.closest('.del')){ return; }
+      var k=itemKey(el.dataset.k);
+      if(state.checked[k]) delete state.checked[k]; else state.checked[k]=1;
+      saveState(); render();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.del'),function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var cat=el.closest('.cat').querySelector('h4').textContent.split(' ')[0];
+      var key=state.trip+'|'+state.season;
+      state.custom[key]=(state.custom[key]||[]).filter(function(x){return !(x.name===el.dataset.del && x.cat===cat);});
+      delete state.checked[itemKey(el.dataset.del)];
+      saveState(); render();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-add-btn]'),function(btn){
+    btn.onclick=function(){
+      var cat=btn.dataset.addBtn;
+      var input=document.getElementById('custom-input|'+cat);
+      var name=input.value.trim();
+      if(!name) return;
+      var key=state.trip+'|'+state.season;
+      if(!state.custom[key]) state.custom[key]=[];
+      state.custom[key].push({cat:cat,name:name,why:''});
+      saveState(); render();
+    };
+  });
+}
+
+function $(id){return document.getElementById(id);}
+
+/* ---------- 事件 ---------- */
+['trip','days','season','party'].forEach(function(id){
+  $(id).onchange=function(){
+    state[id]=this.value;
+    saveState(); render();
+    if(id==='trip'||id==='season'){ render(); }
+  };
+});
+Array.prototype.forEach.call(document.querySelectorAll('#extras button'),function(b){
+  b.onclick=function(){
+    var k=b.dataset.k, i=state.extras.indexOf(k);
+    if(i>-1) state.extras.splice(i,1); else state.extras.push(k);
+    b.classList.toggle('active', i===-1);
+    saveState(); render();
+  };
+});
+$('regenBtn').onclick=render;
+$('resetBtn').onclick=function(){
+  state.checked={}; saveState(); render();
+};
+
+loadState(); render();
+</script>
+</body>
+</html>

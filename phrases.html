@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<title>旅行常用语手册 · MYL旅行</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{--primary:#2563eb;--bg:#f4f7fc;--card:#fff;--text:#1a2433;--muted:#6b7787;--line:#e6ecf5;--soft:#eef3ff;--radius:16px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:920px;margin:0 auto;padding:0 18px}
+  header{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
+  .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
+  .nav-links a:hover{color:var(--primary)}
+  .hero{padding:30px 0 14px}
+  .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:15px}
+  .panel{background:var(--card);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(20,50,100,.06)}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .seg button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .field input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:#fff;font-family:inherit;margin-top:12px}
+  .cat-title{font-size:14px;font-weight:900;color:var(--primary);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+  .cat-title:first-child{margin-top:14px}
+  .phrase{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:.15s;cursor:pointer}
+  .phrase:hover{border-color:var(--primary);background:var(--soft)}
+  .phrase .zh{font-size:14.5px;font-weight:700}
+  .phrase .foreign{font-size:16px;font-weight:900;color:var(--primary);margin-top:5px}
+  .phrase .roman{font-size:12px;color:var(--muted);margin-top:3px}
+  .phrase .ops{margin-top:8px;display:flex;gap:14px;font-size:12px}
+  .phrase .ops span{color:var(--primary);cursor:pointer}
+  .empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+  .tips{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px;margin:16px 0 36px}
+  .tips b{color:var(--primary)}
+  @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+    <nav class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="discover.html">✨ 发现 MYL</a>
+      <a href="tools.html">🧰 智能工具</a>
+      <a href="phrases.html">常用语手册</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>旅行常用语手册</h1>
+    <p>五种语言 × 三十条高频场景短语，点一下就能朗读；点句子卡片用浏览器内置语音念出来，实在不行就把手机递过去给对方看。</p>
+  </section>
+
+  <section class="panel">
+    <label style="font-size:13px;font-weight:700">选择语言</label>
+    <div class="seg" id="langSeg" style="margin-top:8px"></div>
+    <input id="searchInput" placeholder="🔍 搜索中文或外语短语，例如：谢谢 / thanks / 结账" />
+  </section>
+
+  <section id="out"></section>
+
+  <div class="tips">
+    <b>发音提示：</b>点击句子卡片即可朗读（需浏览器支持系统语音，手机端一般内置）；朗读语言跟随所选外语自动切换。若设备不支持，会提示复制文本。
+  </div>
+</div>
+
+<script>
+/* 每条: [中文, 外语, 读音提示] */
+var CATS = [
+  {name:'问候寒暄', ico:'fa-hand-sparkles', items:[
+    ['你好！','Hello!','hai-lo'],
+    ['谢谢！','Thank you!','sank-yu'],
+    ['再见！','Goodbye!','gud-bai'],
+    ['打扰一下。','Excuse me.','ek-skyuz-mi'],
+    ['我听不懂。','I don\'t understand.','ai dont an-der-stend'],
+    ['你会说中文吗？','Do you speak Chinese?','du yu spik chai-niz']
+  ]},
+  {name:'交通出行', ico:'fa-train', items:[
+    ['这个怎么走？','How do I get there?','hau du ai get ze-er'],
+    ['我要买两张票。','Two tickets, please.','tu ti-kits pliz'],
+    ['到市中心要多久？','How long to the city center?','hau long tu ze si-ti sen-ter'],
+    ['请在这里停车。','Please stop here.','pliz stop hi-er'],
+    ['附近有地铁站吗？','Is there a metro station nearby?','iz ze-er a me-tro stei-shen ni-er-bai'],
+    ['请带我去这个地址。','Please take me to this address.','pliz teik mi tu zis a-dres']
+  ]},
+  {name:'餐厅点餐', ico:'fa-utensils', items:[
+    ['我想点餐。','I would like to order.','ai wud laik tu or-der'],
+    ['有什么推荐菜？','What do you recommend?','wat du yu re-ko-mend'],
+    ['不要太辣。','Not spicy, please.','not spai-si pliz'],
+    ['结账，谢谢。','Check, please.','chek pliz'],
+    ['好吃！','Delicious!','di-li-shes'],
+    ['请给我一杯水。','A glass of water, please.','a glas ov vo-ter pliz']
+  ]},
+  {name:'购物血拼', ico:'fa-bag-shopping', items:[
+    ['这个多少钱？','How much is this?','hau mach iz zis'],
+    ['能便宜一点吗？','Can you make it cheaper?','kan yu meik it chi-per'],
+    ['可以刷卡吗？','Can I pay by card?','kan ai pei bai kad'],
+    ['我可以试穿吗？','Can I try it on?','kan ai trai it on'],
+    ['我只是随便看看。','Just looking, thank you.','jast lu-king sank yu']
+  ]},
+  {name:'酒店住宿', ico:'fa-hotel', items:[
+    ['我有预订。','I have a reservation.','ai hav a re-zer-vei-shen'],
+    ['现在可以办理入住吗？','Can I check in now?','kan ai chek in nau'],
+    ['Wi-Fi 密码是什么？','What is the Wi-Fi password?','wat iz ze wai-fai pas-werd'],
+    ['明早可以叫醒我吗？','Can I get a wake-up call?','kan ai get a weik-ap kol']
+  ]},
+  {name:'紧急求助', ico:'fa-kit-medical', items:[
+    ['请帮我叫救护车！','Please call an ambulance!','pliz kol an am-byu-lans'],
+    ['我的护照丢了。','I lost my passport.','ai lost mai pas-port'],
+    ['请帮我叫警察！','Please call the police!','pliz kol ze po-lis']
+  ]}
+];
+
+var LANGS = [
+  {name:'英语',  flag:'🇬🇧', lang:'en-US',
+   data:CATS},
+  {name:'日语',  flag:'🇯🇵', lang:'ja-JP', data:null},
+  {name:'韩语',  flag:'🇰🇷', lang:'ko-KR', data:null},
+  {name:'泰语',  flag:'🇹🇭', lang:'th-TH', data:null},
+  {name:'法语',  flag:'🇫🇷', lang:'fr-FR', data:null}
+];
+
+/* 按「中文 -> [外语, 读音]」词典，把统一场景目录映射为该语言的数据 */
+function mapCats(dict){
+  return CATS.map(function(c){
+    return {
+      name: c.name,
+      ico: c.ico,
+      items: c.items.map(function(it){ return dict[it[0]]; })
+    };
+  });
+}
+
+/* 语料：中文 -> [外语, 读音] */
+var JA={
+  '你好！':['こんにちは！','kong-ni-chi-wa'],'谢谢！':['ありがとうございます！','a-ri-ga-to go-za-i-ma-su'],
+  '再见！':['さようなら！','sa-yo-na-ra'],'打扰一下。':['すみません。','su-mi-ma-sen'],
+  '我听不懂。':['わかりません。','wa-ka-ri-ma-sen'],'你会说中文吗？':['中国語を話せますか？','chyu-go-ku go ha-na-se-ma-su ka'],
+  '这个怎么走？':['そこにはどう行けばいいですか？','so-ko ni wa do-i-ke-ba ii-de-su-ka'],'我要买两张票。':['チケットを2枚ください。','chi-ket-to wo ni-mai ku-da-sai'],
+  '到市中心要多久？':['市中心までどのくらいですか？','shi-chin-shin ma-de do-no-ku-rai de-su-ka'],'请在这里停车。':['ここで止めてください。','ko-ko de to-me-te ku-da-sai'],
+  '附近有地铁站吗？':['近くに地下鉄の駅はありますか？','chi-ka-ku ni chi-ka-te-tsu no e-ki wa a-ri-ma-su-ka'],'请带我去这个地址。':['この住所までお願いします。','ko-no jyu-sho ma-de o-ne-ga-i-shi-ma-su'],
+  '我想点餐。':['注文したいです。','chyu-mon shi-tai de-su'],'有什么推荐菜？':['おすすめは何ですか？','o-su-su-me wa nan-de-su-ka'],
+  '不要太辣。':['辛くしないでください。','ka-ra-ku shi-na-i-de ku-da-sai'],'结账，谢谢。':['お会計お願いします。','o-kai-kei o-ne-ga-i-shi-ma-su'],
+  '好吃！':['美味しい！','o-i-shi-i'],'请给我一杯水。':['お水をください。','o-mi-zu wo ku-da-sai'],
+  '这个多少钱？':['これはいくらですか？','ko-re wa i-ku-ra de-su-ka'],'能便宜一点吗？':['少し安くなりますか？','su-ko-shi ya-su-ku na-ri-ma-su-ka'],
+  '可以刷卡吗？':['カードで払えますか？','ka-do de ha-ra-e-ma-su-ka'],'我可以试穿吗？':['試着できますか？','shi-chya-ku de-ki-ma-su-ka'],
+  '我只是随便看看。':['見ているだけです。','mi-te i-ru da-ke de-su'],
+  '我有预订。':['予約しています。','yo-ya-ku shi-te i-ma-su'],'现在可以办理入住吗？':['今チェックインできますか？','i-ma chek-ku-in de-ki-ma-su-ka'],
+  'Wi-Fi 密码是什么？':['Wi-Fiのパスワードは何ですか？','wai-fai no pa-su-wo-do wa nan-de-su-ka'],'明早可以叫醒我吗？':['モーニングコールをお願いします。','mo-nin-gu ko-ru wo o-ne-ga-i-shi-ma-su'],
+  '请帮我叫救护车！':['救急車を呼んでください！','kyu-kyu-sha wo yon-de ku-da-sai'],'我的护照丢了。':['パスポートをなくしました。','pa-su-po-to wo na-ku-shi-ma-shi-ta'],
+  '请帮我叫警察！':['警察を呼んでください！','kei-sa-tsu wo yon-de ku-da-sai']
+};
+var KO={
+  '你好！':['안녕하세요!','an-nyong-ha-se-yo'],'谢谢！':['감사합니다!','gam-sa-ham-ni-da'],
+  '再见！':['안녕히 가세요!','an-nyong-hi ga-se-yo'],'打扰一下。':['실례합니다.','sil-lye-ham-ni-da'],
+  '我听不懂。':['잘 모르겠어요.','jal mo-reu-gess-eo-yo'],'你会说中文吗？':['중국어 하실 수 있어요?','jung-gu-geo ha-sil-su iss-eo-yo'],
+  '这个怎么走？':['거기 어떻게 가요?','geo-i eo-tteok-ke ga-yo'],'我要买两张票。':['표 두 장 주세요.','pyo du jang ju-se-yo'],
+  '到市中心要多久？':['시내까지 얼마나 걸려요?','si-nae-kka-ji eol-ma-na geol-lyeo-yo'],'请在这里停车。':['여기서 세워 주세요.','yeo-gi-se se-wo ju-se-yo'],
+  '附近有地铁站吗？':['근처에 지하철역이 있나요?','geun-cheo-e ji-ha-cheol-yeok-i in-na-yo'],
+  '请带我去这个地址。':['이 주소로 가 주세요.','i ju-so-ro ga ju-se-yo'],
+  '我想点餐。':['주문할게요.','ju-mun-hal-ge-yo'],'有什么推荐菜？':['뭐가 맛있어요?','mwo-ga mas-iss-eo-yo'],
+  '不要太辣。':['맵지 않게 해 주세요.','maep-ji anh-ge hae ju-se-yo'],'结账，谢谢。':['계산해 주세요. 감사합니다.','gye-san-hae ju-se-yo gam-sa-ham-ni-da'],
+  '好吃！':['맛있어요!','mas-iss-eo-yo'],'请给我一杯水。':['물 한 잔 주세요.','mul han jan ju-se-yo'],
+  '这个多少钱？':['이거 얼마예요?','i-geo eol-ma-ye-yo'],'能便宜一点吗？':['좀 깎아 주세요.','jom kkak-kka ju-se-yo'],
+  '可以刷卡吗？':['카드로 계산할 수 있어요?','ka-deu-ro gye-san-hal-su iss-eo-yo'],'我可以试穿吗？':['입어 봐도 돼요?','i-beo bwa-do dwae-yo'],
+  '我只是随便看看。':['그냥 구경하는 거예요.','geu-nyang gu-gyeong-ha-neun geo-ye-yo'],
+  '我有预订。':['예약했어요.','ye-yak-haess-eo-yo'],'现在可以办理入住吗？':['지금 체크인할 수 있어요?','ji-geum che-keu-in-hal-su iss-eo-yo'],
+  'Wi-Fi 密码是什么？':['와이파이 비밀번호가 뭐예요?','wai-pa-i bi-mil-beon-ho-ga mwo-ye-yo'],  '明早可以叫醒我吗？':['내일 아침 모닝콜 해 주실 수 있어요?','nae-il a-chim mo-ning-kol hae ju-sil-su iss-eo-yo'],
+  '请帮我叫救护车！':['구급차를 불러 주세요!','gu-geup-cha-reul bul-leo ju-se-yo'],'我的护照丢了。':['여권을 잃어버렸어요.','yeo-gwon-eul ilh-eo-beo-lyeoss-eo-yo'],
+  '请帮我叫警察！':['경찰을 불러 주세요!','gyeong-chal-eul bul-leo ju-se-yo']
+};
+var TH={
+  '你好！':['สวัสดีค่ะ/ครับ','sa-wat-di (女ka/男krab)'],'谢谢！':['ขอบคุณค่ะ/ครับ','kop-kun (ka/krab)'],
+  '再见！':['สวัสดีค่ะ/ครับ (ลาก่อน)','sa-wat-di la-gon'],'打扰一下。':['ขอโทษค่ะ/ครับ','ko-thot (ka/krab)'],
+  '我听不懂。':['ไม่เข้าใจค่ะ/ครับ','mai khao-jai'],'你会说中文吗？':['พูดภาษาจีนได้ไหม','phut pha-sa-chin dai-mai'],
+  '这个怎么走？':['ไปที่นั่นยังไง','pai thi-nan yang-ngai'],'我要买两张票。':['ขอตั๋วสองใบ','ko tua song bai'],
+  '到市中心要多久？':['ไปใจกลางเมืองนานไหม','pai jai-klang-mueang nan-mai'],'请在这里停车。':['จอดตรงนี้ค่ะ/ครับ','jot trong-ni'],
+  '附近有地铁站吗？':['มีรถไฟใต้ดินใกล้ ๆ ไหม','mi rot-fai-tai-din glai-mai'],'请带我去这个地址。':['พาฉันไปที่อยู่นี้','pha-chan pai thi-yu-ni'],
+  '我想点餐。':['สั่งอาหารค่ะ/ครับ','sang-a-han'],'有什么推荐菜？':['มีเมนูแนะนำไหม','mi me-nu nae-nam-mai'],
+  '不要太辣。':['ไม่ใส่พริกค่ะ/ครับ','mai sai phrik'],'结账，谢谢。':['เก็บเงินด้วยค่ะ/ครับ','kep-ngoen duay'],
+  '好吃！':['อร่อยมาก!','a-roi mak'],'请给我一杯水。':['ขอน้ำเปล่าหนึ่งแก้ว','ko nam-plao neung gaew'],
+  '这个多少钱？':['อันนี้ราคาเท่าไหร่','an-ni ra-kha thao-rai'],'能便宜一点吗？':['ลดหน่อยได้ไหม','lot noi dai-mai'],
+  '可以刷卡吗？':['จ่ายด้วยบัตรได้ไหม','chai duay bat dai-mai'],'我可以试穿吗？':['ลองได้ไหม','long dai-mai'],
+  '我只是随便看看。':['ดูเฉย ๆ ค่ะ/ครับ','du choei-choei'],
+  '我有预订。':['มีการจองค่ะ/ครับ','mi kan-jong'],'现在可以办理入住吗？':['เช็คอินได้เลยไหม','chek-in dai-loei-mai'],
+  'Wi-Fi 密码是什么？':['รหัส Wi-Fi คืออะไร','rat wi-fai khue a-rai'],'明早可以叫醒我吗?':['พรุ่งนี้เช้าปลุกฉันได้ไหม','phrung-ni chao pluk-chan dai-mai'],
+  '明早可以叫醒我吗？':['พรุ่งนี้เช้าปลุกฉันได้ไหม','phrung-ni chao pluk-chan dai-mai'],
+  '请帮我叫救护车！':['เรียกรถพยาบาลด้วย!','riak rot-pha-ya-phan duay'],'我的护照丢了。':['หนังสือเดินทางหายแล้ว','nang-sue doen-thang hai-laew'],
+  '请帮我叫警察！':['เรียกตำรวจด้วย!','riak tam-ruat duay']
+};
+var FR={
+  '你好！':['Bonjour !','bong-zhur'],'谢谢！':['Merci !','mer-si'],
+  '再见！':['Au revoir !','o re-vwar'],'打扰一下。':['Excusez-moi.','ek-skyu-ze-mwa'],
+  '我听不懂。':['Je ne comprends pas.','zhe ne kon-pron pa'],'你会说中文吗？':['Parlez-vous chinois ?','par-le-vu shi-nwa'],
+  '这个怎么走？':['Comment y aller ?','ko-mon i a-le'],'我要买两张票。':['Deux billets, s\'il vous plaît.','dö bi-ye sil-vu-ple'],
+  '到市中心要多久？':['Combien de temps jusqu\'au centre-ville ?','kon-bian de ton zhus-ko sontr-vil'],'请在这里停车。':['Arrêtez-vous ici, s\'il vous plaît.','a-ret-e-vu i-si sil-vu-ple'],
+  '附近有地铁站吗？':['Y a-t-il une station de métro près d\'ici ?','ia-til yun sta-syon de me-tro pre di-si'],'请带我去这个地址。':['Emmenez-moi à cette adresse, s\'il vous plaît.','am-ne-mwa a set a-dres sil-vu-ple'],
+  '我想点餐。':['Je voudrais commander.','zhe vu-dre ko-mon-de'],'有什么推荐菜？':['Qu\'est-ce que vous recommandez ?','kes-ke vu re-ko-mon-de'],
+  '不要太辣。':['Pas trop épicé, s\'il vous plaît.','pa tro e-pi-se sil-vu-ple'],'结账，谢谢。':['L\'addition, s\'il vous plaît.','la-di-syon sil-vu-ple'],
+  '好吃！':['C\'est délicieux !','se de-li-sye'],'请给我一杯水。':['Un verre d\'eau, s\'il vous plaît.','œn ver do sil-vu-ple'],
+  '这个多少钱？':['Combien ça coûte ?','kon-bian sa kut'],'能便宜一点吗？':['Vous pouvez faire un prix ?','vu pu-ve fer œn pri'],
+  '可以刷卡吗？':['Je peux payer par carte ?','zhe pö pe-ye par kart'],'我可以试穿吗？':['Je peux l\'essayer ?','zhe pö le-sa-ye'],
+  '我只是随便看看。':['Je regarde juste, merci.','zhe re-gard zhyst mer-si'],
+  '我有预订。':['J\'ai une réservation.','zhe yn re-zer-va-syon'],'现在可以办理入住吗？':['Je peux faire le check-in maintenant ?','zhe pö fer le chek-in mɛt-nɔ̃'],
+  'Wi-Fi 密码是什么？':['Quel est le mot de passe du Wi-Fi ?','kel le mo da pas dü wai-fai'],'明早可以叫醒我吗？':['Un réveil demain matin, s\'il vous plaît.','œn re-ve de-man ma-tan sil-vu-ple'],
+  '请帮我叫救护车！':['Appelez une ambulance !','a-pe-le yn am-bu-lons'],'我的护照丢了。':['J\'ai perdu mon passeport.','zhe per-dü mon pas-por'],
+  '请帮我叫警察！':['Appelez la police !','a-pe-le la po-lis']
+};
+
+/* 词典就绪后填充各语言数据（词典定义在 LANGS 之后，此处延迟填充） */
+LANGS.forEach(function(l){
+  if(!l.data && l.name==='日语') l.data=mapCats(JA);
+  if(!l.data && l.name==='韩语') l.data=mapCats(KO);
+  if(!l.data && l.name==='泰语') l.data=mapCats(TH);
+  if(!l.data && l.name==='法语') l.data=mapCats(FR);
+});
+
+/* ---------- 状态与渲染 ---------- */
+var curLang=0, q='';
+var segEl=document.getElementById('langSeg');
+segEl.innerHTML=LANGS.map(function(l,i){
+  return '<button data-i="'+i+'"'+(i===0?' class="active"':'')+'>'+l.flag+' '+l.name+'</button>';
+}).join('');
+segEl.querySelectorAll('button').forEach(function(b){
+  b.onclick=function(){ curLang=+b.dataset.i; segEl.querySelectorAll('button').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); render(); };
+});
+document.getElementById('searchInput').addEventListener('input',function(){ q=this.value.trim().toLowerCase(); render(); });
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function render(){
+  var lang=LANGS[curLang];
+  var html='';
+  var found=0;
+  lang.data.forEach(function(cat){
+    var items=cat.items.filter(function(it){
+      if(!it) return false;
+      if(!q) return true;
+      return it[0].toLowerCase().indexOf(q)>-1 || it[1].toLowerCase().indexOf(q)>-1;
+    });
+    if(!items.length) return;
+    html+='<div class="panel"><div class="cat-title" style="margin-top:0"><i class="fas '+cat.ico+'"></i>'+cat.name+' <span style="font-size:12px;color:var(--muted);font-weight:500">'+items.length+' 条</span></div>';
+    items.forEach(function(it){
+      found++;
+      html+='<div class="phrase" data-say="'+esc(it[1])+'">'
+        +'<div class="zh">'+esc(it[0])+'</div>'
+        +'<div class="foreign">'+esc(it[1])+'</div>'
+        +(it[2]?'<div class="roman">读音：'+esc(it[2])+'</div>':'')
+        +'<div class="ops"><span data-act="say"><i class="fas fa-volume-high"></i> 朗读</span>'
+        +'<span data-act="copy"><i class="fas fa-copy"></i> 复制</span></div>'
+        +'</div>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('out').innerHTML = found ? html : '<div class="panel"><div class="empty">没有匹配的短语，换个关键词试试。</div></div>';
+  bind();
+}
+
+function bind(){
+  document.querySelectorAll('.phrase').forEach(function(card){
+    card.onclick=function(ev){
+      var act=ev.target.closest('[data-act]');
+      var text=card.dataset.say;
+      if(act && act.dataset.act==='copy'){
+        copyText(text, act); ev.stopPropagation(); return;
+      }
+      speak(text, LANGS[curLang].lang);
+    };
+  });
+}
+
+function speak(text, lang){
+  try{
+    if(!window.speechSynthesis){ copyText(text,null,'该设备不支持语音朗读，已为你复制文本'); return; }
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=lang; u.rate=0.9;
+    speechSynthesis.speak(u);
+  }catch(e){ copyText(text,null,'朗读失败，已为你复制文本'); }
+}
+
+function copyText(text, el, msg){
+  var done=function(m){
+    if(m){ /* 无提示目标时简单 alert 由调用方决定 */ }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ flash(el,msg||'已复制'); },function(){ fallbackCopy(text); });
+  }else{ fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  var ta=document.createElement('textarea');
+  ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+function flash(el,msg){
+  var tip=document.createElement('span');
+  tip.textContent=' '+msg;
+  tip.style.cssText='color:#16a34a;font-size:12px;margin-left:6px';
+  if(el && el.parentElement){ el.parentElement.appendChild(tip); setTimeout(function(){tip.remove();},1400); }
+  else { window.setTimeout(function(){},0); }
+}
+
+render();
+</script>
+</body>
+</html>
