@@ -77,9 +77,9 @@
     return 'day';
   }
   var KIND_META = {
-    half: { label: '半日轻量', icon: 'fa-sun', hint: '半天就能走完' },
-    day: { label: '整日深度', icon: 'fa-compass', hint: '留出一整天' },
-    multi: { label: '多日穿越', icon: 'fa-mountain-sun', hint: '两天以上' }
+    half: { label: '半日轻量', short: '半日', icon: 'fa-sun' },
+    day: { label: '整日深度', short: '一日', icon: 'fa-compass' },
+    multi: { label: '多日穿越', short: '多日', icon: 'fa-mountain-sun' }
   };
 
   /* ---------------- 线路卡 + 节点时间轴 ---------------- */
@@ -134,12 +134,12 @@
     var kinds = ['half', 'day', 'multi'].filter(function (k) {
       return planStore.some(function (s) { return s.kind === k; });
     });
-    var all = { label: '全部 ' + planStore.length + ' 条', icon: 'fa-layer-group', hint: '看完整方案' };
-    box.innerHTML = '<button class="np-pill" data-kind="all" aria-pressed="true"><i class="fas ' + all.icon + '"></i>' + all.label + '</button>' +
+    var all = { label: '全部', icon: 'fa-layer-group' };
+    box.innerHTML = '<button class="np-pill" data-kind="all" aria-pressed="true"><i class="fas ' + all.icon + '"></i>' + all.label + ' <b class="np-pill-n">' + planStore.length + '</b></button>' +
       kinds.map(function (k) {
         var m = KIND_META[k];
         var n = planStore.filter(function (s) { return s.kind === k; }).length;
-        return '<button class="np-pill" data-kind="' + k + '" aria-pressed="false"><i class="fas ' + m.icon + '"></i>' + m.label + ' · ' + n + '</button>';
+        return '<button class="np-pill" data-kind="' + k + '" aria-pressed="false"><i class="fas ' + m.icon + '"></i>' + m.short + ' <b class="np-pill-n">' + n + '</b></button>';
       }).join('');
 
     box.addEventListener('click', function (e) {

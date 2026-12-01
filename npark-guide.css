@@ -73,19 +73,19 @@
 }
 .np-map-open i { font-size: 11px; }
 .np-map-full, .cg-mapbtn[data-act="full"] { display: inline-flex; align-items: center; gap: 6px; }
-.np-map-frame.is-full {
+.cg-map-frame.is-full {
     position: fixed; inset: 0; z-index: 950; border-radius: 0; border: none; padding: 0;
     background: #fff; height: 100vh; width: 100vw;
 }
-.np-map-frame.is-full #npMapBox { height: 100%; border-radius: 0; }
-.np-map-frame.is-full .np-map-close {
+.cg-map-frame.is-full #npMapBox { height: 100%; border-radius: 0; }
+.cg-map-frame.is-full .np-map-close {
     position: absolute; right: 12px; top: 12px; z-index: 800;
     width: 40px; height: 40px; border-radius: 50%;
     background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .16);
     display: flex; align-items: center; justify-content: center; color: var(--np-ink);
 }
 .np-map-close { display: none; }
-.np-map-frame.is-full .np-map-close { display: flex; }
+.cg-map-frame.is-full .np-map-close { display: flex; }
 .np-pin {
     width: 38px; height: 38px; border-radius: 50%;
     background: #fff; border: 2px solid var(--np-green);
@@ -97,21 +97,23 @@
 /* ================= 决策条 + 线路卡 ================= */
 .np-picker {
     position: sticky; top: calc(66px + env(safe-area-inset-top)); z-index: 30;
-    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
     margin: -10px -4px 20px; padding: 10px 4px;
-    background: rgba(247, 248, 250, .94);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: var(--cg-paper);
     border-bottom: 1px solid var(--cg-line-soft);
+    box-shadow: 0 8px 14px -10px rgba(16, 27, 44, .35);
     -webkit-overflow-scrolling: touch;
 }
 .np-picker::-webkit-scrollbar { display: none; }
 .np-pill {
     flex: none; display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 16px; border-radius: 999px; font-size: 13px;
+    padding: 8px 12px; border-radius: 999px; font-size: 12.5px;
     color: var(--cg-ink2); background: #fff; border: 1px solid var(--cg-line);
     transition: .2s ease; -webkit-tap-highlight-color: transparent;
 }
 .np-pill i { font-size: 11px; opacity: .7; }
+.np-pill-n { font-size: 10.5px; font-weight: 600; opacity: .55; margin-left: 1px; }
+.np-pill[aria-pressed="true"] .np-pill-n { opacity: .9; }
 .np-pill[aria-pressed="true"] { background: var(--np-green); border-color: var(--np-green); color: #fff; box-shadow: 0 6px 16px rgba(47, 107, 79, .22); }
 .np-pill[aria-pressed="true"] i { opacity: 1; }
 
@@ -250,5 +252,5 @@
     .np-routes { grid-template-columns: repeat(3, 1fr); align-items: start; }
 }
 
-.np-map-frame.is-full .np-map-open { display: none; }
-.np-map-frame.is-full .cg-map-hint { display: none; }
+.cg-map-frame.is-full .np-map-open { display: none; }
+.cg-map-frame.is-full .cg-map-hint { display: none; }
