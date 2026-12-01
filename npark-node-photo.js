@@ -1,4 +1,4 @@
-/* 线路节点 ↔ 看点实拍图（目前中国 5 园 20 个看点有实拍，其余园节点不出图） */
+/* 线路节点 ↔ 看点实拍图（中国 5 园 + 黄石 + 优胜美地 + 大峡谷共 32 个看点有实拍，其余园节点不出图） */
 window.NPARK_PHOTO = {
   "sanjiangyuan|沱沱河沿": { img: "sanjiangyuan-0", name: "长江源正源沱沱河", credit: "新华社 · 吴刚 摄（无人机）" },
   "sanjiangyuan|两湖一碑（牛头碑）": { img: "sanjiangyuan-1", name: "黄河源扎陵湖 · 鄂陵湖", credit: "图虫创意（牛头碑与两湖）" },
@@ -30,6 +30,19 @@ window.NPARK_PHOTO = {
   "yosemite|酋长岩仰望点": { img: "yosemite-0", name: "酋长岩与半圆顶", credit: "图虫创意（Tunnel View）" },
   "yosemite|优胜美地瀑布步道": { img: "yosemite-1", name: "优胜美地瀑布", credit: "Daniel Erlandson / Pexels" },
   "yosemite|马里波萨巨杉林": { img: "yosemite-2", name: "马里波萨巨杉林", credit: "One More Step Travels（Mariposa Grove）" },
-  "yosemite|图奥勒米草甸": { img: "yosemite-3", name: "图奥勒米高山草甸", credit: "Erin Exploring（图奥勒米草甸日出）" }
+  "yosemite|图奥勒米草甸": { img: "yosemite-3", name: "图奥勒米高山草甸", credit: "Erin Exploring（图奥勒米草甸日出）" },
+  "grand-canyon|马斯维普点": { img: "grand-canyon-3", name: "大峡谷日落 · Hopi Point 一带", credit: "图虫创意（Hopi Point 日落）" },
+  "grand-canyon|马瑟点": { img: "grand-canyon-0", name: "南缘观景台群 · Mather Point", credit: "Craig Zerbe / Adobe Stock" },
+  "grand-canyon|亚瓦派观景点": { img: "grand-canyon-0", name: "南缘观景台群 · Yavapai 一带", credit: "Craig Zerbe / Adobe Stock" },
+  "grand-canyon|光明天使观景点": { img: "grand-canyon-0", name: "南缘观景台群 · 崖边步道", credit: "Craig Zerbe / Adobe Stock" },
+  "grand-canyon|南缘光明天使步道口": { img: "grand-canyon-1", name: "光明天使徒步道 · 崖壁挂壁段", credit: "图虫创意（Bright Angel Trail）" },
+  "grand-canyon|高原观景台": { img: "grand-canyon-1", name: "光明天使徒步道 · 谷内段", credit: "图虫创意（Bright Angel Trail）" },
+  "grand-canyon|茶点屋": { img: "grand-canyon-1", name: "光明天使徒步道 · 中途休息点", credit: "图虫创意（Bright Angel Trail）" },
+  "grand-canyon|谷缘以下营地点": { img: "grand-canyon-1", name: "光明天使徒步道 · 谷内营地段", credit: "图虫创意（Bright Angel Trail）" },
+  "grand-canyon|返程点": { img: "grand-canyon-1", name: "光明天使徒步道 · 回望南缘", credit: "图虫创意（Bright Angel Trail）" },
+  "grand-canyon|上游漂流起点": { img: "grand-canyon-2", name: "科罗拉多河 · 谷底河段", credit: "Merrill Images / National Geographic" },
+  "grand-canyon|峡谷段急流": { img: "grand-canyon-2", name: "科罗拉多河急流", credit: "Merrill Images / National Geographic" },
+  "grand-canyon|科罗拉多河营地": { img: "grand-canyon-2", name: "科罗拉多河 · 峡谷走廊", credit: "Merrill Images / National Geographic" },
+  "grand-canyon|下游接驳点": { img: "grand-canyon-2", name: "科罗拉多河 · 下游河段", credit: "Merrill Images / National Geographic" }
 
 };
