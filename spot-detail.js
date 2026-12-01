@@ -301,7 +301,11 @@
     var cityPart = (info.city && isGeneric) ? (info.city + ' ') : '';
     var heroQ = info.q || (NAME + ' ' + cityPart +
         (IS_FOOD ? '美食 自然光 特写 实拍' : '写实风光 氛围感 高清 构图舒展'));
-    var heroSrc = photo(heroQ);
+    /* 先用站内已核验的本地实拍，命中不到再走图搜 */
+    var localHero = (typeof window.mylPOIImg === 'function')
+        ? window.mylPOIImg(NAME, IS_FOOD ? 'food' : 'spot', info.city) : '';
+    var hasLocal = /^images\//.test(String(localHero)) && !/fallback/.test(localHero);
+    var heroSrc = hasLocal ? localHero : photo(heroQ);
 
     document.title = NAME + ' · ' + (info.city || info.loopName || '旅行') + ' | MYL 旅行';
     $('sdHeroImg').src = heroSrc;

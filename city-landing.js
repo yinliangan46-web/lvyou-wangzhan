@@ -75,8 +75,24 @@
   var rich = Object.keys(CD).map(function (k) { return CD[k]; }).filter(function (d) { return d && d.name; });
   rich.sort(function (a, b) { return (parseInt(a.days, 10) || 9) - (parseInt(b.days, 10) || 9); });
 
+  var LOCAL_IMG = (function () {
+    var m = {};
+    PROV.forEach(function (p) {
+      (p.cities || []).forEach(function (c) {
+        if (c.img && !/text_to_image/.test(c.img) && !NO_IMG[c.name]) m[c.name] = c.img;
+      });
+    });
+    return m;
+  })();
+
+  function cardImg(name, raw) {
+    if (LOCAL_IMG[name]) return LOCAL_IMG[name];
+    if (raw && !/text_to_image/.test(raw)) return raw;
+    return 'images/city-fallback.jpg';
+  }
+
   function cardHTML(d) {
-    var img = d.img && !/text_to_image/.test(d.img) ? d.img : '';
+    var img = cardImg(d.name, d.img);
     var tag = (d.tags || [])[0] || '';
     var sub = [d.country && d.country !== '中国' ? d.country : '', tag].filter(Boolean).join(' · ') || '城市旅行百科';
     return '<a class="cxi-card" href="' + cityHref(d.name) + '">' +
@@ -100,7 +116,7 @@
       '<div class="cxi-pbody' + open + '">' +
         cs.map(function (c) {
           var hasRich = rich.some(function (d) { return d.name === c.name; });
-          var img = NO_IMG[c.name] ? '' : (c.img || '');
+          var img = NO_IMG[c.name] ? '' : cardImg(c.name, c.img);
           return '<a class="cxi-chip' + (hasRich ? ' is-rich' : '') + '" href="' + cityHref(c.name) + '">' +
             (img ? '<img loading="lazy" src="' + esc(img) + '" alt="" onerror="this.remove()">' : '<i></i>') +
             '<span>' + esc(c.name) + '</span>' +
@@ -123,7 +139,7 @@
   var all = [];
   PROV.forEach(function (p) {
     (p.cities || []).forEach(function (c) {
-      all.push({ name: c.name, prov: p.name, img: NO_IMG[c.name] ? '' : (c.img || '') });
+      all.push({ name: c.name, prov: p.name, img: NO_IMG[c.name] ? '' : cardImg(c.name, c.img) });
     });
   });
 
