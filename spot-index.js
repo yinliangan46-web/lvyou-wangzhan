@@ -168,6 +168,48 @@
     input.value = ''; q = ''; box.classList.remove('has'); apply(); input.focus();
   });
 
+  /* ---------- 按省翻 ---------- */
+  (function provBlock() {
+    var box = document.getElementById('siProv');
+    if (!box) return;
+    var byCity = {};
+    items.forEach(function (i) { (byCity[i.c] = byCity[i.c] || []).push(i); });
+
+    box.innerHTML = '<div class="si-prov-head"><h2>按省翻</h2>' +
+      '<p>' + PROV.length + ' 个省级单位 · 点开看城市，点城市直接筛</p></div>' +
+      PROV.map(function (p, i) {
+        var cs = (p.cities || []).filter(function (c) { return byCity[c.name]; });
+        var n = cs.reduce(function (a, c) { return a + byCity[c.name].length; }, 0);
+        if (!cs.length) return '';
+        return '<div class="si-pbox' + (i < 1 ? ' open' : '') + '">' +
+          '<button class="si-pbtn" type="button"><span>' + esc(p.name) + '</span>' +
+          '<em>' + cs.length + ' 城 · ' + n + ' 个点位</em><i class="fas fa-chevron-down"></i></button>' +
+          '<div class="si-pbody">' + cs.map(function (c) {
+            return '<button class="si-chip" type="button" data-city="' + esc(c.name) + '">' +
+              esc(c.name) + '<b>' + byCity[c.name].length + '</b></button>';
+          }).join('') + '</div></div>';
+      }).join('');
+
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.si-pbtn');
+      if (b) {
+        b.parentNode.classList.toggle('open');
+        return;
+      }
+      var chip = e.target.closest('.si-chip');
+      if (!chip) return;
+      input.value = chip.getAttribute('data-city');
+      q = input.value;
+      box.classList.add('has');
+      tab = 'all';
+      [].forEach.call(document.querySelectorAll('#siTabs button'), function (x, i) {
+        x.classList.toggle('is-on', i === 0);
+      });
+      apply();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+
   window.addEventListener('scroll', function () {
     document.getElementById('siNav').classList.toggle('solid', window.scrollY > 40);
   }, { passive: true });
