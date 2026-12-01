@@ -153,6 +153,7 @@
         '<div class="np-route-meta">' +
           '<span><i class="far fa-clock"></i>' + esc(r.duration) + '</span>' +
           '<span><i class="fas fa-route"></i>' + (stops.length ? stops.length + ' 个节点' : '节点待补') + '</span>' +
+          (stops.length ? '<button class="np-route-map" data-i="' + i + '" type="button"><i class="fas fa-map-location-dot"></i>地图上看这条</button>' : '') +
         '</div>' +
         '<div class="np-track">' +
           '<div class="np-track-cap"><b>怎么走</b><span>· 节点顺序</span></div>' +
@@ -279,6 +280,174 @@
     }
   };
 
+
+  /* ---------------- 线路图层：三条线同一张图 ---------------- */
+  var RCOLORS = ['#2f6b4f', '#c2703d', '#3a5f9e'];
+  function drawRoutes(map, p) {
+    var COORD = window.NPARK_COORD || {};
+    var ex = EXTRA[p.id] || {};
+    var groups = [], all = [], missing = 0;
+    (ex.stops || []).forEach(function (stops, ri) {
+      var pts = [];
+      stops.forEach(function (n, si) {
+        var c = COORD[p.id + '|' + n];
+        if (!c) { missing++; return; }
+        pts.push({ n: n, si: si, lat: c[0], lng: c[1], approx: c[2] });
+      });
+      if (pts.length < 2) return;
+      var color = RCOLORS[ri % RCOLORS.length];
+      var g = L.layerGroup();
+      var b = L.latLngBounds(pts.map(function (pt) { return [pt.lat, pt.lng]; }));
+      g.__bounds = b;
+      L.polyline(pts.map(function (pt) { return [pt.lat, pt.lng]; }), {
+        color: color, weight: 3.4, opacity: .9, dashArray: '7 7', lineCap: 'round'
+      }).addTo(g);
+      pts.forEach(function (pt) {
+        var num = (pt.si + 1 < 10 ? '0' : '') + (pt.si + 1);
+        var ty = nodeType(pt.n);
+        var m = L.marker([pt.lat, pt.lng], {
+          icon: L.divIcon({
+            className: 'np-node',
+            html: '<span class="np-node-pin' + (pt.approx ? ' is-approx' : '') + '" style="--nc:' + color + '"><i></i><b>' + num + '</b></span>',
+            iconSize: [58, 20], iconAnchor: [5, 10]
+          }),
+          zIndexOffset: 300 - pt.si
+        });
+        m.bindPopup(
+          '<b class="np-pop-name">' + num + ' · ' + esc(pt.n) + '</b>' +
+          '<span class="np-pop-type"><i class="fas ' + ty.icon + '"></i> ' + ty.label + ' · 线路 ' + (ri + 1) + (pt.approx ? ' · 位置示意' : '') + '</span>' +
+          (NOTES[pt.n] ? '<p>' + esc(NOTES[pt.n]) + '</p>' : ''),
+          { maxWidth: 250, minWidth: 190 }
+        );
+        m.addTo(g);
+        all.push([pt.lat, pt.lng]);
+      });
+      g.addTo(map);
+      g.__markers = g.getLayers().filter(function (l) { return !!l.getLatLng; });
+      g.__pts = pts; g.__ri = ri;
+      groups.push(g);
+    });
+    return { groups: groups, all: all, missing: missing };
+  }
+
+
+  function declutter(map, groups) {
+    var placed = [];
+    groups.forEach(function (g) {
+      if (!map.hasLayer(g)) return;
+      (g.__markers || []).forEach(function (l) {
+        var el = l.getElement();
+        if (!el) return;
+        var pt = map.latLngToContainerPoint(l.getLatLng());
+        var tight = false;
+        for (var i = 0; i < placed.length; i++) {
+          var q = placed[i];
+          if (Math.abs(q.x - pt.x) < 30 && Math.abs(q.y - pt.y) < 13) { tight = true; break; }
+        }
+        el.classList.toggle('is-tight', tight);
+        if (!tight) placed.push(pt);
+      });
+    });
+  }
+
+  function focusRoute(map, drawn, i, card) {
+    var g = drawn.groups[i];
+    if (!g) return;
+    drawn.groups.forEach(function (gg, gi) {
+      if (gi === i) { if (!map.hasLayer(gg)) map.addLayer(gg); }
+      else if (map.hasLayer(gg)) map.removeLayer(gg);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.np-lg-item'), function (b) {
+      var on = parseInt(b.getAttribute('data-g'), 10) === i;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-off', !on);
+    });
+    if (card) {
+      Array.prototype.forEach.call(document.querySelectorAll('.np-route'), function (c) {
+        c.classList.toggle('is-active', c === card);
+      });
+    }
+    if (g.__bounds && g.__bounds.isValid()) map.fitBounds(g.__bounds.pad(0.25), { maxZoom: 11 });
+    renderStepLine(map, drawn, i);
+  }
+
+  function renderStepLine(map, drawn, i) {
+    var bar = document.getElementById('npStepLine');
+    if (!bar) return;
+    var g = drawn.groups[i];
+    if (!g || !g.__pts) { bar.hidden = true; return; }
+    bar.hidden = false;
+    bar.innerHTML = '<div class="np-sl-head"><b>线路 ' + (i + 1) + ' 沿线</b><span>按顺序点开每一站</span></div>' +
+      '<div class="np-sl-track">' + g.__pts.map(function (pt, k) {
+        var num = (pt.si + 1 < 10 ? '0' : '') + (pt.si + 1);
+        return '<button class="np-sl-chip' + (pt.approx ? ' is-approx' : '') + '" data-k="' + k + '" type="button">' +
+          '<em>' + num + '</em><span>' + esc(pt.n) + '</span></button>';
+      }).join('<i class="np-sl-arrow"><i class="fas fa-angle-right"></i></i>') + '</div>';
+    bar.querySelector('.np-sl-track').addEventListener('click', function (e) {
+      var bt = e.target.closest('.np-sl-chip');
+      if (!bt) return;
+      var k = parseInt(bt.getAttribute('data-k'), 10);
+      var pt = g.__pts[k], mk = g.__markers[k];
+      if (!mk) return;
+      Array.prototype.forEach.call(bar.querySelectorAll('.np-sl-chip'), function (c) { c.classList.remove('is-on'); });
+      bt.classList.add('is-on');
+      map.flyTo([pt.lat, pt.lng], Math.max(map.getZoom(), 13), { duration: 0.9 });
+      setTimeout(function () { mk.openPopup(); }, 950);
+    });
+  }
+
+  function buildLegend(map, p, drawn) {
+    var legend = L.DomUtil.create('div', 'np-map-key', map.getContainer());
+    var routes = (EXTRA[p.id] || {}).stops || [];
+    var titles = (p.routes || []).map(function (r) { return r.title; });
+    legend.innerHTML =
+      '<div class="np-lg-head"><i class="fas fa-diagram-project"></i> 三条线路 · 点一下只看一条<span class="np-lg-fold"><i class="fas fa-chevron-down"></i></span></div>' +
+      drawn.groups.map(function (g, i) {
+        return '<button class="np-lg-item" data-g="' + i + '" aria-pressed="true">' +
+          '<span class="np-lg-dot" style="background:' + RCOLORS[i % RCOLORS.length] + '"></span>' +
+          '<span class="np-lg-name">线路 ' + (i + 1) + ' · ' + esc((titles[i] || '').slice(0, 12)) + '</span>' +
+          '</button>';
+      }).join('');
+    L.DomEvent.disableClickPropagation(legend);
+    L.DomEvent.disableScrollPropagation(legend);
+    legend.querySelector('.np-lg-head').addEventListener('click', function () {
+      legend.classList.toggle('is-mini');
+    });
+    declutter(map, drawn.groups);
+    map.on('zoomend moveend', function () { declutter(map, drawn.groups); });
+    legend.addEventListener('click', function (e) {
+      var bt = e.target.closest('.np-lg-item');
+      if (!bt) return;
+      var i = parseInt(bt.getAttribute('data-g'), 10);
+      focusRoute(map, drawn, i);
+    });
+
+    /* 线路卡里的「地图上看这条」 */
+    Array.prototype.forEach.call(document.querySelectorAll('.np-route'), function (card) {
+      var btn = card.querySelector('.np-route-map');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var i = parseInt(btn.getAttribute('data-i'), 10);
+        if (!drawn.groups[i]) return;
+        var fr = document.getElementById('npMapFrame');
+        if (fr) fr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        focusRoute(map, drawn, i, card);
+      });
+    });
+  }
+
+  function noteCoverage(p, drawn) {
+    var el = document.getElementById('npMapNote');
+    if (!el) return;
+    var total = 0;
+    ((EXTRA[p.id] || {}).stops || []).forEach(function (r) { total += r.length; });
+    var shown = drawn.all.length;
+    var txt = '共 ' + total + ' 个节点，' + shown + ' 个已上图';
+    if (total - shown > 0) txt += '（' + (total - shown) + ' 个无公开坐标，未画线）';
+    txt += ' · 实心点为可定位点位，空心点为园区范围示意';
+    el.textContent = txt;
+  }
+
   function renderMap(p) {
     var box = $('npMapBox');
     if (!window.L || !p.coords) {
@@ -288,10 +457,11 @@
     var overseas = p.region === 'world';
     var ll = [p.coords[1], p.coords[0]];
     var map = L.map(box, {
-      scrollWheelZoom: false, zoomControl: true, zoomSnap: 0.5,
+      scrollWheelZoom: false, zoomControl: false, zoomSnap: 0.5,
       attributionControl: overseas
     });
     if (overseas) map.attributionControl.setPrefix('');
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     var current = [];
     function labelLayer() {
@@ -322,9 +492,18 @@
       icon: L.divIcon({ className: 'cg-marker', html: '<div class="np-pin"><i class="fas fa-tree"></i></div>', iconSize: [38, 38], iconAnchor: [19, 19] }),
       title: p.name
     }).addTo(map).bindPopup('<b>' + esc(p.name) + '</b>', { closeButton: false });
-    map.setView(ll, overseas ? 7 : 8);
 
+    /* ---- 三条线路画在同一张图上 ---- */
+    var drawn = drawRoutes(map, p);
     var frame = $('npMapFrame');
+    var allPts = drawn.all;
+    if (allPts.length) {
+      map.fitBounds(L.latLngBounds(allPts).pad(0.12), { maxZoom: overseas ? 10 : 11 });
+    } else {
+      map.setView(ll, overseas ? 7 : 8);
+    }
+    buildLegend(map, p, drawn);
+    noteCoverage(p, drawn);
     $('npMapBar').addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;

@@ -298,3 +298,114 @@
 .np-vr-host { margin-bottom: 10px; }
 .np-vr-host #meMap { height: 0; overflow: hidden; }
 .np-vr-fallback img { width: 100%; border-radius: 16px; margin-bottom: 14px; }
+
+/* ---------- 线路图层：节点与图例 ---------- */
+.np-map-key {
+  position: absolute; left: 10px; top: 10px; z-index: 800;
+  max-width: 62%; padding: 8px 9px 6px;
+  background: rgba(255, 255, 255, .95); border: 1px solid rgba(16, 27, 44, .1);
+  border-radius: 12px; box-shadow: 0 6px 18px rgba(16, 27, 44, .12);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.np-lg-head {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10px; letter-spacing: .06em; color: #6b7a8d; margin-bottom: 5px;
+}
+.np-lg-head i { color: var(--np-green); }
+.np-lg-item {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 4px 2px; border: 0; background: none; text-align: left;
+  font-size: 11px; line-height: 1.3; color: var(--np-ink); cursor: pointer;
+  transition: opacity .18s ease;
+}
+.np-lg-item.is-off { opacity: .38; }
+.np-lg-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.np-lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.np-node-dot {
+  display: flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--nc, #2f6b4f); color: #fff;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .02em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .24);
+  border: 1.5px solid rgba(255, 255, 255, .9);
+}
+.np-node-dot.is-approx {
+  background: rgba(255, 255, 255, .96); color: var(--nc, #2f6b4f);
+  border: 1.5px solid var(--nc, #2f6b4f); box-shadow: 0 1px 5px rgba(0, 0, 0, .16);
+}
+.leaflet-popup-content b.np-pop-name { display: block; font-size: 13px; line-height: 1.4; margin-bottom: 3px; }
+.leaflet-popup-content .np-pop-type {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; color: #6b7a8d; margin-bottom: 6px;
+}
+.leaflet-popup-content p { font-size: 11.5px; line-height: 1.62; color: #41505f; }
+
+.np-map-note {
+  margin-top: 10px; font-size: 12px; line-height: 1.7; color: #5d6b7c;
+}
+.np-map-src { margin-top: 2px; font-size: 10.5px; color: #93a0ad; }
+
+.np-route-map {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border: 1px solid rgba(47, 107, 79, .4); border-radius: 999px;
+  background: rgba(47, 107, 79, .07); color: var(--np-green);
+  font-size: 11.5px; cursor: pointer; transition: .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.np-route-map:hover { background: rgba(47, 107, 79, .14); }
+.np-route.is-active { box-shadow: 0 0 0 2px rgba(47, 107, 79, .28); }
+
+/* 节点：小圆点 + 右侧编号，叠在一起也不糊 */
+.np-node-pin { display: flex; align-items: center; gap: 3px; }
+.np-node-pin i {
+  flex: none; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--nc); border: 1.5px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+.np-node-pin.is-approx i { background: #fff; border: 1.5px solid var(--nc); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.np-node-pin b {
+  padding: 0 3px; border-radius: 4px;
+  background: rgba(255, 255, 255, .92); color: #16202c;
+  font: 600 9.5px/14px ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+  letter-spacing: .02em; white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+.np-node.is-tight b { display: none; }
+.np-node.is-tight { z-index: 401 !important; }
+.np-lg-head { cursor: pointer; position: relative; padding-right: 14px; }
+.np-lg-fold { position: absolute; right: 0; top: 0; color: #9aa7b4; transition: transform .22s; }
+.np-map-key.is-mini .np-lg-fold { transform: rotate(-90deg); }
+.np-map-key.is-mini .np-lg-item { display: none; }
+.np-map-key.is-mini { padding: 7px 9px; }
+
+/* ---------- 沿线浏览条 ---------- */
+.np-stepline {
+  margin-top: 12px; padding: 11px 12px 10px;
+  background: #fff; border: 1px solid rgba(16, 27, 44, .09);
+  border-radius: 14px; box-shadow: 0 4px 16px rgba(16, 27, 44, .06);
+}
+.np-sl-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+.np-sl-head b { font-size: 12.5px; color: var(--np-ink); }
+.np-sl-head span { font-size: 10.5px; color: #8a97a5; }
+.np-sl-track {
+  display: flex; align-items: center; gap: 4px; overflow-x: auto;
+  padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.np-sl-track::-webkit-scrollbar { display: none; }
+.np-sl-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px 5px 5px; border: 1px solid rgba(16, 27, 44, .1); border-radius: 999px;
+  background: #f7f8fa; cursor: pointer; transition: .18s;
+}
+.np-sl-chip em {
+  font-style: normal; font-size: 9.5px; font-weight: 600; color: #fff;
+  background: var(--np-green); border-radius: 999px; padding: 1px 5px;
+}
+.np-sl-chip.is-approx em { background: #fff; color: var(--np-green); border: 1px solid var(--np-green); }
+.np-sl-chip span { font-size: 11px; color: #2c3a47; white-space: nowrap; }
+.np-sl-chip.is-on { background: var(--np-green); border-color: var(--np-green); }
+.np-sl-chip.is-on span { color: #fff; }
+.np-sl-chip.is-on em { background: #fff; color: var(--np-green); }
+.np-sl-arrow { flex: none; color: #b9c4ce; font-size: 9px; }

@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="city-guide.css?v=20261119a" />
-    <link rel="stylesheet" href="npark-guide.css?v=20261202e" />
+    <link rel="stylesheet" href="npark-guide.css?v=20261202f" />
 </head>
 <body>
 
@@ -60,7 +60,7 @@
             <div class="cg-head">
                 <div class="cg-eyebrow"><b>地理方位</b> / 02</div>
                 <h2>先在地图上认清位置</h2>
-                <p>公园中心标在图上，可切地形、卫星与街道；能全屏看，也能一键跳到手机地图做导航。</p>
+                <p>三条走法的节点已经画在同一张图上，点开标注就知道这段看什么；图例可只看其中一条，也能全屏或跳手机地图导航。</p>
             </div>
             <div class="np-map-tools">
                 <div class="cg-mapbar" id="npMapBar" role="group" aria-label="底图切换"></div>
@@ -71,10 +71,9 @@
                 <a class="np-map-open" id="npMapOpen" href="#" target="_blank" rel="noopener"><i class="fas fa-diamond-turn-right"></i> 地图 App 导航</a>
                 <div class="cg-map-hint">双指缩放 · 点标注看名称</div>
             </div>
-            <div class="np-map-legend">
-                <span><i></i>公园中心标记</span>
-                <span>底图：高德 / Esri，可切地形与卫星</span>
-            </div>
+            <div class="np-stepline" id="npStepLine" hidden></div>
+            <p class="np-map-note" id="npMapNote"></p>
+            <div class="np-map-src">底图：高德 / Esri，可切地形与卫星 · 坐标为公开资料核对，园区内部点位按范围示意</div>
         </div>
     </section>
 
@@ -155,7 +154,8 @@
 <script src="npark-extra.js?v=20261202a"></script>
 <script src="npark-spot-data.js?v=20261202c"></script>
 <script src="npark-note-data.js?v=20261202e"></script>
+<script src="npark-coord-data.js?v=20261202f"></script>
 <script src="vr-guide.js?v=20261202e"></script>
-<script src="npark-guide.js?v=20261202e"></script>
+<script src="npark-guide.js?v=20261202f"></script>
 </body>
 </html>
