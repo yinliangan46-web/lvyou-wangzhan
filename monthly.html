@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时节矩阵 · 这个月哪座公园正好</title>
+<meta name="description" content="19 座国家公园 × 12 个月，一格一格看出什么时候该去哪儿。">
+<link rel="stylesheet" href="tokens.css?v=20261202a">
+<link rel="stylesheet" href="monthly.css?v=20261202a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<header class="mo-nav" id="moNav">
+  <a class="mo-brand" href="index.html"><strong>MYL</strong><span>时节矩阵</span></a>
+  <nav class="mo-links">
+    <a href="index.html">首页</a>
+    <a href="npark-guide.html">国家公园</a>
+    <a href="park-spots.html">看点图鉴</a>
+    <a href="atlas.html">全站地图</a>
+    <a href="workbench.html">工作室</a>
+  </nav>
+</header>
+
+<section class="mo-hero">
+  <div class="mo-hero-inner">
+    <p class="myl-kicker">SEASON MATRIX · 19 PARKS × 12 MONTHS</p>
+    <h1>这个月，哪座公园正在最好的时候</h1>
+    <p class="mo-lede">每一行是一座公园，每一列是一个月。深色格是它写得明明白白的"最佳季节"，
+      浅色格是那年的一月也在可去的范围里。点月份可以切换——不用记，看颜色就行。</p>
+    <div class="mo-monthbar" id="moMonths"></div>
+    <div class="mo-statline" id="moStat"></div>
+  </div>
+</section>
+
+<main class="mo-main">
+  <section class="mo-inseason">
+    <div class="mo-sec-head">
+      <h2 id="moTitle">本月在季</h2>
+      <span class="mo-hint">按 <i class="fas fa-calendar-days"></i> 切换月份可改</span>
+    </div>
+    <div class="mo-cards" id="moCards"></div>
+  </section>
+
+  <section class="mo-matrix-wrap">
+    <div class="mo-sec-head">
+      <h2>全表</h2>
+      <span class="mo-hint">深色 = 最佳季 · 浅色 = 可去 · 空白 = 通常不建议</span>
+    </div>
+    <div class="mo-scroll">
+      <table class="mo-matrix" id="moMatrix"></table>
+    </div>
+    <p class="mo-note">
+      季节取自各园自己的说明（<code>bestSeason</code> 字段），"11–次年4月"这类跨年区间已按 11、12、1、2、3、4 逐月展开；
+      "冬季极光季"没有给月份，按 12–2 月处理。这张表只表达"什么时候去"，不表达"好不好玩"——两者不是一回事。
+    </p>
+  </section>
+
+  <section class="mo-flip">
+    <p>顺手：<a href="park-spots.html">去看点图鉴挑具体看什么</a> · <a href="npark-guide.html">看这座园怎么排线路</a></p>
+  </section>
+</main>
+
+<footer class="mo-foot">
+  <div class="mo-foot-inner">
+    <p>时节矩阵 · 数据来自站点内的公园数据集，不引入外部预测。</p>
+  </div>
+</footer>
+
+<script src="npark-data.js?v=20261202q"></script>
+<script src="npark-spot-data.js?v=20261202q"></script>
+<script src="monthly.js?v=20261202a"></script>
+</body>
+</html>

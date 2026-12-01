@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全站地图总览 · 只画点，不画线</title>
+<meta name="description" content="372 座城市、1435 个夜食点位、19 座世界公园，落在同一张图上。">
+<link rel="stylesheet" href="tokens.css?v=20261202a">
+<link rel="stylesheet" href="atlas.css?v=20261202a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<header class="at-nav" id="atNav">
+  <a class="at-brand" href="index.html"><strong>MYL</strong><span>全站地图总览</span></a>
+  <nav class="at-links">
+    <a href="index.html">首页</a>
+    <a href="city-guide.html">城市百科</a>
+    <a href="night-market.html">夜市图鉴</a>
+    <a href="park-spots.html">看点图鉴</a>
+    <a href="workbench.html">工作室</a>
+  </nav>
+</header>
+
+<section class="at-hero">
+  <div class="at-hero-inner">
+    <p class="myl-kicker">POINT ATLAS · 只画点，不画线</p>
+    <h1>所有东西其实都在同一张图上</h1>
+    <p class="at-lede">城市、夜食点位、世界公园——三层数据都带着真实坐标。这里不连线、不推算路程，
+      每个点就是一个可以去的地方；点开它就进详情页。</p>
+  </div>
+</section>
+
+<section class="at-tools">
+  <div class="at-tools-inner">
+    <div class="at-switch" id="atSwitch">
+      <button class="at-sbtn on" data-view="china">中国</button>
+      <button class="at-sbtn" data-view="world">世界</button>
+    </div>
+    <div class="at-layers" id="atLayers">
+      <label class="at-lg on"><input type="checkbox" data-layer="city" checked><i></i>城市 <b id="cntCity">0</b></label>
+      <label class="at-lg on"><input type="checkbox" data-layer="food" checked><i></i>夜食点位 <b id="cntFood">0</b></label>
+      <label class="at-lg on"><input type="checkbox" data-layer="park" checked><i></i>世界公园 <b id="cntPark">0</b></label>
+    </div>
+    <div class="at-search">
+      <i class="fas fa-magnifying-glass"></i>
+      <input id="atQ" type="search" placeholder="搜城市或点位，回车定位" autocomplete="off">
+    </div>
+  </div>
+</section>
+
+<main class="at-main">
+  <div class="at-canvas-wrap">
+    <canvas id="atCanvas"></canvas>
+    <div class="at-tip" id="atTip" hidden></div>
+    <div class="at-hint">滚轮缩放 · 拖动平移 · 点击圆点进详情</div>
+    <div class="at-legend">
+      <span><i style="background:#2b5b74"></i>城市</span>
+      <span><i style="background:#d79a34"></i>夜食点位</span>
+      <span><i style="background:#2c6450"></i>世界公园</span>
+    </div>
+  </div>
+  <div class="at-foot-note">
+    <p>点的位置来自各条数据里的经度纬度，没有做任何美化处理；夜食点位密集的地方会叠成一片，放大才分得开。</p>
+  </div>
+</main>
+
+<footer class="at-footer">
+  <div class="at-footer-inner">
+    <p>全站地图总览 · 三层数据 · <span id="atTotal">—</span> 个可点地点</p>
+  </div>
+</footer>
+
+<script src="province-data-all.js?v=20261202q"></script>
+<script src="city-hotspots.js?v=20261202q"></script>
+<script src="npark-data.js?v=20261202q"></script>
+<script src="atlas.js?v=20261202a"></script>
+</body>
+</html>
