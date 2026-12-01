@@ -278,29 +278,45 @@ function bind(){
   });
 }
 
+var VOICES=[];
+function loadVoices(){
+  try{ VOICES=window.speechSynthesis ? (window.speechSynthesis.getVoices()||[]) : []; }catch(e){ VOICES=[]; }
+}
+if(window.speechSynthesis){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged=loadVoices;
+  /* 预热：部分安卓/Chrome 内核首次朗读前需要一次空播放才能激活音频通道 */
+  try{
+    var wu=new SpeechSynthesisUtterance(' ');
+    wu.volume=0;
+    window.speechSynthesis.speak(wu);
+  }catch(e){}
+}
 function speak(text, lang){
   try{
     if(!window.speechSynthesis){ copyText(text,null,'该设备不支持语音朗读，已为你复制文本'); return; }
     var synth=window.speechSynthesis;
-    var voices=synth.getVoices()||[];
+    if(!VOICES.length) loadVoices();
     var target=lang.split('-')[0].toLowerCase();
     /* 按语言前缀挑匹配的语音包，避免用默认中文语音念外语导致静音 */
-    var voice=voices.filter(function(v){
+    var voice=VOICES.filter(function(v){
       var l=(v.lang||'').toLowerCase().replace('_','-');
       return l.indexOf(target)===0;
     })[0];
-    synth.cancel();
     var u=new SpeechSynthesisUtterance(text);
     if(voice){ u.voice=voice; u.lang=voice.lang; }
     else{ u.lang=lang; }
-    u.rate=0.9;
-    /* 部分浏览器（尤其 iOS）cancel 后立即 speak 会静音，延迟一点再读 */
-    setTimeout(function(){ synth.speak(u); }, 80);
-    if(!voices.length){
-      flash(null,'正在加载系统语音，若第一次没声音请再点一次');
-    }else if(!voice){
-      flash(null,'设备可能缺少该语言语音包，若无声请换一种语言试试');
-    }
+    u.rate=0.85; u.volume=1; u.pitch=1;
+    if(synth.speaking || synth.pending){ synth.cancel(); }
+    /* 关键：必须在用户点击手势内同步 speak，任何 setTimeout 都会让 iOS 静音 */
+    var started=false;
+    u.onstart=function(){ started=true; };
+    synth.speak(u);
+    setTimeout(function(){
+      if(!started){
+        flash(null,'没声音？请检查：① 手机左侧静音键（拨回响铃）② 音量 ③ 设置里是否装有该语言语音包');
+      }
+    },600);
   }catch(e){ copyText(text,null,'朗读失败，已为你复制文本'); }
 }
 
