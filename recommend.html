@@ -142,6 +142,7 @@ var DIMS = [
   {k:'pace', name:'轻松度'},
   {k:'fun', name:'好玩度'}
 ];
+/* 评分统一取自 city-score 分片；缺省城市用中性参考分 */
 var DEF = {score:{food:3,sight:3,culture:3,budget:3,pace:3,fun:3}, reason:'综合站内标签与素材给出的参考推荐；具体行程、美食与交通见下方详情。'};
 var DEF_LIGHT = {score:{food:3,sight:3,culture:3,budget:3,pace:3,fun:3}, reason:'该城目前为轻量参考，路书整理中；可先看地标、本地美食与历史简介，交通住宿点下方入口查询。'};
 
@@ -270,5 +271,7 @@ $('runBtn').onclick=run;
 $('resetBtn').onclick=function(){weights={food:3,sight:3,culture:3,budget:3,pace:3,fun:3};renderWeights();run();};
 $('searchInput').addEventListener('input',run);
 </script>
+<script src="ai-strip.js?v=20261202a"></script>
+<script src="site-foot.js?v=20261202a"></script>
 </body>
 </html>

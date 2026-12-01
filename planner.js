@@ -3332,6 +3332,29 @@
         }
     }
 
+    /* 从 URL 预填：导览页的“AI 定制”按钮会带上城市与天数，进来就排好 */
+    function prefillFromUrl() {
+        try {
+            var q = new URLSearchParams(location.search);
+            var city = (q.get('city') || '').trim();
+            if (!city) return;
+            if (state.cities.indexOf(city) < 0) {
+                if (typeof addCity === 'function') addCity(city);
+                else state.cities.push(city);
+            }
+            var d = parseInt(q.get('days'), 10);
+            if (d >= 1 && d <= 15) state.days = d;
+            var p = parseInt(q.get('people'), 10);
+            if (p >= 1 && p <= 12) state.people = p;
+            renderCityZone();
+            renderPoiZone();
+            setTimeout(function () {
+                var sec = document.getElementById('planner');
+                if (sec) sec.scrollIntoView({ block: 'start' });
+            }, 900);
+        } catch (e) { }
+    }
+
     /* 启动 */
     function boot() {
         CITY_PROV = buildProvMap();
@@ -3339,6 +3362,7 @@
         loadAiCfg();
         mount();
         agentQuickChips();
+        prefillFromUrl();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

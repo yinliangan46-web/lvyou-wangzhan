@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+    <title>发现 MYL - 旅行人格 · 必去清单 · 剧游 · Solo · 最佳时节 · 预算测算</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="guide.css" />
+    <link rel="stylesheet" href="guide2.css" />
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+        <nav class="nav">
+            <a href="discover.html" class="active">✨ 发现 MYL</a>
+            <a href="index.html">首页</a>
+            <a href="album.html">拾迹集册</a>
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <h1>✨ 发现 MYL</h1>
+        <p>旅行人格 · 必去清单 · 剧游 · 一个人旅行 · 最佳时节 · 预算测算 · 隐藏玩法</p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="quiz">🧭 人格测试</button>
+        <button class="tab-btn" data-tab="bucket">📍 必去清单</button>
+        <button class="tab-btn" data-tab="drama">🎬 剧游</button>
+        <button class="tab-btn" data-tab="solo">🎒 一个人</button>
+        <button class="tab-btn" data-tab="season">🌤️ 最佳时节</button>
+        <button class="tab-btn" data-tab="budget">💰 预算测算</button>
+        <button class="tab-btn" data-tab="outfit">👗 穿搭</button>
+        <button class="tab-btn" data-tab="aftermath">🦋 后遗症</button>
+        <button class="tab-btn" data-tab="hidden">🎲 隐藏玩法</button>
+        <button class="tab-btn" data-tab="regret">💌 遗憾墙</button>
+        <button class="tab-btn" data-tab="match">🤝 旅伴匹配</button>
+    </div>
+
+    <!-- ========== 人格测试 ========== -->
+    <section class="tab-panel active" id="panel-quiz">
+        <div class="section">
+            <h2 class="section-title">旅行人格测试</h2>
+            <p class="section-desc">15 道题，测出你的旅行人格，解锁专属定制线路与 AI 路书</p>
+            <div class="quiz-box">
+                <div id="quizStart" class="quiz-intro" style="text-align:center">
+                    <div class="quiz-intro-icon">🧭</div>
+                    <h3>你是哪种旅行者？</h3>
+                    <p>极地追光者、美食猎手、文艺漫游者……<br />找到属于你的旅行 DNA</p>
+                    <button class="btn" onclick="startQuiz()">开始测试</button>
+                </div>
+                <div id="quizPlaying" style="display:none">
+                    <div class="progress"><div class="progress-fill" id="quizProgress"></div></div>
+                    <h3 class="quiz-question" id="quizQuestion"></h3>
+                    <div class="quiz-options" id="quizOptions"></div>
+                </div>
+                <div id="quizResult" style="display:none"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 必去清单 ========== -->
+    <section class="tab-panel" id="panel-bucket">
+        <div class="section">
+            <h2 class="section-title">人生必去清单</h2>
+            <p class="section-desc">点击地图上的标记，上传你在这座城市拍下的真实照片完成打卡</p>
+            <div class="bucket-stats card">
+                <div>已打卡 <span class="num" id="visitedCount">0</span> 个目的地 · 完成度 <span class="num" id="percentText">0%</span></div>
+                <button class="btn btn-sm btn-outline" onclick="resetBucket()">重置打卡</button>
+            </div>
+            <div class="bucket-map" id="bucketMap"></div>
+        </div>
+    </section>
+
+    <!-- ========== 剧游 ========== -->
+    <section class="tab-panel" id="panel-drama">
+        <div class="section">
+            <h2 class="section-title">剧游目的地</h2>
+            <p class="section-desc">像追剧一样去旅行，每个目的地都是一部沉浸式剧本</p>
+            <div class="drama-grid" id="dramaGrid"></div>
+        </div>
+    </section>
+
+    <!-- ========== 一个人 ========== -->
+    <section class="tab-panel" id="panel-solo">
+        <div class="section">
+            <h2 class="section-title">一个人旅行</h2>
+            <p class="section-desc">安全、友好、适合独处的目的地精选</p>
+            <div class="solo-grid" id="soloGrid"></div>
+        </div>
+    </section>
+
+    <!-- ========== 最佳时节 ========== -->
+    <section class="tab-panel" id="panel-season">
+        <div class="section">
+            <h2 class="section-title">最佳旅行时节</h2>
+            <p class="section-desc">按月份查看最值得去的地方，点击目的地展开详细线路</p>
+            <div id="seasonGrid"></div>
+        </div>
+    </section>
+
+    <!-- ========== 预算测算 ========== -->
+    <section class="tab-panel" id="panel-budget">
+        <div class="section">
+            <h2 class="section-title">旅行预算测算</h2>
+            <p class="section-desc">输入目的地类型和天数，快速估算整趟旅行花费</p>
+            <div class="card">
+                <div class="budget-form">
+                    <div class="budget-field">
+                        <label>目的地类型</label>
+                        <select id="budgDest">
+                            <option value="domestic">国内长线</option>
+                            <option value="domestic_short">国内短线</option>
+                            <option value="sea">海岛游</option>
+                            <option value="jp">日本 / 韩国</option>
+                            <option value="eu">欧洲长线</option>
+                            <option value="seaasia">东南亚</option>
+                        </select>
+                    </div>
+                    <div class="budget-field">
+                        <label>出行天数</label>
+                        <input type="number" id="budgDays" value="7" min="2" max="30" />
+                    </div>
+                    <div class="budget-field">
+                        <label>出行人数</label>
+                        <select id="budgPpl">
+                            <option value="1">1 人</option>
+                            <option value="2">2 人</option>
+                            <option value="3">3 人及以上</option>
+                        </select>
+                    </div>
+                    <div class="budget-field">
+                        <label>住宿标准</label>
+                        <select id="budgHotel">
+                            <option value="budget">经济型（约 ¥200/晚）</option>
+                            <option value="comfort" selected>舒适型（约 ¥400/晚）</option>
+                            <option value="luxury">豪华型（约 ¥800/晚）</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="text-align:center">
+                    <button class="btn" onclick="calcBudget()">开始测算</button>
+                </div>
+                <div id="budgetResult">
+                    <div class="budget-total" id="budgetTotal">¥0</div>
+                    <div id="budgetBreakdown"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 穿搭 ========== -->
+    <section class="tab-panel" id="panel-outfit">
+        <div class="section">
+            <h2 class="section-title">旅行穿搭指南</h2>
+            <p class="section-desc">按目的地类型推荐穿搭，拍照更出片</p>
+            <div class="outfit-grid" id="outfitGrid"></div>
+        </div>
+    </section>
+
+    <!-- ========== 后遗症 ========== -->
+    <section class="tab-panel" id="panel-aftermath">
+        <div class="section">
+            <h2 class="section-title">旅行后遗症测试</h2>
+            <p class="section-desc">旅行回来，你的灵魂还在路上吗？</p>
+            <div class="quiz-box">
+                <div id="aftermathStart" class="quiz-intro" style="text-align:center">
+                    <div class="quiz-intro-icon">🦋</div>
+                    <h3>你有旅行后遗症吗？</h3>
+                    <p>几道题，测测你旅行归来后的真实状态</p>
+                    <button class="btn" onclick="startAftermath()">开始测试</button>
+                </div>
+                <div id="aftermathPlaying" style="display:none">
+                    <div class="progress"><div class="progress-fill" id="aftermathProgress"></div></div>
+                    <h3 class="quiz-question" id="aftermathQuestion"></h3>
+                    <div class="quiz-options" id="aftermathOptions"></div>
+                </div>
+                <div id="aftermathResult" style="display:none"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 隐藏玩法 ========== -->
+    <section class="tab-panel" id="panel-hidden">
+        <div class="section">
+            <h2 class="section-title">本地人隐藏玩法</h2>
+            <p class="section-desc">选一座城市，随机生成三个只有本地人才知道的玩法</p>
+            <div class="hidden-city-grid" id="hiddenCityGrid"></div>
+            <div id="hiddenResult"></div>
+        </div>
+    </section>
+
+    <!-- ========== 遗憾墙 ========== -->
+    <section class="tab-panel" id="panel-regret">
+        <div class="section">
+            <h2 class="section-title">旅行遗憾墙</h2>
+            <p class="section-desc">那些错过的人、错过的风景，说出来就不遗憾了</p>
+            <div class="regret-actions-top">
+                <button class="btn" onclick="showRegretForm()">✍️ 写下我的遗憾</button>
+            </div>
+            <div class="regret-form" id="regretForm">
+                <input type="text" id="regretCity" placeholder="城市 / 地点，例如：京都" />
+                <textarea id="regretText" rows="3" placeholder="你在那里留下了什么遗憾？"></textarea>
+                <div style="text-align:center">
+                    <button class="btn btn-sm" onclick="submitRegret()">发布</button>
+                </div>
+            </div>
+            <div id="regretList"></div>
+        </div>
+    </section>
+
+    <!-- ========== 旅伴匹配 ========== -->
+    <section class="tab-panel" id="panel-match">
+        <div class="section">
+            <h2 class="section-title">旅伴匹配测试</h2>
+            <p class="section-desc">你适合和谁一起旅行？测测你的最佳旅伴类型</p>
+            <div class="quiz-box">
+                <div id="matchStart" class="quiz-intro" style="text-align:center">
+                    <div class="quiz-intro-icon">🤝</div>
+                    <h3>谁是你的最佳旅伴？</h3>
+                    <p>几道题，找到和你最合拍的旅行搭档</p>
+                    <button class="btn" onclick="startMatch()">开始测试</button>
+                </div>
+                <div id="matchPlaying" style="display:none">
+                    <div class="progress"><div class="progress-fill" id="matchProgress"></div></div>
+                    <h3 class="quiz-question" id="matchQuestion"></h3>
+                    <div class="quiz-options" id="matchOptions"></div>
+                </div>
+                <div id="matchResult" style="display:none"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- 上传打卡照片弹窗 -->
+<div class="upload-modal" id="uploadModal">
+    <div class="box">
+        <h3 id="uploadPlaceName">上传照片打卡</h3>
+        <img id="uploadPreview" src="" alt="" style="display:none" />
+        <input type="file" id="uploadInput" accept="image/*" />
+        <div class="upload-actions">
+            <button class="btn btn-sm btn-outline" onclick="closeUpload()">取消</button>
+            <button class="btn btn-sm" onclick="confirmUpload()">确认打卡</button>
+        </div>
+    </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="guide.js"></script>
+<script src="poi-img.js?v=7"></script>
+<script src="discover-data.js?v=20261119a"></script>
+<script src="personas-q.js?v=20261119a"></script>
+<script src="personas-a.js?v=20261119a"></script>
+<script src="personas-b.js?v=20261119a"></script>
+<script>
+/* =====================================================================
+   初始化（在 discover-data.js 之后执行，确保函数与数据都已就绪）
+   ===================================================================== */
+document.addEventListener('DOMContentLoaded', function () {
+    // 必去清单地图
+    try {
+        if (typeof L !== 'undefined' && document.getElementById('bucketMap')) {
+            initBucketMap();
+        }
+    } catch (e) {
+        console.error('必去清单地图初始化失败:', e);
+    }
+
+    // 隐藏玩法城市按钮
+    try {
+        renderHiddenCities();
+    } catch (e) {
+        console.error('隐藏玩法初始化失败:', e);
+    }
+
+    // 遗憾墙
+    try {
+        renderRegrets();
+    } catch (e) {
+        console.error('遗憾墙初始化失败:', e);
+    }
+});
+</script>
+<script src="ai-strip.js?v=20261202a"></script>
+<script src="site-foot.js?v=20261202a"></script>
+</body>
+</html>
