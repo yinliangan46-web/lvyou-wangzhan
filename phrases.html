@@ -69,7 +69,7 @@
   <section id="out"></section>
 
   <div class="tips">
-    <b>发音提示：</b>点击句子卡片即可朗读（需浏览器支持系统语音，手机端一般内置）；朗读语言跟随所选外语自动切换。若设备不支持，会提示复制文本。
+    <b>发音提示：</b>点击句子卡片即可朗读（使用手机/电脑的系统语音）。如果某种语言没有声音，一般是设备没有安装该语言的语音包：iPhone 可在 设置 → 辅助功能 → 朗读内容 → 声音 里添加（如泰语、韩语）；电脑 Chrome/Edge 一般自带全部语音。也可以直接把外语句子展示给对方看。
   </div>
 </div>
 
@@ -281,11 +281,32 @@ function bind(){
 function speak(text, lang){
   try{
     if(!window.speechSynthesis){ copyText(text,null,'该设备不支持语音朗读，已为你复制文本'); return; }
-    speechSynthesis.cancel();
+    var synth=window.speechSynthesis;
+    var voices=synth.getVoices()||[];
+    var target=lang.split('-')[0].toLowerCase();
+    /* 按语言前缀挑匹配的语音包，避免用默认中文语音念外语导致静音 */
+    var voice=voices.filter(function(v){
+      var l=(v.lang||'').toLowerCase().replace('_','-');
+      return l.indexOf(target)===0;
+    })[0];
+    synth.cancel();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang=lang; u.rate=0.9;
-    speechSynthesis.speak(u);
+    if(voice){ u.voice=voice; u.lang=voice.lang; }
+    else{ u.lang=lang; }
+    u.rate=0.9;
+    /* 部分浏览器（尤其 iOS）cancel 后立即 speak 会静音，延迟一点再读 */
+    setTimeout(function(){ synth.speak(u); }, 80);
+    if(!voices.length){
+      flash(null,'正在加载系统语音，若第一次没声音请再点一次');
+    }else if(!voice){
+      flash(null,'设备可能缺少该语言语音包，若无声请换一种语言试试');
+    }
   }catch(e){ copyText(text,null,'朗读失败，已为你复制文本'); }
+}
+
+/* 语音包列表异步加载：加载完成后刷新缓存 */
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged=function(){ /* 触发内部缓存刷新 */ };
 }
 
 function copyText(text, el, msg){
@@ -303,11 +324,19 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 function flash(el,msg){
-  var tip=document.createElement('span');
-  tip.textContent=' '+msg;
-  tip.style.cssText='color:#16a34a;font-size:12px;margin-left:6px';
-  if(el && el.parentElement){ el.parentElement.appendChild(tip); setTimeout(function(){tip.remove();},1400); }
-  else { window.setTimeout(function(){},0); }
+  if(!msg) return;
+  if(el && el.parentElement){
+    var tip=document.createElement('span');
+    tip.textContent=' '+msg;
+    tip.style.cssText='color:#16a34a;font-size:12px;margin-left:6px';
+    el.parentElement.appendChild(tip); setTimeout(function(){tip.remove();},2000);
+  }else{
+    /* 无挂载点时用全局悬浮提示 */
+    var toast=document.createElement('div');
+    toast.textContent=msg;
+    toast.style.cssText='position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:rgba(26,36,51,.88);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;z-index:999;max-width:80vw;text-align:center';
+    document.body.appendChild(toast); setTimeout(function(){toast.remove();},2600);
+  }
 }
 
 render();
