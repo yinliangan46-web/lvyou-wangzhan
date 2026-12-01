@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#14342a" />
+<title>看点详情 | MYL 国家公园</title>
+<meta name="description" content="MYL 国家公园看点详情：实拍图、为什么值得去、怎么看才看得懂、现场提示与实景云游。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="city-guide.css?v=20261119a" />
+<link rel="stylesheet" href="npark-spot.css?v=20261202b" />
+</head>
+<body>
+
+<nav class="cg-nav ns-nav" id="nsNav">
+  <a class="cg-brand" href="index.html#nparks" aria-label="返回 MYL 国家公园板块">
+    <strong>MYL</strong><span>Spot Note</span>
+  </a>
+  <div class="cg-links">
+    <a id="nsParkLink" href="npark-guide.html">所属公园</a>
+    <a href="#nsWhy">看点</a>
+    <a href="#nsSee">怎么看</a>
+    <a href="#nsVr">实景云游</a>
+  </div>
+</nav>
+
+<header class="ns-hero" id="nsHero">
+  <div class="ns-hero-media"><img id="nsHeroImg" alt="" fetchpriority="high" /></div>
+  <div class="ns-hero-shade"></div>
+  <div class="ns-hero-inner">
+    <p class="ns-kicker" id="nsKicker"></p>
+    <h1 id="nsTitle"></h1>
+    <p class="ns-lede" id="nsLede"></p>
+    <div class="ns-tags" id="nsTags"></div>
+    <div class="ns-actions">
+      <a class="ns-btn ns-btn-primary" id="nsBack" href="npark-guide.html"><i class="fas fa-arrow-left"></i> 回到公园档案</a>
+      <a class="ns-btn" id="nsNext" href="#"><span>下一个看点</span> <i class="fas fa-arrow-right"></i></a>
+      <a class="ns-btn" href="#nsVr"><i class="fas fa-vr-cardboard"></i> 实景云游</a>
+    </div>
+    <p class="ns-credit" id="nsCredit"></p>
+  </div>
+</header>
+
+<main class="ns-main">
+  <section class="ns-facts" id="nsFacts"></section>
+
+  <section class="ns-sec" id="nsWhy">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>01</b> 为什么值得去</div>
+      <h2>这地方好在哪</h2>
+      <p class="ns-body" id="nsWhyText"></p>
+    </div>
+  </section>
+
+  <section class="ns-sec ns-sec-alt" id="nsSee">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>02</b> 怎么看，才看得懂</div>
+      <h2>站在那儿看什么</h2>
+      <p class="ns-body" id="nsSeeText"></p>
+    </div>
+  </section>
+
+  <section class="ns-sec" id="nsTip">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>03</b> 现场提示</div>
+      <div class="ns-tip" id="nsTipText"></div>
+    </div>
+  </section>
+
+  <section class="ns-sec ns-sec-alt" id="nsMore">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>04</b> 同一座公园</div>
+      <h2>还有这几个看点</h2>
+      <div class="ns-more" id="nsMoreCards"></div>
+    </div>
+  </section>
+
+  <section class="ns-sec" id="nsVr">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>05</b> 实景云游</div>
+      <h2>先在里面转一圈</h2>
+      <p class="ns-body ns-body-sm">云游区用本看点的实拍画面合成 360° 环视，可直接拖动、开陀螺仪；有真实现场全景素材时自动优先使用。素材来源见画面下方说明。</p>
+      <div class="ns-vr-host" id="meMap"></div>
+      <div class="ns-vr-fallback" id="nsVrFallback" hidden>
+        <p>当前环境未能加载云游组件，可先看下面这张现场实拍。</p>
+        <img id="nsVrImg" alt="" />
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ns-foot">
+  <div class="ns-wrap ns-foot-inner">
+    <a class="ns-btn" id="nsFootPark" href="npark-guide.html"><i class="fas fa-arrow-left"></i> 返回公园档案</a>
+    <a class="ns-btn ns-btn-ghost" id="nsFootNext" href="#">下一个看点 <i class="fas fa-arrow-right"></i></a>
+  </div>
+</footer>
+
+<script src="npark-data.js?v=20261202a"></script>
+<script src="npark-spot-data.js?v=20261202b"></script>
+<script src="vr-guide.js?v=20261202b"></script>
+<script src="npark-spot.js?v=20261202b"></script>
+</body>
+</html>

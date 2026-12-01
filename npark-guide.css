@@ -250,7 +250,38 @@
 
 @media (min-width: 1080px) {
     .np-routes { grid-template-columns: repeat(3, 1fr); align-items: start; }
+    .np-hl-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 .cg-map-frame.is-full .np-map-open { display: none; }
 .cg-map-frame.is-full .cg-map-hint { display: none; }
+
+/* 看点容器：原 #npHighlights 复用了 .cg-facts 的两列 1px 网格，手机端会把
+   内容压进右列、左侧空一条边，这里改回单列块级布局，卡片自带圆角与描边 */
+#npHighlights { display: block; grid-template-columns: none; border: 0; background: transparent; }
+
+/* 看点卡片（带实拍图，可进详情页） */
+.np-hl-hint { font-size: 11px; font-weight: 400; letter-spacing: .02em; color: var(--np-muted, #748196); margin-left: 8px; }
+.np-hl-card {
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
+  background: #fff; border: 1px solid var(--np-line, rgba(16,27,44,.1));
+  transition: .22s ease; -webkit-tap-highlight-color: transparent;
+}
+.np-hl-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 27, 44, .09); border-color: rgba(47, 107, 79, .35); }
+.np-hl-card-img { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #dfe8e2, #cbd9d0); }
+.np-hl-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-hl-card-no {
+  position: absolute; left: 10px; top: 10px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 24px; padding: 0 7px; border-radius: 8px;
+  background: rgba(15, 29, 41, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+}
+.np-hl-card-body { padding: 11px 13px 13px; }
+.np-hl-card-body b { display: block; font-family: var(--cg-serif, serif); font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--np-ink, #12202e); }
+.np-hl-card-body span {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--np-muted, #748196);
+}
+.np-hl-card-body em { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-style: normal; font-size: 11px; color: var(--np-green, #2f6b4f); }
+.np-hl-card-body em i:last-child { margin-left: auto; opacity: .7; }

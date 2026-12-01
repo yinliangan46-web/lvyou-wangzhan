@@ -1,0 +1,142 @@
+/* MYL 国家公园看点详情页样式 */
+
+:root {
+  --ns-ink: #12202e;
+  --ns-ink2: #33415a;
+  --ns-muted: #748196;
+  --ns-line: rgba(16, 27, 44, .1);
+  --ns-green: #2f6b4f;
+  --ns-mint: #e9f4ee;
+  --ns-paper: #f7f8fa;
+}
+
+/* 导航：首屏浮在图上，滚动后转实底 */
+.ns-nav {
+  background: transparent; border-bottom: 0; box-shadow: none;
+  transition: background .3s ease, border-color .3s ease;
+}
+.ns-nav .cg-brand strong, .ns-nav .cg-brand span,
+.ns-nav .cg-links a { color: rgba(255, 255, 255, .94); }
+.ns-nav .cg-links a:hover { color: #fff; }
+.ns-nav.is-solid {
+  background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--ns-line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.ns-nav.is-solid .cg-brand strong { color: var(--ns-ink); }
+.ns-nav.is-solid .cg-brand span { color: var(--ns-muted); }
+.ns-nav.is-solid .cg-links a { color: var(--ns-ink2); }
+
+/* ---------- 首屏 ---------- */
+.ns-hero {
+  position: relative; min-height: 88svh; display: flex; align-items: flex-end;
+  background: #0b1220; padding: 96px 0 34px; overflow: hidden;
+}
+.ns-hero-media { position: absolute; inset: 0; }
+.ns-hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; animation: nsDrift 28s ease-in-out infinite alternate; }
+@keyframes nsDrift { from { transform: scale(1.03); } to { transform: scale(1.1) translate3d(-1%, -1%, 0); } }
+.ns-hero-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 14, 26, .7) 0%, rgba(8, 14, 26, .14) 32%, rgba(8, 14, 26, .52) 66%, rgba(8, 14, 26, .96) 100%);
+}
+.ns-hero-inner { position: relative; z-index: 3; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 72px); color: #fff; }
+.ns-kicker { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .2em; color: rgba(255, 255, 255, .74); margin-bottom: 16px; }
+.ns-kicker::before { content: ""; width: 24px; height: 1px; background: rgba(255, 255, 255, .55); }
+.ns-hero h1 { font-family: var(--cg-serif, serif); font-weight: 600; font-size: clamp(30px, 8vw, 62px); line-height: 1.16; letter-spacing: -.01em; margin-bottom: 14px; text-shadow: 0 2px 18px rgba(0, 0, 0, .3); }
+.ns-lede { max-width: 34em; font-size: clamp(13.5px, 3.7vw, 16px); line-height: 1.8; color: rgba(255, 255, 255, .88); font-weight: 300; }
+.ns-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 20px; }
+.ns-tag {
+  display: inline-flex; align-items: center; padding: 6px 13px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .94); font-size: 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.ns-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ns-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1);
+  color: #fff; font-size: 13px; transition: .22s ease; -webkit-tap-highlight-color: transparent;
+}
+.ns-btn:hover { background: rgba(255, 255, 255, .2); }
+.ns-btn-primary { background: #fff; color: var(--ns-green); border-color: #fff; font-weight: 500; }
+.ns-btn-primary:hover { background: var(--ns-mint); color: var(--ns-green); }
+.ns-credit { margin-top: 14px; font-size: 10.5px; letter-spacing: .04em; color: rgba(255, 255, 255, .58); }
+.ns-credit i { margin-right: 5px; }
+
+/* ---------- 事实条 ---------- */
+.ns-main { background: var(--ns-paper); }
+.ns-facts {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+  max-width: 1180px; margin: -26px auto 0; position: relative; z-index: 5;
+  padding: 0 clamp(18px, 5vw, 72px);
+}
+.ns-fact {
+  background: #fff; padding: 16px 18px 18px;
+  border: 1px solid var(--ns-line);
+}
+.ns-fact:first-child { border-radius: 18px 0 0 0; }
+.ns-fact:nth-child(2) { border-radius: 0 18px 0 0; }
+.ns-fact:nth-child(3) { border-radius: 0 0 0 18px; }
+.ns-fact:last-child { border-radius: 0 0 18px 0; }
+.ns-fact span { display: block; font-size: 10.5px; letter-spacing: .14em; color: var(--ns-muted); margin-bottom: 6px; }
+.ns-fact b { display: block; font-family: var(--cg-serif, serif); font-size: clamp(15px, 4vw, 19px); font-weight: 600; line-height: 1.4; color: var(--ns-ink); }
+
+/* ---------- 段落 ---------- */
+.ns-sec { padding: clamp(44px, 7vw, 84px) 0; }
+.ns-sec-alt { background: #fff; border-top: 1px solid var(--ns-line); border-bottom: 1px solid var(--ns-line); }
+.ns-wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 72px); }
+.ns-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 10.5px; letter-spacing: .18em; color: var(--ns-muted); margin-bottom: 12px; }
+.ns-eyebrow b { font-family: var(--cg-serif, serif); font-size: 13px; letter-spacing: 0; color: var(--ns-green); }
+.ns-eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--ns-muted); }
+.ns-sec h2 { font-family: var(--cg-serif, serif); font-size: clamp(23px, 5.6vw, 34px); font-weight: 600; line-height: 1.28; margin-bottom: 18px; }
+.ns-body { font-size: clamp(14.5px, 3.9vw, 16.5px); line-height: 2; color: var(--ns-ink2); }
+.ns-body-sm { font-size: 13.5px; color: var(--ns-muted); line-height: 1.85; max-width: 34em; margin-bottom: 20px; }
+
+.ns-tip {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #fff; border: 1px solid var(--ns-line); border-left: 3px solid var(--ns-green);
+  border-radius: 14px; padding: 18px 20px; font-size: 14px; line-height: 1.85; color: var(--ns-ink2);
+}
+.ns-tip i { color: var(--ns-green); margin-top: 3px; }
+
+/* ---------- 其他看点 ---------- */
+.ns-more { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.ns-card {
+  display: flex; align-items: center; gap: 14px; background: var(--ns-paper);
+  border: 1px solid var(--ns-line); border-radius: 16px; padding: 10px;
+  transition: .22s ease;
+}
+.ns-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(16, 27, 44, .08); border-color: rgba(47, 107, 79, .35); }
+.ns-card-img { flex: none; width: 92px; height: 70px; border-radius: 12px; overflow: hidden; background: #e3e9ee; }
+.ns-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.ns-card-body b { display: block; font-family: var(--cg-serif, serif); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.ns-card-body span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ns-muted); }
+
+/* ---------- 实景云游 ---------- */
+.ns-vr-host { margin-top: 8px; }
+.ns-vr-host #meMap { height: 0; overflow: hidden; }
+.ns-vr-host .myl-vr { margin-top: 0; }
+.ns-vr-fallback { margin-top: 16px; }
+.ns-vr-fallback p { font-size: 13.5px; color: var(--ns-muted); margin-bottom: 10px; }
+.ns-vr-fallback img { width: 100%; border-radius: 16px; }
+
+/* ---------- 页脚 ---------- */
+.ns-foot { background: #0f1d29; padding: 30px 0 44px; }
+.ns-foot-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ns-btn-ghost { border-color: rgba(255, 255, 255, .3); }
+
+@media (max-width: 719px) {
+  .ns-nav .cg-brand span { display: none; }
+  .ns-nav .cg-links a:nth-child(n + 3) { display: none; }
+}
+
+@media (min-width: 720px) {
+  .ns-facts { grid-template-columns: repeat(4, 1fr); }
+  .ns-fact:nth-child(2) { border-radius: 0; }
+  .ns-fact:nth-child(3) { border-radius: 0; }
+  .ns-fact:nth-child(2) { border-radius: 0; }
+  .ns-fact:last-child { border-radius: 0 18px 18px 0; }
+  .ns-more { grid-template-columns: repeat(3, 1fr); }
+  .ns-card { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; background: #fff; }
+  .ns-card-img { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+  .ns-card-body { padding: 12px 14px 16px; }
+}

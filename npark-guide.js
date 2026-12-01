@@ -28,16 +28,45 @@
   }
 
   /* ---------------- 核心看点：编号卡片 ---------------- */
+  function spotOf(pid, i) {
+    var S = window.NPARK_SPOTS || [];
+    for (var k = 0; k < S.length; k++) if (S[k].park === pid && S[k].idx === i) return S[k];
+    return null;
+  }
   function renderHighlights(p) {
-    if (!p.highlights || !p.highlights.length) { $('npHighlights').innerHTML = ''; return; }
-    $('npHighlights').innerHTML =
-      '<h3 class="np-panel-title" style="margin-bottom:14px">核心看点</h3>' +
-      '<div class="np-hl-grid">' +
-      p.highlights.map(function (h, i) {
-        return '<div class="np-hl-item"><span class="np-hl-no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
-          '<span class="np-hl-name">' + esc(h) + '</span></div>';
-      }).join('') +
-      '</div>';
+    var hs = p.highlights || [];
+    if (!hs.length) { $('npHighlights').innerHTML = ''; return; }
+    var withImg = hs.map(function (h, i) { return spotOf(p.id, i); }).filter(Boolean);
+    if (withImg.length) {
+      $('npHighlights').innerHTML =
+        '<h3 class="np-panel-title" style="margin-bottom:14px">核心看点 <span class="np-hl-hint">点开看实拍与云游</span></h3>' +
+        '<div class="np-hl-grid">' +
+        hs.map(function (h, i) {
+          var s = spotOf(p.id, i);
+          var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+          if (!s) {
+            return '<div class="np-hl-item"><span class="np-hl-no">' + no + '</span>' +
+              '<span class="np-hl-name">' + esc(h) + '</span></div>';
+          }
+          var img = 'images/parks/spots/' + encodeURIComponent(s.id) + '.jpg';
+          return '<a class="np-hl-card" href="npark-spot.html?id=' + encodeURIComponent(s.id) + '">' +
+            '<div class="np-hl-card-img"><img src="' + img + '" alt="' + esc(h) + '" loading="lazy" ' +
+            'onerror="this.parentNode.parentNode.classList.add(\'no-img\');this.remove()"><span class="np-hl-card-no">' + no + '</span></div>' +
+            '<div class="np-hl-card-body"><b>' + esc(h) + '</b><span>' + esc(s.summary || '') + '</span>' +
+            '<em><i class="fas fa-camera"></i> 实拍 · 详情 <i class="fas fa-chevron-right"></i></em></div>' +
+            '</a>';
+        }).join('') +
+        '</div>';
+    } else {
+      $('npHighlights').innerHTML =
+        '<h3 class="np-panel-title" style="margin-bottom:14px">核心看点</h3>' +
+        '<div class="np-hl-grid">' +
+        hs.map(function (h, i) {
+          return '<div class="np-hl-item"><span class="np-hl-no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+            '<span class="np-hl-name">' + esc(h) + '</span></div>';
+        }).join('') +
+        '</div>';
+    }
   }
 
   /* ---------------- 节点类型识别 ---------------- */
