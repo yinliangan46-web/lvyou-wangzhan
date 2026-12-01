@@ -31,11 +31,13 @@
   var parkCount = Object.keys(byPark).length;
 
   var css = ''
-    + '.psi{margin:16px 0 4px;padding:16px;border:1px solid rgba(0,0,0,.07);border-radius:14px;background:#fff}'
+    + '.psi{margin:16px 0 4px;padding:16px;border:1px solid rgba(0,0,0,.07);border-radius:14px;background:#fff;'
+    + 'max-width:100%;overflow:hidden;box-sizing:border-box;touch-action:pan-y}'
     + '.psi-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}'
     + '.psi-h b{font-size:13.5px;color:#1b2a24}'
     + '.psi-h span{font-size:11.5px;color:#8b918d}'
-    + '.psi-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}'
+    + '.psi-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;max-width:100%}'
+    + '.psi-more{appearance:none;border:1px dashed rgba(44,100,80,.35);background:#fff;color:#2c6450;font:inherit;font-size:11.5px;padding:4px 12px;border-radius:999px;cursor:pointer;margin-top:8px}'
     + '.psi-t{appearance:none;border:1px solid rgba(0,0,0,.08);background:#f5f7f5;color:#3c4842;font:inherit;font-size:11.5px;padding:4px 10px;border-radius:999px;cursor:pointer;transition:.16s}'
     + '.psi-t:hover{background:#e5efe9;border-color:rgba(44,100,80,.3);color:#1d5442}'
     + '.psi-t em{font-style:normal;color:#a5aba7;margin-left:5px}'
@@ -49,24 +51,40 @@
   st.textContent = css;
   document.head.appendChild(st);
 
+  var narrow = window.matchMedia('(max-width: 720px)').matches;
+  var open = false;
+
+  function bodyHtml() {
+    var tN = (narrow && !open) ? 6 : tagRows.length;
+    var pN = (narrow && !open) ? 5 : parkRows.length;
+    return '<div class="psi-tags">' + tagRows.slice(0, tN).map(function (t) {
+      return '<button class="psi-t" data-tag="' + esc(t) + '">' + esc(t) + '<em>' + tags[t] + '</em></button>';
+    }).join('') + '</div>' +
+    '<div class="psi-bars">' + parkRows.slice(0, pN).map(function (id) {
+      return '<span class="psi-n">' + esc(nameOf[id] || id) + '</span>' +
+        '<i class="psi-b" style="width:' + (byPark[id] / maxPark * 100) + '%"></i>' +
+        '<span class="psi-v">' + byPark[id] + '</span>';
+    }).join('') + '</div>' +
+    (narrow ? '<button class="psi-more" data-more="1">' + (open ? '收起' : '展开全部 ' + tagRows.length + ' 个标签、' + parkRows.length + ' 座园') + '</button>' : '') +
+    '<p class="psi-note">点标签等于把搜索框填上它；条形是各园已整理看点条数，不是景点数量。</p>';
+  }
+
   var el = document.createElement('div');
   el.className = 'psi';
   el.innerHTML =
     '<div class="psi-h"><b>这些看点都在讲什么</b><span>' + SPOTS.length + ' 条看点 · 覆盖 ' + parkCount +
       ' 座园 · 另有 ' + (PARKS.length - parkCount) + ' 座园还没有看点条目</span></div>' +
-    '<div class="psi-tags">' + tagRows.map(function (t) {
-      return '<button class="psi-t" data-tag="' + esc(t) + '">' + esc(t) + '<em>' + tags[t] + '</em></button>';
-    }).join('') + '</div>' +
-    '<div class="psi-bars">' + parkRows.map(function (id) {
-      return '<span class="psi-n">' + esc(nameOf[id] || id) + '</span>' +
-        '<i class="psi-b" style="width:' + (byPark[id] / maxPark * 100) + '%"></i>' +
-        '<span class="psi-v">' + byPark[id] + '</span>';
-    }).join('') + '</div>' +
-    '<p class="psi-note">点标签等于把搜索框填上它；条形是各园已整理看点条数，不是景点数量。</p>';
+    '<div class="psi-body">' + bodyHtml() + '</div>';
 
   chips.parentNode.insertBefore(el, chips.nextSibling);
 
   el.addEventListener('click', function (e) {
+    var more = e.target.closest('.psi-more');
+    if (more) {
+      open = !open;
+      el.querySelector('.psi-body').innerHTML = bodyHtml();
+      return;
+    }
     var b = e.target.closest('.psi-t');
     if (!b) return;
     var q = document.getElementById('psQ');

@@ -39,7 +39,6 @@
             <nav class="nav" id="nav">
                 <span class="nav-group">发现</span>
                 <a href="discover.html" class="active">✨ 发现 MYL</a>
-                <a href="tools.html">🧰 智能工具</a>
                 <a href="workbench.html">旅行工作室</a>
                 <span class="nav-group">去哪</span>
                 <a href="#home">首页</a>
@@ -79,114 +78,6 @@
                 <i class="fas fa-search search-icon"></i>
                 <input type="text" id="searchInput" placeholder="搜城市、公园、看点、夜食点位…" autocomplete="off" aria-autocomplete="list" />
                 <button class="btn" onclick="handleSearch()">搜索</button>
-            </div>
-        </div>
-    </section>
-    <section class="loops-section" id="loops">
-        <div class="container">
-            <h2>爆点环线 · 一生必走一次</h2>
-            <p class="section-desc">国内/国外经典大环线，8-10天深度自驾，每一站都是世界级风景大片</p>
-            <div class="loop-grid" id="loopGrid"></div>
-        </div>
-    </section>
-    <section class="section" id="destinations">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">热门目的地</span>
-                <h2>MYL 精选热门目的地</h2>
-                <p>从迷人的海滩到古老的文化遗址，总有一个地方在等你</p>
-            </div>
-            <div class="dest-grid">
-                <div class="dest-card" data-delay="0" onclick="openModal('paris')">
-                    <div class="dest-img">
-                        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80" alt="巴黎" loading="lazy" />
-                        <span class="dest-price">¥8,999起</span>
-                    </div>
-                    <div class="dest-info">
-                        <h3>巴黎 <span>法国</span></h3>
-                        <p>浪漫之都，埃菲尔铁塔下的塞纳河畔</p>
-                        <div class="dest-meta">
-                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.8</span>
-                            <span><i class="far fa-clock"></i> 7天6晚</span>
-                            <span><i class="fas fa-route"></i> 查看线路</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="dest-card" data-delay="100" onclick="openModal('tokyo')">
-                    <div class="dest-img">
-                        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80" alt="东京" loading="lazy" />
-                        <span class="dest-price">¥5,999起</span>
-                    </div>
-                    <div class="dest-info">
-                        <h3>东京 <span>日本</span></h3>
-                        <p>传统与现代完美融合的繁华都市</p>
-                        <div class="dest-meta">
-                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.9</span>
-                            <span><i class="far fa-clock"></i> 6天5晚</span>
-                            <span><i class="fas fa-route"></i> 查看线路</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="dest-card" data-delay="200" onclick="openModal('bali')">
-                    <div class="dest-img">
-                        <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&q=80" alt="巴厘岛" loading="lazy" />
-                        <span class="dest-price">¥4,599起</span>
-                    </div>
-                    <div class="dest-info">
-                        <h3>巴厘岛 <span>印尼</span></h3>
-                        <p>天堂之岛，享受阳光沙滩与印度洋风情</p>
-                        <div class="dest-meta">
-                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.7</span>
-                            <span><i class="far fa-clock"></i> 5天4晚</span>
-                            <span><i class="fas fa-route"></i> 查看线路</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="dest-card" data-delay="0" onclick="openModal('dubai')">
-                    <div class="dest-img">
-                        <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" alt="迪拜" loading="lazy" />
-                        <span class="dest-price">¥6,999起</span>
-                    </div>
-                    <div class="dest-info">
-                        <h3>迪拜 <span>阿联酋</span></h3>
-                        <p>奢华与现代的奇迹之城</p>
-                        <div class="dest-meta">
-                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.7</span>
-                            <span><i class="far fa-clock"></i> 6天5晚</span>
-                            <span><i class="fas fa-route"></i> 查看线路</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="dest-card" data-delay="100" onclick="openModal('bangkok')">
-                    <div class="dest-img">
-                        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" alt="曼谷" loading="lazy" />
-                        <span class="dest-price">¥2,599起</span>
-                    </div>
-                    <div class="dest-info">
-                        <h3>曼谷 <span>泰国</span></h3>
-                        <p>微笑之国的美食与佛教文化之旅</p>
-                        <div class="dest-meta">
-                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.6</span>
-                            <span><i class="far fa-clock"></i> 5天4晚</span>
-                            <span><i class="fas fa-route"></i> 查看线路</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="dest-card" data-delay="200" onclick="openModal('london')">
-                    <div class="dest-img">
-                        <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80" alt="伦敦" loading="lazy" />
-                        <span class="dest-price">¥9,999起</span>
-                    </div>
-                    <div class="dest-info">
-                        <h3>伦敦 <span>英国</span></h3>
-                        <p>大英博物馆与大本钟的英伦风情</p>
-                        <div class="dest-meta">
-                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.8</span>
-                            <span><i class="far fa-clock"></i> 8天7晚</span>
-                            <span><i class="fas fa-route"></i> 查看线路</span>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
@@ -512,6 +403,114 @@
             </div>
         </div>
     </section>
+    <section class="section" id="destinations">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">热门目的地</span>
+                <h2>MYL 精选热门目的地</h2>
+                <p>从迷人的海滩到古老的文化遗址，总有一个地方在等你</p>
+            </div>
+            <div class="dest-grid">
+                <div class="dest-card" data-delay="0" onclick="openModal('paris')">
+                    <div class="dest-img">
+                        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80" alt="巴黎" loading="lazy" />
+                        <span class="dest-price">¥8,999起</span>
+                    </div>
+                    <div class="dest-info">
+                        <h3>巴黎 <span>法国</span></h3>
+                        <p>浪漫之都，埃菲尔铁塔下的塞纳河畔</p>
+                        <div class="dest-meta">
+                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.8</span>
+                            <span><i class="far fa-clock"></i> 7天6晚</span>
+                            <span><i class="fas fa-route"></i> 查看线路</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="dest-card" data-delay="100" onclick="openModal('tokyo')">
+                    <div class="dest-img">
+                        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80" alt="东京" loading="lazy" />
+                        <span class="dest-price">¥5,999起</span>
+                    </div>
+                    <div class="dest-info">
+                        <h3>东京 <span>日本</span></h3>
+                        <p>传统与现代完美融合的繁华都市</p>
+                        <div class="dest-meta">
+                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.9</span>
+                            <span><i class="far fa-clock"></i> 6天5晚</span>
+                            <span><i class="fas fa-route"></i> 查看线路</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="dest-card" data-delay="200" onclick="openModal('bali')">
+                    <div class="dest-img">
+                        <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&q=80" alt="巴厘岛" loading="lazy" />
+                        <span class="dest-price">¥4,599起</span>
+                    </div>
+                    <div class="dest-info">
+                        <h3>巴厘岛 <span>印尼</span></h3>
+                        <p>天堂之岛，享受阳光沙滩与印度洋风情</p>
+                        <div class="dest-meta">
+                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.7</span>
+                            <span><i class="far fa-clock"></i> 5天4晚</span>
+                            <span><i class="fas fa-route"></i> 查看线路</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="dest-card" data-delay="0" onclick="openModal('dubai')">
+                    <div class="dest-img">
+                        <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" alt="迪拜" loading="lazy" />
+                        <span class="dest-price">¥6,999起</span>
+                    </div>
+                    <div class="dest-info">
+                        <h3>迪拜 <span>阿联酋</span></h3>
+                        <p>奢华与现代的奇迹之城</p>
+                        <div class="dest-meta">
+                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.7</span>
+                            <span><i class="far fa-clock"></i> 6天5晚</span>
+                            <span><i class="fas fa-route"></i> 查看线路</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="dest-card" data-delay="100" onclick="openModal('bangkok')">
+                    <div class="dest-img">
+                        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" alt="曼谷" loading="lazy" />
+                        <span class="dest-price">¥2,599起</span>
+                    </div>
+                    <div class="dest-info">
+                        <h3>曼谷 <span>泰国</span></h3>
+                        <p>微笑之国的美食与佛教文化之旅</p>
+                        <div class="dest-meta">
+                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.6</span>
+                            <span><i class="far fa-clock"></i> 5天4晚</span>
+                            <span><i class="fas fa-route"></i> 查看线路</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="dest-card" data-delay="200" onclick="openModal('london')">
+                    <div class="dest-img">
+                        <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80" alt="伦敦" loading="lazy" />
+                        <span class="dest-price">¥9,999起</span>
+                    </div>
+                    <div class="dest-info">
+                        <h3>伦敦 <span>英国</span></h3>
+                        <p>大英博物馆与大本钟的英伦风情</p>
+                        <div class="dest-meta">
+                            <span title="编辑参考分，非平台真实口碑"><i class="fas fa-star"></i> 参考 4.8</span>
+                            <span><i class="far fa-clock"></i> 8天7晚</span>
+                            <span><i class="fas fa-route"></i> 查看线路</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="loops-section" id="loops">
+        <div class="container">
+            <h2>爆点环线 · 一生必走一次</h2>
+            <p class="section-desc">国内/国外经典大环线，8-10天深度自驾，每一站都是世界级风景大片</p>
+            <div class="loop-grid" id="loopGrid"></div>
+        </div>
+    </section>
     <section class="section china" id="nparks" style="background:#f4f7f5">
         <div class="container">
             <div class="section-header">
@@ -779,52 +778,6 @@
                         <a href="#contact" class="feature-btn feature-btn-ghost">在线留言</a>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
-    <section class="section" id="toolbox">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">MYL 智能工具箱</span>
-                <h2>十四个智能小工具，把出行决策拆清楚</h2>
-                <p>从选目的地、算预算、收行装到记足迹，全部免费使用，数据保存在你自己的设备</p>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-suitcase-rolling"></i></div>
-                    <h3>智能行李清单</h3>
-                    <p>按旅程类型、天数、季节与同行人自动生成分类装备清单，勾选进度本机保存</p>
-                    <div class="feature-actions">
-                        <a href="packing.html" class="feature-btn"><i class="fas fa-list-check"></i> 打开工具</a>
-                    </div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-right-left"></i></div>
-                    <h3>汇率时差换算</h3>
-                    <p>二十种货币实时换算、二十多个目的城市时差速查，出发前算清钱和时间</p>
-                    <div class="feature-actions">
-                        <a href="converter.html" class="feature-btn"><i class="fas fa-clock"></i> 打开工具</a>
-                    </div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-language"></i></div>
-                    <h3>旅行常用语手册</h3>
-                    <p>英日韩泰法五种语言三十条高频短语，读音提示加点击朗读，出境沟通不慌张</p>
-                    <div class="feature-actions">
-                        <a href="phrases.html" class="feature-btn"><i class="fas fa-volume-high"></i> 打开工具</a>
-                    </div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-shoe-prints"></i></div>
-                    <h3>旅行足迹统计</h3>
-                    <p>走过多少城市、踩过多少点位、哪个月最爱出发，用打卡数据生成你的足迹面板</p>
-                    <div class="feature-actions">
-                        <a href="footprint.html" class="feature-btn"><i class="fas fa-chart-simple"></i> 打开工具</a>
-                    </div>
-                </div>
-            </div>
-            <div class="section-header" style="margin-top:26px">
-                <a href="tools.html" class="btn">🧰 查看全部 14 个智能工具 <i class="fas fa-arrow-right"></i></a>
             </div>
         </div>
     </section>
