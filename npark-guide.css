@@ -409,3 +409,6 @@
 .np-sl-chip.is-on span { color: #fff; }
 .np-sl-chip.is-on em { background: #fff; color: var(--np-green); }
 .np-sl-arrow { flex: none; color: #b9c4ce; font-size: 9px; }
+
+.np-lg-all { margin-bottom: 2px; }
+.np-lg-dot.is-all { background: linear-gradient(90deg, #2f6b4f 0 33%, #c2703d 33% 66%, #3a5f9e 66% 100%); }

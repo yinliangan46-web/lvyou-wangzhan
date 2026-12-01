@@ -350,6 +350,19 @@
     });
   }
 
+  function focusAll(map, drawn) {
+    drawn.groups.forEach(function (g) { if (!map.hasLayer(g)) map.addLayer(g); });
+    Array.prototype.forEach.call(document.querySelectorAll('.np-lg-item'), function (b) {
+      var isAll = b.getAttribute('data-g') === 'all';
+      b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+      b.classList.toggle('is-off', false);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.np-route'), function (c) { c.classList.remove('is-active'); });
+    if (drawn.all.length) map.fitBounds(L.latLngBounds(drawn.all).pad(0.14), { maxZoom: 11 });
+    var bar = document.getElementById('npStepLine');
+    if (bar) bar.hidden = true;
+  }
+
   function focusRoute(map, drawn, i, card) {
     var g = drawn.groups[i];
     if (!g) return;
@@ -358,7 +371,7 @@
       else if (map.hasLayer(gg)) map.removeLayer(gg);
     });
     Array.prototype.forEach.call(document.querySelectorAll('.np-lg-item'), function (b) {
-      var on = parseInt(b.getAttribute('data-g'), 10) === i;
+      var on = b.getAttribute('data-g') === String(i);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.classList.toggle('is-off', !on);
     });
@@ -401,13 +414,15 @@
     var routes = (EXTRA[p.id] || {}).stops || [];
     var titles = (p.routes || []).map(function (r) { return r.title; });
     legend.innerHTML =
-      '<div class="np-lg-head"><i class="fas fa-diagram-project"></i> 三条线路 · 点一下只看一条<span class="np-lg-fold"><i class="fas fa-chevron-down"></i></span></div>' +
+      '<div class="np-lg-head"><i class="fas fa-diagram-project"></i> 三条线路<span class="np-lg-fold"><i class="fas fa-chevron-down"></i></span></div>' +
+      '<button class="np-lg-item np-lg-all" data-g="all" aria-pressed="false"><span class="np-lg-dot is-all"></span><span class="np-lg-name">三条一起看</span></button>' +
       drawn.groups.map(function (g, i) {
         return '<button class="np-lg-item" data-g="' + i + '" aria-pressed="true">' +
           '<span class="np-lg-dot" style="background:' + RCOLORS[i % RCOLORS.length] + '"></span>' +
           '<span class="np-lg-name">线路 ' + (i + 1) + ' · ' + esc((titles[i] || '').slice(0, 12)) + '</span>' +
           '</button>';
       }).join('');
+    legend.classList.add('is-mini');
     L.DomEvent.disableClickPropagation(legend);
     L.DomEvent.disableScrollPropagation(legend);
     legend.querySelector('.np-lg-head').addEventListener('click', function () {
@@ -418,8 +433,9 @@
     legend.addEventListener('click', function (e) {
       var bt = e.target.closest('.np-lg-item');
       if (!bt) return;
-      var i = parseInt(bt.getAttribute('data-g'), 10);
-      focusRoute(map, drawn, i);
+      var gv = bt.getAttribute('data-g');
+      if (gv === 'all') { focusAll(map, drawn); return; }
+      focusRoute(map, drawn, parseInt(gv, 10));
     });
 
     /* 线路卡里的「地图上看这条」 */
