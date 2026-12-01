@@ -103,7 +103,7 @@ body.nm-body { background: #0b1220; color: #eef2f8; }
 }
 .nm-chip:hover { color: #fff; border-color: rgba(255, 182, 46, .5); }
 .nm-chip.on { background: linear-gradient(120deg, var(--nm-warm2), var(--nm-warm)); color: #1a1206; border-color: transparent; font-weight: 600; }
-.nm-chip i { margin-right: 6px; opacity: .8; }
+.nm-chip i { font-style: normal; margin-left: 7px; opacity: .7; font-variant-numeric: tabular-nums; }
 
 /* ---------- 内容区 ---------- */
 .nm-main { max-width: 1180px; margin: 0 auto; padding: 46px clamp(18px, 5vw, 72px) 90px; }
