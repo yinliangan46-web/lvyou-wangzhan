@@ -5906,6 +5906,12 @@
     }
     function poiLookup(name, kind, city) {
         var map = kind === 'food' ? POI_IMG_FOOD : POI_IMG_SIGHT;
+        /* 补图层：人工核验过的真实照片，优先级最高 */
+        var extra = (typeof window !== 'undefined') ? window.POI_EXTRA : null;
+        if (extra) {
+            if (city && extra[city + '|' + name]) return extra[city + '|' + name];
+            if (extra[name]) return extra[name];
+        }
         /* 同名不同城（如各地“星光夜市”“沙洲夜市”）：优先命中「城市|地点」键，避免串图 */
         if (city) {
             if (map[city + '|' + name]) return map[city + '|' + name];
