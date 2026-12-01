@@ -546,3 +546,77 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
     .cg-tl-card { border-left: none; padding-left: 0; }
     .cg-hist-lead { padding: 22px 20px; }
 }
+
+/* ===== 城市索引落地页（无参数进入） ===== */
+body.cg-index-mode .cg-hero { min-height: 74vh; }
+body.cg-index-mode .cg-hero-media img { object-position: center 38%; }
+body.cg-index-mode .cxi-search {
+  display: flex; align-items: center; gap: 10px; margin-top: 22px;
+  max-width: 520px; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: 6px 6px 6px 18px;
+  backdrop-filter: blur(6px);
+}
+body.cg-index-mode .cxi-search i { color: rgba(255, 255, 255, .55); font-size: 13px; }
+body.cg-index-mode .cxi-search input {
+  flex: 1; appearance: none; border: 0; background: transparent; outline: none;
+  color: #fff; font: inherit; font-size: 14px; padding: 9px 0;
+}
+body.cg-index-mode .cxi-search input::placeholder { color: rgba(255, 255, 255, .42); }
+body.cg-index-mode .cxi-search #cxiN {
+  font-size: 11.5px; color: rgba(255, 255, 255, .55); padding: 0 12px; white-space: nowrap;
+}
+
+.cxi-sec { padding: 46px 0; border-top: 1px solid rgba(0, 0, 0, .06); }
+.cxi-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.cxi-k { margin: 0 0 6px; font-size: 11px; letter-spacing: .2em; color: #b08d5b; text-transform: uppercase; }
+.cxi-head h2 { margin: 0; font-size: clamp(19px, 2.4vw, 26px); font-weight: 600; color: #1b2a24; }
+.cxi-note { margin: 0; font-size: 12px; color: #8a8f8c; }
+
+.cxi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
+.cxi-card {
+  display: block; border-radius: 14px; overflow: hidden; background: #fff;
+  border: 1px solid rgba(0, 0, 0, .06); text-decoration: none;
+  transition: transform .28s cubic-bezier(.22,.61,.36,1), box-shadow .28s;
+}
+.cxi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(16, 38, 30, .12); }
+.cxi-thumb { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #dfe7e1, #c8d5cc); overflow: hidden; }
+.cxi-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.cxi-card:hover .cxi-thumb img { transform: scale(1.04); }
+.cxi-days {
+  position: absolute; left: 10px; bottom: 10px; font-size: 11px; color: #16241f;
+  background: rgba(255, 255, 255, .9); border-radius: 999px; padding: 3px 9px; font-weight: 600;
+}
+.cxi-body { padding: 11px 13px 13px; }
+.cxi-body h3 { margin: 0 0 3px; font-size: 15px; font-weight: 600; color: #16241f; }
+.cxi-body p { margin: 0; font-size: 11.5px; color: #8b918d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cxi-prov { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.cxi-pbox { border: 1px solid rgba(0, 0, 0, .07); border-radius: 12px; overflow: hidden; background: #fff; }
+.cxi-pbtn {
+  display: flex; align-items: center; gap: 8px; width: 100%; appearance: none; border: 0; cursor: pointer;
+  background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #1b2a24;
+  padding: 12px 14px; text-align: left;
+}
+.cxi-pbtn em { font-style: normal; font-size: 11px; font-weight: 500; color: #a0a6a2; margin-left: auto; }
+.cxi-pbtn i { font-size: 10px; color: #9aa09c; transition: transform .25s; }
+.cxi-pbtn.open i { transform: rotate(180deg); }
+.cxi-pbody { display: none; padding: 0 10px 12px; }
+.cxi-pbody.open { display: flex; flex-wrap: wrap; gap: 6px; }
+.cxi-chip {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  font-size: 12.5px; color: #2f3d37; background: #f4f7f4; border-radius: 999px; padding: 4px 11px 4px 4px;
+  transition: background .2s, color .2s;
+}
+.cxi-chip:hover { background: #e6efe9; }
+.cxi-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: block; }
+.cxi-chip i { width: 22px; height: 22px; border-radius: 50%; background: #dde5df; display: block; }
+.cxi-chip.is-rich { color: #1d5442; font-weight: 600; }
+.cxi-chip b { font-size: 9px; font-weight: 700; color: #fff; background: #2c6450; border-radius: 999px; padding: 1px 5px; }
+.cxi-empty { grid-column: 1/-1; font-size: 13px; color: #8b918d; }
+
+@media (max-width: 720px) {
+  .cxi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .cxi-thumb { aspect-ratio: 1 / 1; }
+  .cxi-prov { grid-template-columns: 1fr; }
+  body.cg-index-mode .cxi-search { max-width: 100%; }
+}

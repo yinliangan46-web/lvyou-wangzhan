@@ -1,6 +1,8 @@
 /* ========== MYL 城市旅行百科（city-guide） ========== */
 (function () {
     'use strict';
+    // 无参数进来时由 city-landing.js 接管，渲染真实城市索引，避免出现“这座城”空模板
+    if (window.__CG_INDEX__) return;
 
     function $(id) { return document.getElementById(id); }
     function esc(s) {

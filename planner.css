@@ -891,3 +891,38 @@
 @media (max-width: 640px) {
     .pl-msg-map { height: 180px; }
 }
+
+/* ===== 路书总览轴 ===== */
+.po-wrap {
+  margin: 16px 0 4px; padding: 14px 14px 12px;
+  background: #fff; border: 1px solid rgba(0, 0, 0, .07); border-radius: 14px;
+}
+.po-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 10px;
+}
+.po-head b { font-size: 13.5px; color: #1b2a24; }
+.po-head span { font-size: 11.5px; color: #8b918d; }
+.po-track { display: flex; gap: 3px; }
+.po-day {
+  appearance: none; border: 0; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; gap: 1px; min-width: 62px;
+  padding: 8px 8px 7px; border-radius: 9px;
+  background: color-mix(in srgb, var(--po-c) 12%, #fff);
+  border-left: 3px solid var(--po-c);
+  transition: transform .18s, background .18s;
+  font: inherit; overflow: hidden;
+}
+.po-day:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--po-c) 20%, #fff); }
+.po-dn { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--po-c); }
+.po-city { font-size: 12px; font-weight: 600; color: #16241f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.po-theme { font-size: 10.5px; color: #7c837e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.po-km { font-size: 10px; color: #a5aba7; font-variant-numeric: tabular-nums; }
+.po-note { margin: 10px 0 0; font-size: 11px; line-height: 1.7; color: #969d98; }
+
+.pl-day.po-flash { box-shadow: 0 0 0 2px #c9a063 inset; transition: box-shadow .3s; border-radius: 12px; }
+
+@media (max-width: 720px) {
+  .po-track { overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .po-day { min-width: 96px; }
+}

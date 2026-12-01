@@ -184,9 +184,12 @@ ul {
 
 .nav {
     display: flex;
-    gap: 32px;
-    flex-wrap: nowrap;
+    gap: 18px;
+    align-items: center;
 }
+
+/* 分组标题只在抽屉（移动端）里出现 */
+.nav-group { display: none; }
 
 .nav a {
     color: rgba(255, 255, 255, 0.85);
@@ -194,8 +197,6 @@ ul {
     font-weight: 500;
     transition: var(--transition);
     position: relative;
-    white-space: nowrap;
-    flex: none;
 }
 
 /* 仅在三横线（移动端）菜单中显示的导航项 */
@@ -1758,7 +1759,7 @@ body.modal-open {
 }
 
 /* 平板：顶部导览收紧字号与间距，保证一行放得下不拥挤 */
-@media (min-width: 769px) and (max-width: 1240px) {
+@media (min-width: 769px) and (max-width: 1180px) {
     .header {
         padding: 12px 0;
     }
@@ -1777,11 +1778,11 @@ body.modal-open {
     }
 
     .nav {
-        gap: 14px;
+        gap: 11px;
     }
 
     .nav a {
-        font-size: 0.82rem;
+        font-size: 0.8rem;
     }
 
     .header-actions {
@@ -1829,27 +1830,51 @@ body.modal-open {
     .nav {
         position: fixed;
         top: 0;
-        right: -280px;
-        width: 280px;
+        right: min(-86vw, -340px);
+        width: min(86vw, 340px);
         height: 100vh;
-        background: white;
+        height: 100dvh;
+        background: #fff;
         flex-direction: column;
-        padding: 80px 32px 32px;
-        gap: 8px;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 68px 16px calc(96px + env(safe-area-inset-bottom));
+        gap: 1px;
         box-shadow: -10px 0 40px rgba(0, 0, 0, 0.1);
         transition: var(--transition);
         z-index: 999;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
     }
 
     .nav.active {
         right: 0;
     }
 
+    .nav-group {
+        display: block;
+        font-size: 10.5px;
+        letter-spacing: 0.22em;
+        color: #b3a074;
+        font-weight: 600;
+        margin: 14px 0 4px;
+        padding-left: 14px;
+        text-transform: uppercase;
+    }
+
+    .nav-group:first-child { margin-top: 0; }
+
     .nav a {
         color: var(--text) !important;
-        padding: 12px 16px;
+        padding: 9px 14px;
         border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
     }
+
+    /* 抽屉里取消下划线动画，改成左侧高亮条 */
+    .nav a::after { display: none; }
 
     .nav a.nav-mobile-only {
         display: block;
@@ -2947,6 +2972,7 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
         padding: 52px 16px 88px;
     }
 }
+
 /* ========== MYL 国家公园板块 ========== */
 .npark-group-title {
     font-size: 1.25rem;

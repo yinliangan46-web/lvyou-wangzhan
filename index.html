@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="city-plan.css?v=20261125a" />
     <link rel="stylesheet" href="planner.css?v=20261126c" />
     <link rel="stylesheet" href="service.css?v=20261112a" />
+    <link rel="stylesheet" href="search-plus.css?v=20261202a" />
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet" />
@@ -36,20 +37,24 @@
                 <span>MYL</span>
             </a>
             <nav class="nav" id="nav">
+                <span class="nav-group">发现</span>
                 <a href="discover.html" class="active">✨ 发现 MYL</a>
                 <a href="workbench.html">旅行工作室</a>
+                <span class="nav-group">去哪</span>
                 <a href="#home">首页</a>
-                <a href="#loops" class="nav-mobile-only">爆点环线</a>
-                <a href="#destinations">出境游</a>
                 <a href="#china">国内游</a>
                 <a href="#provinces">省级旅游地</a>
+                <a href="#destinations">出境游</a>
+                <a href="#loops" class="nav-mobile-only">爆点环线</a>
+                <span class="nav-group">看什么</span>
                 <a href="#nparks">国家公园</a>
                 <a href="park-spots.html">看点图鉴</a>
                 <a href="atlas.html">全站地图</a>
                 <a href="monthly.html">几月去哪</a>
                 <a href="night-market.html">夜市图鉴</a>
-                <a href="#routes">线路方案</a>
+                <span class="nav-group">怎么走</span>
                 <a href="#planner">AI 定制</a>
+                <a href="#routes">线路方案</a>
                 <a href="#tours">精选套餐</a>
                 <a href="#features">特色服务</a>
                 <a href="#visa"><i class="fas fa-passport"></i> 签证服务</a>
@@ -71,7 +76,7 @@
             <p>精选全球 200+ 个目的地，专业定制你的专属旅行线路</p>
             <div class="search-box" id="globalSearch">
                 <i class="fas fa-search search-icon"></i>
-                <input type="text" id="searchInput" placeholder="搜索目的地、城市或国家..." />
+                <input type="text" id="searchInput" placeholder="搜城市、公园、看点、夜食点位…" autocomplete="off" aria-autocomplete="list" />
                 <button class="btn" onclick="handleSearch()">搜索</button>
             </div>
         </div>
@@ -972,6 +977,9 @@
     <script src="loop-data.js?v=20261125b"></script>
     <script src="city-spot-coords.js?v=20261120c"></script>
     <script src="script.js?v=20261127e"></script>
+    <script src="npark-spot-data.js?v=20261202q"></script>
+    <script src="search-plus.js?v=20261202a"></script>
+    <script src="plan-overview.js?v=20261202a"></script>
     <script src="province-data-all.js?v=20261112u"></script>
     <script src="city-hotspots.js?v=20261116f"></script>
     <script src="poi-img.js?v=20261201f"></script>
