@@ -564,6 +564,14 @@
 
     /* ===== 逐景点实拍图：360 图片搜索抓取后存本地，一个景点一张 ===== */
     var POI_IMG_SIGHT = {
+        /* 夜市/美食街实拍（按城市精确键，避免同名串图；详见 PROGRESS foodstreet-01） */
+        "台北|士林夜市": "images/poi/e3882a5b01d7.jpg",
+        "台中|逢甲夜市": "images/poi/ba4f030b01cc.jpg",
+        "台北|饶河街观光夜市": "images/poi/2e1a2fead0da.jpg",
+        "台南|花园夜市": "images/poi/52c3ca239d41.jpg",
+        "兰州|正宁路美食街": "images/poi/f535abf2e2f2.jpg",
+        "敦煌|沙洲夜市": "images/poi/a243a052c7fb.jpg",
+        "酒泉|沙洲夜市": "images/poi/a243a052c7fb.jpg",
         "朝天门": "images/poi/678823ec5a.jpg",
         "湖广会馆": "images/poi/64c51776a3.jpg",
         "武隆天生三桥": "images/poi/0e5f5fec8e.jpg",
@@ -4033,7 +4041,77 @@
         "浦宁之珠": "images/poi/aced81927e.jpg",
         "澜沧江漂流": "images/poi/921dfb4a2d.jpg",
         "张裕摩塞尔酒庄": "images/poi/4e0f414b58.jpg",
-        "黄帝千古情": "images/poi/f825629bac.jpg"
+        "黄帝千古情": "images/poi/f825629bac.jpg",
+        "珠海大剧院": "images/poi/21023c4da2.jpg",
+        "三门峡大坝": "images/poi/cfdf134ace.jpg",
+        "哈密回王府": "images/poi/8e49009393.jpg",
+        "金昌骊靬古城": "images/poi/e20b7d5806.jpg",
+        "梧州骑楼城": "images/poi/6fefa6fe30.jpg",
+        "大帅府": "images/poi/87b396adc2.jpg",
+        "嶂石岩": "images/poi/2a90c1a300.jpg",
+        "玻璃桥": "images/poi/a886c68d47.jpg",
+        "黄帝故里": "images/poi/6f7451cc5a.jpg",
+        "天星桥": "images/poi/3a31234300.jpg",
+        "陡坡塘": "images/poi/74aa7233cc.jpg",
+        "漯河沙澧河": "images/poi/5a903096ee.jpg",
+        "洒金桥": "images/poi/ebf54cd646.jpg",
+        "路环渔村": "images/poi/988f021158.jpg",
+        "正滨渔港": "images/poi/371c87110d.jpg",
+        "甘州老街": "images/poi/c3644ab1a0.jpg",
+        "兰州老街": "images/poi/8e765a83fd.jpg",
+        "常德河街": "images/poi/d856fe3c00.jpg",
+        "德州太阳谷": "images/poi/a0e7c60835.jpg",
+        "株洲方特": "images/poi/a8012f36b2.jpg",
+        "太原街": "images/poi/5089eb4044.jpg",
+        "苏州乐园": "images/poi/f5fb0b4a10.jpg",
+        "哈尔滨美术馆": "images/poi/e33b18bdc6.jpg",
+        "长春电影世纪城": "images/poi/e9f7dd5b42.jpg",
+        "湖南省博": "images/poi/41a1517a7a.jpg",
+        "南强街巷": "images/poi/0e5d996a40.jpg",
+        "青岛森林野生动物世界": "images/poi/9bcd677915.jpg",
+        "连云港老街": "images/poi/54118e2bd0.jpg",
+        "新化老街": "images/poi/ad1b5a8ca1.jpg",
+        "华侨城奇幻度假区": "images/poi/2dfd02df82.jpg",
+        "大溪和平老街": "images/poi/da802b5b14.jpg",
+        "成都当代影像馆": "images/poi/90f8a4befe.jpg",
+        "阿克苏老街": "images/poi/a3d0064d4a.jpg",
+        "北门老街": "images/poi/4f8b19fd17.jpg",
+        "齐东老街": "images/poi/e1d76392d5.jpg",
+        "嘉义文化路": "images/poi/7f7a64a889.jpg",
+        "新堀江商圈": "images/poi/2c7405d29a.jpg",
+        "铜锣湾": "images/poi/9e47a6b265.jpg",
+        "女人街": "images/poi/6420e1ecae.jpg",
+        "老城区": "images/poi/52da453c34.jpg",
+        "方所(成都太古里店)": "images/poi/641655b79d.jpg",
+        "益阳桃花江": "images/poi/88cc6afeaa.jpg",
+        "南通美术馆": "images/poi/449b7fe7c2.jpg",
+        "万寿岩国家考古遗址公园": "images/poi/204adf8327.jpg",
+        "唐山地震遗址纪念公园": "images/poi/010f2cf6aa.jpg",
+        "子城遗址公园": "images/poi/6e9afadc16.jpg",
+        "固原古城墙遗址公园": "images/poi/760c28b269.jpg",
+        "楚王城遗址公园": "images/poi/84f1654d81.jpg",
+        "辽阳城墙遗址公园": "images/poi/fa2861a290.jpg",
+        "肇庆府署遗址公园": "images/poi/5354511cae.jpg",
+        "自贡市地质公园": "images/poi/4ff516eb43.jpg",
+        "巴彦淖尔国家地质公园": "images/poi/d4bfc98c57.jpg",
+        "六盘水乌蒙山国家地质公园": "images/poi/0f8ef928fd.jpg",
+        "管涔山国家森林公园": "images/poi/fb91562dd8.jpg",
+        "仰天岗国家森林公园": "images/poi/f7ed83930b.jpg",
+        "桂林市国家森林公园": "images/poi/dc271ffc95.jpg",
+        "鸡峰山国家森林公园": "images/poi/b9cd3a96f7.jpg",
+        "云雾山森林公园": "images/poi/af52667089.jpg",
+        "东山森林公园": "images/poi/ec0227d237.jpg",
+        "福建省周宁仙风山省级森林公园": "images/poi/6c7b685980.jpg",
+        "汉中天台森林公园": "images/poi/a26edb5795.jpg",
+        "雅克夏国家森林公园": "images/poi/4cf00a836c.jpg",
+        "韶关市国家森林公园": "images/poi/ff23664981.jpg",
+        "麦秀森林公园": "images/poi/fdfaa75305.jpg",
+        "华清池": "images/poi/f6d4322d08.jpg",
+        "泰安方特": "images/poi/ed7c608470.jpg",
+        "博鳌": "images/poi/432e89cf2f.jpg",
+        "嘉阳国家矿山公园": "images/poi/a9f512f105.jpg",
+        "龙湖国家湿地公园": "images/poi/2fcb1610a4.jpg",
+        "无锡蠡湖国家湿地公园": "images/poi/c9f6c46407.jpg"
 };
     var POI_IMG_FOOD = {
         "喜洲粑粑": "images/poi/416c2d6330.jpg",
@@ -5756,12 +5834,19 @@
             .replace(/的.*$/, '')
             .replace(/[\s·｜|、,，/／\-—–]/g, '');
     }
-    function poiLookup(name, kind) {
+    function poiLookup(name, kind, city) {
         var map = kind === 'food' ? POI_IMG_FOOD : POI_IMG_SIGHT;
+        /* 同名不同城（如各地“星光夜市”“沙洲夜市”）：优先命中「城市|地点」键，避免串图 */
+        if (city) {
+            if (map[city + '|' + name]) return map[city + '|' + name];
+            var cshort = String(city).replace(/(市|地区|自治州|盟)$/, '');
+            if (cshort !== city && map[cshort + '|' + name]) return map[cshort + '|' + name];
+        }
         if (map[name]) return map[name];
         var raw = String(name || '');
         var nname = normName(raw);
         for (var k in map) {
+            if (k.indexOf('|') >= 0) continue;
             if (k === raw || k === nname) return map[k];
             var nk = normName(k);
             if (nk.length >= 2 && (nname.indexOf(nk) === 0 || nk.indexOf(nname) === 0)) return map[k];
@@ -5771,7 +5856,7 @@
     }
 
     function poiImg(name, kind, city) {
-        var poiHit = poiLookup(String(name || ''), kind);
+        var poiHit = poiLookup(String(name || ''), kind, city);
         if (poiHit) return poiHit;
         if (EXACT_IMG[name]) return EXACT_IMG[name];
         /* 美食未命中本地实拍：回退美食占位，不用城市风光图顶替 */
