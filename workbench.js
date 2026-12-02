@@ -14,8 +14,7 @@
             { n: '主题线路库', d: '按主题串好的线路，不是按城市。冰川、荒野、夜食、岛链这几类各自成库，适合"我想玩这个类型"。', h: 'themes.html', i: 'fa-layer-group', c: 'green' },
             { n: '环线旅行百科', d: '把一条大环线拆成天，讲清哪一段值、哪一段只是赶路。', h: 'loop-guide.html', i: 'fa-route', c: 'green' },
             { n: '城市旅行百科', d: '单座城市的完整读本：看点、吃、住、交通、周边，一页装完。', h: 'city-guide.html', i: 'fa-city', c: 'ink' },
-            { n: '国家公园百科', d: '19 座园的速览、地图、三条线路、交通住宿与须知。', h: 'npark-guide.html', i: 'fa-mountain-sun', c: 'green', b: '主入口' },
-            { n: '夜市图鉴', d: '全国 345 处夜食点位，按省分组，缺图零。', h: 'night-market.html', i: 'fa-bowl-food', c: 'amber', b: '新', bn: 'new' }
+            { n: '国家公园百科', d: '19 座园的速览、地图、三条线路、交通住宿与须知。', h: 'npark-guide.html', i: 'fa-mountain-sun', c: 'green', b: '主入口' }
           ]
         },
         {
@@ -52,10 +51,16 @@
       desc: '这一段解决的是"看"的问题：站在一个点位前，知道该往哪看、几点光最好。',
       groups: [
         {
+          name: '城市图鉴 · 按省翻两页',
+          note: '两页同源，都是把成千上万个点位摊平了按省翻：一页翻白天看的，一页翻入夜吃的。缺哪座城，两页都用同一套点位库。',
+          items: [
+            { n: '景点与美食总索引', d: '4184 个景点与吃食塞进一个搜索框：搜名字、城市、省份都行，点开是这个点自己的档案——坐标、距市中心多远、有没有站内实拍。', h: 'spot-index.html', i: 'fa-magnifying-glass', c: 'ink', b: '新', bn: 'new' },
+            { n: '夜市图鉴', d: '全国 340 余座城的夜市、美食街、小吃街、集市，343 处点位按省归集，滑到底自动续下一批。', h: 'night-market.html', i: 'fa-bowl-food', c: 'amber', b: '新', bn: 'new' }
+          ]
+        },
+        {
           name: '点位详情',
           items: [
-            { n: '景点与美食总索引', d: '4184 个景点与吃食在一个搜索框里：搜名字、城市、省份都行，点开是这个点自己的档案——坐标、距市中心多远、有没有站内实拍。', h: 'spot-index.html', i: 'fa-magnifying-glass', c: 'ink', b: '新', bn: 'new' },
-            { n: '景点 / 美食详情', d: '每个点位的四段式：一句话、为什么来、看什么、注意什么。', h: 'spot-detail.html', i: 'fa-location-dot', c: 'green', b: '核心' },
             { n: '公园看点详情', d: '75 条看点的实拍大图 + 现场读法，站哪里、什么时间、看什么细节。', h: 'park-spots.html', i: 'fa-camera-retro', c: 'green' },
             { n: '城市画像', d: '一座城的性格速写，帮你判断该用走马观花还是慢住两天。', h: 'portrait.html', i: 'fa-user-astronaut', c: 'sea' },
             { n: '线路剧情', d: '把一条线讲成故事，让"第几天到哪"有叙事顺序。', h: 'story.html', i: 'fa-book-open', c: 'ink' }
@@ -64,7 +69,7 @@
         {
           name: '现场增强',
           items: [
-            { n: '3D 景点博物馆', d: '全景/VR 视角看景点，去不了或闭馆时也能看一遍。', h: 'ar-viewer.html', i: 'fa-vr-cardboard', c: 'sea', b: 'VR' },
+            { n: '720° 全景看景', d: '站内不再摆固定全景房。这里给的是 720 云的全景库入口，点进去自己搜城市或景点名——能看的不止一座，也不用等我们补。', h: 'https://www.720yun.com/', i: 'fa-street-view', c: 'sea', b: '外链', bn: 'sub' },
             { n: '打卡印记', d: '到一个点盖一个印，攒成一条自己的路线。', h: 'stamps.html', i: 'fa-stamp', c: 'amber' },
             { n: '分享中心', d: '把行程或集册生成为可发的图文卡片。', h: 'share.html', i: 'fa-share-nodes', c: 'ink' }
           ]
@@ -98,7 +103,8 @@
     var cls = 'wb-card' + (it.c === 'amber' ? ' is-amber' : it.c === 'sea' ? ' is-sea' : it.c === 'ink' ? ' is-ink' : '');
     var badge = it.b ? '<span class="wb-cbadge' + (it.bn === 'new' ? ' is-new' : '') + '">' + esc(it.b) + '</span>' : '';
     var meta = (it.t || []).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
-    return '<a class="' + cls + '" href="' + esc(it.h) + '">' +
+    var ext = /^https?:/.test(it.h) ? ' target="_blank" rel="noopener"' : '';
+    return '<a class="' + cls + '" href="' + esc(it.h) + '"' + ext + '>' +
       '<div class="wb-cicon"><i class="fas ' + esc(it.i) + '"></i></div>' +
       '<div class="wb-cname">' + esc(it.n) + badge + '</div>' +
       '<div class="wb-cdesc">' + esc(it.d) + '</div>' +

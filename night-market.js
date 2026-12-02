@@ -128,6 +128,7 @@
                 '</section>';
         }).join('');
         main.innerHTML = html;
+        if (window.nmLazy) window.nmLazy.reset(!!(state && state.q));
     }
 
     function renderChips() {
