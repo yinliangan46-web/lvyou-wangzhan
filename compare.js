@@ -157,15 +157,15 @@ function detailCard(c){
     return '<div class="day"><div class="day-t">'+(d.day||'')+' · '+(d.theme||'')+'</div>'+tl+'</div>';
   }).join('');
 
-  var foods;
-  if(isA){
-    foods=(c.foods||[]).map(function(f){
-      return '<div class="li">'+f.name+lpJoin(f.price,f.desc)+'</div>';
-    }).join('');
-  } else {
-    foods=(c.bFoods||[]).map(function(f){return '<div class="li">'+f+'</div>';}).join('');
-  }
-  var spots = (c.landmarks||[]).map(function(x){return '<div class="li">'+x+'</div>';}).join('');
+  /* 统一取数：精细条目 → 简版字段 → 全站景点/美食库 → 手工补齐表，避免 0 项 */
+  var LK=window.CITYLOOK;
+  var lmList=LK?LK.landmarks(c.name,c):(c.landmarks||[]).map(function(x){return {name:x,raw:x};});
+  var fdList=LK?LK.foods(c.name,c):(c.foods||[]).map(function(x){return {name:x.name||x,raw:x};});
+  var foods=fdList.map(function(f){
+    var r=f.raw&&typeof f.raw==='object'?f.raw:null;
+    return '<div class="li">'+f.name+lpJoin(r&&r.price, r&&r.desc)+'</div>';
+  }).join('');
+  var spots = lmList.map(function(x){return '<div class="li">'+x.name+'</div>';}).join('');
   var history = c.history ? '<div class="li">'+c.history+'</div>' : '';
 
   var hotels=(c.hotels||[]).map(function(h){

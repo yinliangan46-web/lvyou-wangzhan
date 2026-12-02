@@ -55,14 +55,17 @@
     sets.forEach(function (s) { Object.keys(s).forEach(function (k) { all[k] = (all[k] || 0) + 1; }); });
 
     var shared = Object.keys(all).filter(function (k) { return all[k] === cities.length; });
+    var LK = window.CITYLOOK;
     var each = cities.map(function (c, i) {
+      var lm = LK ? LK.landmarks(c.name, c) : (c.bLandmarks || c.landmarks || []);
+      var fd = LK ? LK.foods(c.name, c) : (c.bFoods || []);
       return {
         name: c.name,
         only: Object.keys(sets[i]).filter(function (k) { return all[k] === 1; }),
-        marks: (c.bLandmarks || c.landmarks || []).slice(0, 6),
-        foods: (c.bFoods || []).slice(0, 6).map(function (f) { return typeof f === 'string' ? f : f.name; }),
-        nMark: (c.bLandmarks || c.landmarks || []).length,
-        nFood: (c.bFoods || []).length
+        marks: lm.slice(0, 8).map(function (x) { return LK ? x.name : x; }),
+        foods: fd.slice(0, 8).map(function (x) { return (LK ? x.name : x); }),
+        nMark: lm.length,
+        nFood: fd.length
       };
     });
 
@@ -84,11 +87,11 @@
           '</div>' +
           '<div class="cd-blk"><b>具体能看什么</b>' +
             (e.marks.length ? '<ul class="cd-list">' + e.marks.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
-              : '<span class="cd-none">这个城的地标条目还没补，先去城市页看</span>') +
+              : '<span class="cd-none">该城暂无点位数据</span>') +
           '</div>' +
           '<div class="cd-blk"><b>吃</b>' +
             (e.foods.length ? '<div class="cd-tags">' + e.foods.map(function (f) { return '<span class="cd-tag food">' + esc(f) + '</span>'; }).join('') + '</div>'
-              : '<span class="cd-none">美食条目待补</span>') +
+              : '<span class="cd-none">该城暂无美食数据</span>') +
           '</div>' +
         '</div>';
       }).join('') +
