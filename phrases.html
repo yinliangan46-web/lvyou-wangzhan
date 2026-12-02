@@ -130,12 +130,16 @@ var LANGS = [
 ];
 
 /* 按「中文 -> [外语, 读音]」词典，把统一场景目录映射为该语言的数据 */
+/* 注意：渲染模板需要 [中文, 外语, 读音] 三元组，英语的 CATS 本身已是该格式 */
 function mapCats(dict){
   return CATS.map(function(c){
     return {
       name: c.name,
       ico: c.ico,
-      items: c.items.map(function(it){ return dict[it[0]]; })
+      items: c.items.map(function(it){
+        var v=dict[it[0]];
+        return v ? [it[0], v[0], v[1]] : null;
+      }).filter(Boolean)
     };
   });
 }
