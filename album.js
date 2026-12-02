@@ -778,13 +778,39 @@
     txt('拾迹集册 · ' + REC.length + ' 张票根', 88, H - 66, 24, '#5d6673', 'ui-monospace,monospace');
 
     cv.toBlob(function (blob) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'myl-wrapped-' + new Date().getFullYear() + '.png';
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+      shipImage(blob, 'myl-wrapped-' + new Date().getFullYear() + '.png');
     }, 'image/png');
   });
+
+  /* 存图出口：手机上直接弹预览让用户长按存相册，桌面上才走下载 */
+  var PVURL = '';
+  function shipImage(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var mob = /iPad|iPhone|iPod|Android/.test(navigator.userAgent || '');
+    if (mob && $('pv') && $('pvImg')) {
+      if (PVURL) URL.revokeObjectURL(PVURL);
+      PVURL = url;
+      $('pvImg').src = url;
+      if ($('pvSize')) $('pvSize').textContent = '约 ' + Math.round(blob.size / 1024) + ' KB · ' + name;
+      $('pv').hidden = false;
+      $('pv').scrollTop = 0;
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  }
+
+  function bindPv() {
+    if (!$('pvClose')) return;
+    $('pvClose').onclick = function () {
+      $('pv').hidden = true;
+      if (PVURL) { URL.revokeObjectURL(PVURL); PVURL = ''; $('pvImg').src = ''; }
+    };
+  }
+  bindPv();
 
   /* ================= 12. 整册长图（发朋友圈） ================= */
   $('btnSaveLong').addEventListener('click', function () {
@@ -987,11 +1013,7 @@
     t('yinliangan46-web.github.io/lvyou-wangzhan', PAD, H - 52, 22, '#6a7480', MONO);
 
     cv.toBlob(function (blob) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'myl-album-' + new Date().toISOString().slice(0, 10) + '.png';
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+      shipImage(blob, 'myl-album-' + new Date().toISOString().slice(0, 10) + '.png');
     }, 'image/png');
   }
 
