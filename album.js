@@ -873,12 +873,18 @@
 
       var withPho = [];
       REC.forEach(function (r, i) { if (ims[i]) withPho.push({ r: r, im: ims[i] }); });
-      var shots = withPho.slice(-9).reverse();
+      var shots = withPho.slice().reverse();
 
-      var cols = 3, gap = 24;
+      var cols = shots.length <= 12 ? 3 : (shots.length <= 24 ? 4 : 5);
+      var gap = cols === 3 ? 24 : (cols === 4 ? 20 : 16);
       var cardW = Math.round((W - PAD * 2 - gap * (cols - 1)) / cols);
       var phH = Math.round(cardW * .70);
-      var cardH = phH + 84;
+      var cityFs = Math.max(11, Math.min(17, Math.round(cardW * .062)));
+      var spotFs = Math.max(10, Math.min(14, Math.round(cardW * .05)));
+      var numFs = Math.max(8, Math.min(11, Math.round(cardW * .04)));
+      var inPad = Math.max(8, Math.round(cardW * .06));
+      var botH = Math.round(cityFs + spotFs + numFs + 34);
+      var cardH = phH + botH + inPad * 2;
       var shotRows = Math.ceil(shots.length / cols);
       var hShot = shotRows ? shotRows * (cardH + gap) + 110 : 0;
 
@@ -952,7 +958,7 @@
       /* ---- 邮票页 ---- */
       if (shotRows) {
         t('邮票页', PAD, y - 26, 26, '#8a7355', SERIF);
-        t('STAMPS · 最近 ' + shots.length + ' 张', W - PAD, y - 26, 16, '#a29a8b', MONO, 'right');
+        t('STAMPS · 全部 ' + shots.length + ' 张', W - PAD, y - 26, 16, '#a29a8b', MONO, 'right');
 
         shots.forEach(function (o, i) {
           var c = i % cols, rr = Math.floor(i / cols);
@@ -967,7 +973,8 @@
           ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
 
           /* 齿孔：沿四边挖出纸色小圆 */
-          var holeR = 4.6, step = 13;
+          var holeR = Math.max(2.6, Math.min(4.6, cardW * .016));
+          var step = Math.max(8, Math.min(13, cardW * .048));
           ctx.fillStyle = '#f3efe5';
           for (var hx = step / 2; hx < cardW; hx += step) {
             ctx.beginPath(); ctx.arc(-cardW / 2 + hx, -cardH / 2, holeR, 0, Math.PI * 2); ctx.fill();
@@ -979,25 +986,26 @@
           }
 
           /* 照片 + 细框 */
-          cover(o.im, -cardW / 2 + 13, -cardH / 2 + 13, cardW - 26, phH);
+          cover(o.im, -cardW / 2 + inPad, -cardH / 2 + inPad, cardW - inPad * 2, phH);
           ctx.strokeStyle = 'rgba(20,23,28,.18)'; ctx.lineWidth = 1;
-          ctx.strokeRect(-cardW / 2 + 13, -cardH / 2 + 13, cardW - 26, phH);
+          ctx.strokeRect(-cardW / 2 + inPad, -cardH / 2 + inPad, cardW - inPad * 2, phH);
 
           /* 底部信息 */
-          var by = -cardH / 2 + phH + 13;
+          var by = -cardH / 2 + phH + inPad;
+          var lp = -cardW / 2 + inPad, rp = cardW / 2 - inPad;
           ctx.textAlign = 'left';
           ctx.fillStyle = '#1c232b';
-          ctx.font = '17px ' + FONT;
-          ctx.fillText(o.r.city, -cardW / 2 + 13, by + 26);
+          ctx.font = cityFs + 'px ' + FONT;
+          ctx.fillText(o.r.city, lp, by + cityFs + 6);
           ctx.fillStyle = '#5c6470';
-          ctx.font = '14px ' + FONT;
-          var nm = o.r.spot.length > 8 ? o.r.spot.slice(0, 8) + '…' : o.r.spot;
-          ctx.fillText(nm, -cardW / 2 + 13, by + 48);
+          ctx.font = spotFs + 'px ' + FONT;
+          var nm = o.r.spot.length > (cardW > 240 ? 8 : 6) ? o.r.spot.slice(0, cardW > 240 ? 8 : 6) + '…' : o.r.spot;
+          ctx.fillText(nm, lp, by + cityFs + 6 + spotFs + 5);
           ctx.textAlign = 'right';
           ctx.fillStyle = '#a29a8b';
-          ctx.font = '11px ' + MONO;
-          ctx.fillText('No.' + ('0' + (i + 1)).slice(-2), cardW / 2 - 13, by + 24);
-          ctx.fillText(o.r.dateStr || '', cardW / 2 - 13, by + 46);
+          ctx.font = numFs + 'px ' + MONO;
+          ctx.fillText('No.' + ('0' + (i + 1)).slice(-2), rp, by + numFs + 4);
+          ctx.fillText(o.r.dateStr || '', rp, by + numFs + 4 + numFs + 4);
           ctx.restore();
         });
         y += shotRows * (cardH + gap) + 110;
