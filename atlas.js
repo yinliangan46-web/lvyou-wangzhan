@@ -6,6 +6,7 @@
   var FOOD = window.CITY_HOTSPOT_COORDS || {};
   var PARKS = window.NPARKS || [];
   var ABROAD = window.WORLD_SPOTS || [];
+  var SPOT = window.CITY_SPOT_COORDS || {};
 
   var map = window.L && L.map('atMap', {
     zoomControl: true,
@@ -31,11 +32,12 @@
 
   var GROUPS = {
     city: L.layerGroup(),
+    spot: L.layerGroup(),
     food: L.layerGroup(),
     park: L.layerGroup(),
     abroad: L.layerGroup()
   };
-  var layers = { city: true, food: true, park: true, abroad: true };
+  var layers = { city: true, spot: true, food: true, park: true, abroad: true };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -49,6 +51,8 @@
     if (o.kind === 'park') link = '<a href="npark-guide.html?id=' + encodeURIComponent(o.id) + '">进公园读本 →</a>';
     else if (o.kind === 'city') link = '<a href="city-guide.html?name=' + encodeURIComponent(o.name) + '">进城市读本 →</a>';
     else if (o.kind === 'abroad' && o.k) link = '<a href="city-guide.html?key=' + encodeURIComponent(o.k) + '&name=' + encodeURIComponent(o.name) + '">进城市读本 →</a>';
+    else if (o.kind === 'spot') link = '<a href="spot-detail.html?type=spot&name=' + encodeURIComponent(o.name) +
+      '&city=' + encodeURIComponent(o.city || '') + '&back=' + encodeURIComponent('atlas.html') + '">进景点档案 →</a>';
     else if (o.kind === 'food') link = '<a href="spot-detail.html?type=food&name=' + encodeURIComponent(o.name) +
       '&city=' + encodeURIComponent(o.city || '') + '&back=' + encodeURIComponent('atlas.html') + '">进点位档案 →</a>';
     var sub = o.kind === 'abroad' ? (o.country + ' · 市中心') : (o.city || '');
@@ -73,6 +77,17 @@
     if (!c || c.length < 2) return;
     put('city', { kind: 'city', name: name, lat: c[1], lon: c[0], city: name },
       { radius: 3, color: '#2b5b74', weight: 1, fillColor: '#6094b2', fillOpacity: .85 });
+  });
+
+  /* 景点（站内已核验坐标的 640 个） */
+  Object.keys(SPOT).forEach(function (key) {
+    var c = SPOT[key];
+    if (!c || c.length < 2) return;
+    var i = key.indexOf('·');
+    var cname = i > 0 ? key.slice(0, i) : '';
+    var pname = i > 0 ? key.slice(i + 1) : key;
+    put('spot', { kind: 'spot', name: pname, city: cname, lat: c[1], lon: c[0] },
+      { radius: 3, color: '#8f3b25', weight: 1, fillColor: '#c2543a', fillOpacity: .78 });
   });
 
   /* 夜食 */
@@ -103,6 +118,7 @@
 
   document.getElementById('atTotal').textContent = all.length;
   document.getElementById('cntCity').textContent = GROUPS.city.getLayers().length;
+  document.getElementById('cntSpot').textContent = GROUPS.spot.getLayers().length;
   document.getElementById('cntFood').textContent = GROUPS.food.getLayers().length;
   document.getElementById('cntPark').textContent = GROUPS.park.getLayers().length;
   document.getElementById('cntAbroad').textContent = GROUPS.abroad.getLayers().length;

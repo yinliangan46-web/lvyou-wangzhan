@@ -6,7 +6,7 @@
 <title>全站地图总览 · 点都落在真地图上</title>
 <meta name="description" content="372 座中国城市、1435 个夜食点位、19 座世界公园、94 个境外目的地，叠在同一张可缩放的地图上。">
 <link rel="stylesheet" href="tokens.css?v=20261202b">
-<link rel="stylesheet" href="atlas.css?v=20261202d">
+<link rel="stylesheet" href="atlas.css?v=20261202e">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -38,6 +38,7 @@
     </div>
     <div class="at-layers" id="atLayers">
       <label class="at-lg on"><input type="checkbox" data-layer="city" checked><i></i>城市 <b id="cntCity">0</b></label>
+      <label class="at-lg on"><input type="checkbox" data-layer="spot" checked><i></i>景点 <b id="cntSpot">0</b></label>
       <label class="at-lg on"><input type="checkbox" data-layer="food" checked><i></i>夜食 <b id="cntFood">0</b></label>
       <label class="at-lg on"><input type="checkbox" data-layer="park" checked><i></i>公园 <b id="cntPark">0</b></label>
       <label class="at-lg on"><input type="checkbox" data-layer="abroad" checked><i></i>境外 <b id="cntAbroad">0</b></label>
@@ -55,6 +56,7 @@
     <div class="at-hint">双指捏合 / 滚轮缩放 · 拖动平移 · 点圆点看档案</div>
     <div class="at-legend">
       <span><i style="background:#2b5b74"></i>城市</span>
+      <span><i style="background:#c2543a"></i>景点</span>
       <span><i style="background:#d79a34"></i>夜食</span>
       <span><i style="background:#2c6450"></i>公园</span>
       <span><i style="background:#8d5f8f"></i>境外</span>
@@ -75,10 +77,11 @@
 
 <script src="province-data-all.js?v=20261202q"></script>
 <script src="city-hotspots.js?v=20261202q"></script>
+<script src="city-spot-coords.js?v=20261120c"></script>
 <script src="npark-data.js?v=20261202q"></script>
 <script src="world-spots.js?v=20261202a"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="atlas.js?v=20261202d"></script>
+<script src="atlas.js?v=20261202e"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>
 </html>
