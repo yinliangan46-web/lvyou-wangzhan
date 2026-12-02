@@ -20,18 +20,31 @@
   st.textContent = css;
   document.head.appendChild(st);
 
-  function build() {
-    var old = main.querySelector('.nmr');
-    if (old) old.remove();
-    var groups = main.querySelectorAll('.nm-group');
-    if (!groups.length) return;
+  var obs = null, timer = null, sig = '';
 
+  function build() {
+    if (obs) obs.disconnect();   /* 断开自己，避免删插卡片触发自己形成死循环 */
+    try { buildInner(); }
+    finally { if (obs) obs.observe(main, { childList: true }); }
+  }
+
+  function buildInner() {
     var rows = [];
-    [].forEach.call(groups, function (g) {
-      var name = g.querySelector('.nm-group-head h2');
-      var cnt = g.querySelectorAll('.nm-card').length;
-      if (name && cnt) rows.push({ n: name.textContent.trim(), c: cnt });
-    });
+    /* 优先用夜市脚本给出的全量分组，避免只统计到已上屏的那几省 */
+    if (window.__NM_GROUPS) {
+      Object.keys(window.__NM_GROUPS).forEach(function (k) {
+        rows.push({ n: k, c: window.__NM_GROUPS[k].length });
+      });
+    } else {
+      var groups = main.querySelectorAll('.nm-group');
+      if (!groups.length) return;
+      [].forEach.call(groups, function (g) {
+        var name = g.querySelector('.nm-group-head h2');
+        var cnt = g.querySelectorAll('.nm-card').length;
+        if (name && cnt) rows.push({ n: name.textContent.trim(), c: cnt });
+      });
+    }
+    if (!rows.length) return;
     rows.sort(function (a, b) { return b.c - a.c; });
     var top = rows.slice(0, 10);
     var max = top[0] ? top[0].c : 1;
@@ -48,10 +61,17 @@
       }).join('') + '</div>' +
       '<p class="nmr-note">统计跟着上面的省份筛选和搜索词走，筛完自动重算；密度高只说明收得多，不代表每家都好。</p>';
 
+    if (sig === el.innerHTML) return;
+    sig = el.innerHTML;
+    var old = main.querySelector('.nmr');
+    if (old) old.remove();
     main.insertBefore(el, main.firstChild);
   }
 
-  var obs = new MutationObserver(function () { build(); });
+  obs = new MutationObserver(function () {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; build(); }, 120);
+  });
   obs.observe(main, { childList: true });
   build();
 })();

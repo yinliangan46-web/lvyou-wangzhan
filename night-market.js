@@ -55,6 +55,17 @@
 
     var ALL = [];
     function build() {
+        /* 预生成的精简数据：省/城/名/类/图，省掉现场解析 700KB 库的时间 */
+        if (window.NM_DATA && window.NM_DATA.length) {
+            ALL = window.NM_DATA.map(function (x) {
+                return {
+                    city: x.c, name: x.n, img: x.i, kind: x.k, prov: x.p,
+                    schematic: /_s\.jpg$/.test(x.i)
+                };
+            });
+            ALL.sort(function (a, b) { return a.city.localeCompare(b.city, 'zh'); });
+            return;
+        }
         var src = window.CITY_HOTSPOT_COORDS || {};
         var seen = {};
         Object.keys(src).forEach(function (k) {
@@ -110,26 +121,77 @@
             '</div></a>';
     }
 
+    /* ---- 分省增量上屏：先挂 4 个省，滚到底再续，切省/搜索只渲染该省 ---- */
+    var STEP = 4;
+    var _order = [], _groups = {}, _cache = {}, _shown = 0, _feed = null, _btn = null, _tick = 0;
+
+    function sectionHtml(p) {
+        if (_cache[p]) return _cache[p];
+        var list = _groups[p];
+        var h = '<section class="nm-group">' +
+            '<div class="nm-group-head"><h2>' + esc(p) + '</h2><b>NIGHT MARKET</b><span>' + list.length + ' 处</span></div>' +
+            '<div class="nm-grid">' + list.map(card).join('') + '</div>' +
+            '</section>';
+        _cache[p] = h;
+        return h;
+    }
+
+    function labelBtn() {
+        if (!_btn) return;
+        _btn.innerHTML = '<b>已显示 ' + _shown + ' / ' + _order.length + ' 个省份</b>' +
+            '<span>继续往下滑自动加载，或点这里再来一批</span>';
+    }
+
+    function makeBtn() {
+        if (_btn) _btn.remove();
+        if (_shown >= _order.length) { _btn = null; return; }
+        _btn = document.createElement('button');
+        _btn.type = 'button';
+        _btn.className = 'nm-more';
+        _btn.addEventListener('click', function () { appendBatch(STEP); });
+        main.appendChild(_btn);
+        labelBtn();
+    }
+
+    function appendBatch(n) {
+        if (!_feed || _shown >= _order.length) return;
+        var end = Math.min(_shown + n, _order.length), buf = '';
+        for (; _shown < end; _shown++) buf += sectionHtml(_order[_shown]);
+        _feed.insertAdjacentHTML('beforeend', buf);
+        if (_shown >= _order.length) { if (_btn) { _btn.remove(); _btn = null; } }
+        else labelBtn();
+    }
+
     function render() {
         var rows = filtered();
-        if (!rows.length) { main.innerHTML = '<p class="nm-empty">没有匹配的夜市，换个关键词试试。</p>'; return; }
-        var groups = {};
-        rows.forEach(function (it) { (groups[it.prov] = groups[it.prov] || []).push(it); });
-        var order = Object.keys(groups).sort(function (a, b) {
+        if (!rows.length) { main.innerHTML = '<p class="nm-empty">没有匹配的夜市，换个关键词试试。</p>'; _feed = null; _btn = null; _order = []; return; }
+        _groups = {};
+        rows.forEach(function (it) { (_groups[it.prov] = _groups[it.prov] || []).push(it); });
+        _order = Object.keys(_groups).sort(function (a, b) {
             if (a === '其他地区') return 1;
             if (b === '其他地区') return -1;
-            return groups[b].length - groups[a].length;
+            return _groups[b].length - _groups[a].length;
         });
-        var html = order.map(function (p) {
-            var list = groups[p];
-            return '<section class="nm-group">' +
-                '<div class="nm-group-head"><h2>' + esc(p) + '</h2><b>NIGHT MARKET</b><span>' + list.length + ' 处</span></div>' +
-                '<div class="nm-grid">' + list.map(card).join('') + '</div>' +
-                '</section>';
-        }).join('');
-        main.innerHTML = html;
-        if (window.nmLazy) window.nmLazy.reset(!!(state && state.q));
+        _cache = {}; _shown = 0;
+        main.innerHTML = '<div class="nm-feed"></div>';
+        _feed = main.querySelector('.nm-feed');
+        if (_btn) { _btn.remove(); _btn = null; }
+        /* 搜索或已选定省份：结果有限，一次铺满；否则分批 */
+        appendBatch(state.q || state.prov ? _order.length : STEP);
+        makeBtn();
+        /* 供密度榜读取全量分组，分批上屏也不影响统计 */
+        window.__NM_GROUPS = _groups;
     }
+
+    window.addEventListener('scroll', function () {
+        if (!_btn) return;
+        var now = Date.now();
+        if (now - _tick < 120) return;
+        _tick = now;
+        var r = _btn.getBoundingClientRect();
+        if (r.top < window.innerHeight + 600) appendBatch(STEP);
+    }, { passive: true });
+
 
     function renderChips() {
         var counts = {};
