@@ -2,11 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>全站地图总览 · 只画点，不画线</title>
-<meta name="description" content="372 座城市、1435 个夜食点位、19 座世界公园，落在同一张图上。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>全站地图总览 · 点都落在真地图上</title>
+<meta name="description" content="372 座中国城市、1435 个夜食点位、19 座世界公园、94 个境外目的地，叠在同一张可缩放的地图上。">
 <link rel="stylesheet" href="tokens.css?v=20261202b">
-<link rel="stylesheet" href="atlas.css?v=20261202b">
+<link rel="stylesheet" href="atlas.css?v=20261202d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -22,10 +23,10 @@
 
 <section class="at-hero">
   <div class="at-hero-inner">
-    <p class="myl-kicker">POINT ATLAS · 只画点，不画线</p>
+    <p class="myl-kicker">POINT ATLAS · 点落在地图上</p>
     <h1>所有东西其实都在同一张图上</h1>
-    <p class="at-lede">城市、夜食点位、世界公园——三层数据都带着真实坐标。这里不连线、不推算路程，
-      每个点就是一个可以去的地方；点开它就进详情页。</p>
+    <p class="at-lede">城市、夜食点位、世界公园、境外目的地——四层数据都带着真实坐标，直接压在地图瓦片上。
+      不连线、不推算路程，每个点就是一个可以去的地方；点开它就是它的档案。</p>
   </div>
 </section>
 
@@ -37,8 +38,9 @@
     </div>
     <div class="at-layers" id="atLayers">
       <label class="at-lg on"><input type="checkbox" data-layer="city" checked><i></i>城市 <b id="cntCity">0</b></label>
-      <label class="at-lg on"><input type="checkbox" data-layer="food" checked><i></i>夜食点位 <b id="cntFood">0</b></label>
-      <label class="at-lg on"><input type="checkbox" data-layer="park" checked><i></i>世界公园 <b id="cntPark">0</b></label>
+      <label class="at-lg on"><input type="checkbox" data-layer="food" checked><i></i>夜食 <b id="cntFood">0</b></label>
+      <label class="at-lg on"><input type="checkbox" data-layer="park" checked><i></i>公园 <b id="cntPark">0</b></label>
+      <label class="at-lg on"><input type="checkbox" data-layer="abroad" checked><i></i>境外 <b id="cntAbroad">0</b></label>
     </div>
     <div class="at-search">
       <i class="fas fa-magnifying-glass"></i>
@@ -49,30 +51,34 @@
 
 <main class="at-main">
   <div class="at-canvas-wrap">
-    <canvas id="atCanvas"></canvas>
-    <div class="at-tip" id="atTip" hidden></div>
-    <div class="at-hint">滚轮缩放 · 拖动平移 · 点击圆点进详情</div>
+    <div id="atMap"></div>
+    <div class="at-hint">双指捏合 / 滚轮缩放 · 拖动平移 · 点圆点看档案</div>
     <div class="at-legend">
       <span><i style="background:#2b5b74"></i>城市</span>
-      <span><i style="background:#d79a34"></i>夜食点位</span>
-      <span><i style="background:#2c6450"></i>世界公园</span>
+      <span><i style="background:#d79a34"></i>夜食</span>
+      <span><i style="background:#2c6450"></i>公园</span>
+      <span><i style="background:#8d5f8f"></i>境外</span>
     </div>
   </div>
   <div class="at-foot-note">
-    <p>点的位置来自各条数据里的经度纬度，没有做任何美化处理；夜食点位密集的地方会叠成一片，放大才分得开。</p>
+    <p>底图是高德瓦片（GCJ-02 坐标系），点位来自站内数据的经纬度（WGS-84）。两者在城市级看不出差别，放到街道级会差几十到几百米，
+      所以这张图只用来判断“离得远不远、在哪一片”，不当导航用。</p>
+    <p>境外点位标的是市中心，不是具体景点门口；其中巴黎、东京、伦敦、迪拜、曼谷、巴厘岛、香港七座有站内城市读本，点开能进详情。</p>
   </div>
 </main>
 
 <footer class="at-footer">
   <div class="at-footer-inner">
-    <p>全站地图总览 · 三层数据 · <span id="atTotal">—</span> 个可点地点</p>
+    <p>全站地图总览 · 四层数据 · <span id="atTotal">—</span> 个可点地点</p>
   </div>
 </footer>
 
 <script src="province-data-all.js?v=20261202q"></script>
 <script src="city-hotspots.js?v=20261202q"></script>
 <script src="npark-data.js?v=20261202q"></script>
-<script src="atlas.js?v=20261202b"></script>
+<script src="world-spots.js?v=20261202a"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="atlas.js?v=20261202d"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>
 </html>

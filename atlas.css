@@ -106,3 +106,17 @@ a { color: inherit; text-decoration: none; }
 .at-measure b { font-size: 15px; color: #fff; font-variant-numeric: tabular-nums; }
 .at-measure span { font-size: 11.5px; color: rgba(255,255,255,.62); }
 .at-measure em { font-style: normal; font-size: 10.5px; color: rgba(255,255,255,.4); line-height: 1.6; }
+
+/* v2：真底图 */
+#atMap { position: absolute; inset: 0; z-index: 1; }
+.at-canvas-wrap { height: min(76vh, 760px); background: #0a1016; }
+.at-hint { z-index: 5; }
+.at-legend { z-index: 5; }
+.at-pop { font: 13px/1.6 -apple-system, "PingFang SC", sans-serif; color: #1b2a24; }
+.at-pop b { display: block; font-size: 14px; }
+.at-pop span { display: block; color: #6b7a72; font-size: 12px; }
+.at-pop em { display: block; font-style: normal; color: #9aa39d; font-size: 11px; letter-spacing: .04em; margin: 2px 0 4px; }
+.at-pop a { color: #2b5b74; font-weight: 600; }
+.leaflet-container { background: #0a1016; }
+.leaflet-popup-content-wrapper { border-radius: 10px; }
+@media (max-width: 760px) { .at-canvas-wrap { height: 68vh; } }
