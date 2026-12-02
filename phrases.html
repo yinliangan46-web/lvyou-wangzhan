@@ -832,6 +832,13 @@ function doTranslate(){
     });
 }
 trBtn.addEventListener('click',doTranslate);
+trInput.addEventListener('input',function(){
+  if(Date.now()>autoTrUntil || !trInput.value.trim()) return;
+  clearTimeout(autoTrTimer);
+  autoTrTimer=setTimeout(function(){
+    if(trInput.value.trim().length>=2 && !trBtn.disabled) doTranslate();
+  },2000);
+});
 trInput.addEventListener('keydown',function(e){
   if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); doTranslate(); }
 });
@@ -859,6 +866,22 @@ render();
 /* 语音输入：翻译框 + 搜索框，带状态提示 */
 (function(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var UA_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var autoTrUntil = 0, autoTrTimer = null;
+
+  /* iPhone / iPad 的浏览器（Safari、微信、Chrome 都是 WebKit）至今没有网页语音识别，
+     唯一能用的就是系统键盘自带的听写。这里直接把光标送进输入框并给出指引。 */
+  function iosDictation(inputEl, hi){
+    try{
+      inputEl.focus();
+      var n = inputEl.value.length;
+      inputEl.setSelectionRange(n, n);
+    }catch(e){}
+    hint(hi, '这台设备（iPhone/iPad）的浏览器不支持网页录音。' +
+      '已把光标放进输入框：<b>点键盘上的 🎤 麦克风键</b>，说一句，说完会自动填进来并翻译。' +
+      '（键盘没有麦克风键，去 设置 › 通用 › 键盘 › 启用听写）', false);
+  }
 
   function hint(el, msg, isErr){
     if(!el) return;
@@ -869,7 +892,7 @@ render();
   function listen(o){
     var btn=o.btn, hi=o.hint;
     if(!SR){
-      hint(hi,'这个浏览器不支持语音识别。<b>换 Chrome、Edge 或手机自带浏览器打开</b>；iPhone 用 Safari 一般可以，微信内置浏览器不行。',true);
+      hint(hi,'这个浏览器没有网页语音识别。<b>安卓请用 Chrome 打开</b>；iPhone / iPad 请改用键盘听写（点输入框后按键盘麦克风键）。',true);
       return;
     }
     if(o.st.on && o.st.rec){ try{ o.st.rec.stop(); }catch(e){} return; }
@@ -911,6 +934,11 @@ render();
   var trBtn=document.getElementById('trBtn');
   if(trMic && trInput){
     trMic.addEventListener('click',function(){
+      if(!SR && UA_IOS){
+        iosDictation(trInput, trHint);
+        autoTrUntil = Date.now() + 90000;   /* 键盘听写的 90 秒内，停手 2 秒自动翻译 */
+        return;
+      }
       listen({ btn:trMic, hint:trHint, st:trSt, lang:'zh-CN',
         onText:function(txt){ trInput.value=txt; fire(trInput); },
         onEnd:function(got){
@@ -926,6 +954,7 @@ render();
   var sSt={rec:null,on:false};
   if(mic){
     mic.addEventListener('click',function(){
+      if(!SR && UA_IOS){ iosDictation(document.getElementById('searchInput'), sHint); return; }
       listen({ btn:mic, hint:sHint, st:sSt, lang:'zh-CN',
         onText:function(txt){
           var inp=document.getElementById('searchInput');
