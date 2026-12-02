@@ -53,6 +53,12 @@
   .trans-select select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
   .trans-swap{align-self:end;background:var(--soft);border:1.5px solid var(--line);border-radius:10px;width:44px;height:42px;font-size:16px;color:var(--primary);cursor:pointer}
   .trans-box{margin-top:12px}
+  .trans-mic{border:0;background:var(--primary);color:#fff;border-radius:10px;padding:10px 16px;font-size:13.5px;font-family:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .trans-mic.on{background:#dc2626;animation:pulse 1.1s infinite}
+  .trans-mic:disabled{opacity:.45}
+  .voice-hint{margin-top:10px;font-size:12.5px;color:var(--primary);background:var(--soft);border-radius:10px;padding:9px 12px;line-height:1.6}
+  .voice-hint.err{color:#b91c1c;background:#fef2f2}
+  .voice-hint b{font-weight:700}
   .trans-box textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;padding:14px;font-size:16px;font-family:inherit;resize:vertical;line-height:1.6}
   .trans-box textarea:focus,.trans-select select:focus{outline:none;border-color:var(--primary)}
   .trans-actions{display:flex;align-items:center;gap:12px;margin-top:10px}
@@ -139,9 +145,11 @@
       <textarea id="trInput" placeholder="在这里输入要翻译的内容，例如：我在哪里可以买到地铁票？"></textarea>
       <div class="trans-actions">
         <button class="trans-btn" id="trBtn"><i class="fas fa-wand-magic-sparkles"></i> 翻译</button>
+        <button class="trans-mic" id="trMic" type="button"><i class="fas fa-microphone"></i> 语音输入</button>
         <button class="trans-clear" id="trClear"><i class="fas fa-eraser"></i> 清空</button>
       </div>
     </div>
+    <div class="voice-hint" id="trVoiceHint" hidden></div>
     <div class="trans-result" id="trResult">
       <div class="lbl">翻译结果</div>
       <div class="val" id="trVal"></div>
@@ -608,29 +616,7 @@ segEl.querySelectorAll('button').forEach(function(b){
 });
 document.getElementById('searchInput').addEventListener('input',function(){ q=this.value.trim().toLowerCase(); render(); });
 
-/* 语音输入：在外头一个字一个字敲太慢，直接说 */
-(function(){
-  var mic=document.getElementById('micBtn');
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var rec=null, on=false;
-  if(!mic) return;
-  mic.addEventListener('click',function(){
-    if(!SR){ mic.title='这个浏览器不支持语音输入'; mic.style.opacity=.45; return; }
-    if(on && rec){ try{rec.stop();}catch(e){} return; }
-    rec=new SR();
-    rec.lang='zh-CN'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
-    rec.onstart=function(){ on=true; mic.classList.add('on'); };
-    rec.onresult=function(e){
-      var txt='';
-      for(var i=e.resultIndex;i<e.results.length;i++) txt+=e.results[i][0].transcript;
-      var inp=document.getElementById('searchInput');
-      inp.value=txt.trim(); q=txt.trim().toLowerCase(); render();
-    };
-    rec.onend=function(){ on=false; mic.classList.remove('on'); };
-    rec.onerror=function(){ on=false; mic.classList.remove('on'); };
-    try{ rec.start(); }catch(e){ on=false; mic.classList.remove('on'); }
-  });
-})();
+
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
@@ -842,6 +828,89 @@ trResult.querySelector('.rops').addEventListener('click',function(e){
 });
 
 render();
+</script>
+<script>
+/* 语音输入：翻译框 + 搜索框，带状态提示 */
+(function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+  function hint(el, msg, isErr){
+    if(!el) return;
+    if(!msg){ el.hidden=true; el.textContent=''; return; }
+    el.hidden=false; el.className='voice-hint'+(isErr?' err':''); el.innerHTML=msg;
+  }
+
+  function listen(o){
+    var btn=o.btn, hi=o.hint;
+    if(!SR){
+      hint(hi,'这个浏览器不支持语音识别。<b>换 Chrome、Edge 或手机自带浏览器打开</b>；iPhone 用 Safari 一般可以，微信内置浏览器不行。',true);
+      return;
+    }
+    if(o.st.on && o.st.rec){ try{ o.st.rec.stop(); }catch(e){} return; }
+    var rec=new SR();
+    rec.lang=o.lang||'zh-CN';
+    rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    o.st.rec=rec; o.st.on=true;
+    btn.classList.add('on');
+    hint(hi,'<b>正在听…</b>对着手机说话，说完会自动停。');
+    var got='';
+    rec.onresult=function(ev){
+      var txt='';
+      for(var i=ev.resultIndex;i<ev.results.length;i++) txt+=ev.results[i][0].transcript;
+      txt=txt.trim(); if(!txt) return;
+      got=txt;
+      hint(hi,'听清了：<b>'+txt+'</b>');
+      if(o.onText) o.onText(txt);
+    };
+    rec.onerror=function(ev){
+      var m={ 'not-allowed':'<b>麦克风没被允许。</b>浏览器弹窗里点“允许”，或到系统设置里给浏览器开麦克风权限。',
+              'no-speech':'<b>没听见声音。</b>靠近一点、说慢一点，再点一次。',
+              'audio-capture':'<b>找不到麦克风。</b>检查设备麦克风是否被别的 App 占用。',
+              'network':'<b>语音服务连不上网。</b>识别要联网，换个网络再试。' }[ev.error];
+      hint(hi,m||('识别失败（'+ev.error+'），再点一次。'),true);
+    };
+    rec.onend=function(){
+      o.st.on=false; btn.classList.remove('on');
+      if(o.onEnd) o.onEnd(got);
+    };
+    try{ rec.start(); }
+    catch(err){ o.st.on=false; btn.classList.remove('on'); hint(hi,'启动失败：'+err.message+'，换个浏览器试试。',true); }
+  }
+
+  function fire(el){ el.dispatchEvent(new Event('input',{bubbles:true})); }
+
+  /* —— 自由翻译框 —— */
+  var trMic=document.getElementById('trMic'), trHint=document.getElementById('trVoiceHint');
+  var trInput=document.getElementById('trInput'), trSt={rec:null,on:false};
+  var trBtn=document.getElementById('trBtn');
+  if(trMic && trInput){
+    trMic.addEventListener('click',function(){
+      listen({ btn:trMic, hint:trHint, st:trSt, lang:'zh-CN',
+        onText:function(txt){ trInput.value=txt; fire(trInput); },
+        onEnd:function(got){
+          if(got && trBtn){ trBtn.click(); hint(trHint,'已填入，正在翻译。想重说再点一次。'); }
+          else if(!got){ hint(trHint,'没识别到内容，再点一次试试。',true); }
+        }
+      });
+    });
+  }
+
+  /* —— 短语搜索框 —— */
+  var mic=document.getElementById('micBtn'), sHint=document.getElementById('searchVoiceHint');
+  var sSt={rec:null,on:false};
+  if(mic){
+    mic.addEventListener('click',function(){
+      listen({ btn:mic, hint:sHint, st:sSt, lang:'zh-CN',
+        onText:function(txt){
+          var inp=document.getElementById('searchInput');
+          inp.value=txt; fire(inp);
+          hint(sHint,'听清了：<b>'+txt+'</b>，下面的结果就是它。');
+        },
+        onEnd:function(got){ if(!got) hint(sHint,'没识别到内容，再点一次试试。',true); }
+      });
+    });
+  }
+})();
 </script>
 </body>
 </html>
