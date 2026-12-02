@@ -8,7 +8,7 @@
 <meta name="description" content="把打卡照片、日期、里程做成一面票根墙：翻面看照片、按月看这一年、在城市连成的星图上认出自己的路线。" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap" />
-<link rel="stylesheet" href="album.css?v=20261202e" />
+<link rel="stylesheet" href="album.css?v=20261202f" />
 </head>
 <body>
 
@@ -38,7 +38,7 @@
   <a href="#year">这一年</a>
   <a href="#dir">目录</a>
   <a href="#wish">还没去</a>
-  <a href="#cap">集章</a>
+  <a href="#back">册尾</a>
 </nav>
 
 <section class="sec" id="wall">
@@ -74,15 +74,38 @@
   <div class="wish" id="wishBody"></div>
 </section>
 
-<section class="sec sec-alt" id="cap">
-  <div class="sec-h"><h2>集章</h2><em id="capNote"></em></div>
-  <p class="sec-note">AR 寻宝解锁的印章，单独放一栏，不占票根墙的位置。</p>
-  <div class="caps" id="capBody"></div>
-</section>
+<section class="sec sec-back" id="back">
+  <div class="sec-h"><h2>册尾 · 附页</h2><em id="backNote"></em></div>
+  <p class="sec-note">最后两页：左边是盖章台，右边是印品架。章盖在纸上，章集齐了才从架上换得走一张画。点章看缘起，点画看还差谁。</p>
 
-<section class="sec" id="posterSec">
-  <div class="sec-h"><h2>纪念海报</h2><em id="posterNote"></em></div>
-  <div class="posters" id="posterWall"></div>
+  <div class="back-wrap">
+    <div class="desk">
+      <div class="desk-tab">
+        <span>入境签章</span><i>ENTRY · STAMPS</i>
+      </div>
+      <div class="desk-paper">
+        <div class="desk-rule"></div>
+        <div class="stamps" id="stampGrid"></div>
+        <div class="desk-foot">
+          <span id="deskCount"></span>
+          <b>MYL 拾迹集册 · 附页 01</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="rack">
+      <div class="rack-tab">
+        <span>印品架</span><i>PRINT · RACK</i>
+      </div>
+      <div class="rack-slots" id="rackSlots"></div>
+      <div class="rack-foot">
+        <span id="rackCount"></span>
+        <b>每格一张，抽出来才看得全</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="bd" id="backDetail" hidden></div>
 </section>
 
 <footer class="foot" id="foot">
@@ -96,6 +119,6 @@
 <script src="album-geo.js?v=20261202a"></script>
 <script src="ar-stories.js"></script>
 <script src="hunt-engine.js"></script>
-<script src="album.js?v=20261202e"></script>
+<script src="album.js?v=20261202f"></script>
 </body>
 </html>
