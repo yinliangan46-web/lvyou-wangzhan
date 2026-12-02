@@ -174,8 +174,9 @@
     }
 
     function ticketHTML(r, idx) {
-      var nk = r.city + '|' + r.spot + '|' + (r.dateStr || idx);
-      var note = NOTES[nk] || '';
+      var nk = r.city + '|' + r.spot;
+      var note = NOTES[nk];
+      if (note === undefined) note = NOTES[nk + '|' + (r.dateStr || idx)] || '';
       var solar = solarOf(r.date);
       return '<div class="tk" data-k="' + esc(nk) + '" data-m="' + (r.date ? r.date.getMonth() + 1 : 0) + '">' +
         '<div class="tk-in">' +

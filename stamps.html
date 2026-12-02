@@ -51,6 +51,12 @@
   .quick-row input:focus{border-color:var(--primary)}
   .quick-go{flex:0 0 auto;border:none;border-radius:9px;padding:9px 14px;background:var(--primary);color:#fff;font-size:14px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
   .quick-hint{margin-top:8px;font-size:12px;color:var(--muted)}
+  .daterow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:13px;margin:10px 0}
+  .daterow label{color:var(--muted)}
+  .daterow input[type=date]{border:1px solid rgba(20,50,100,.16);border-radius:8px;padding:6px 9px;font-size:13px;font-family:inherit;background:#fff;color:var(--text)}
+  .daterow .daterow-hint{color:var(--muted);font-size:12px}
+  .stamp-card .sd{border-bottom:1px dashed rgba(20,50,100,.35);cursor:pointer}
+  .stamp-card .sd-input{border:1px solid rgba(20,50,100,.2);border-radius:6px;padding:2px 4px;font-size:12px;font-family:inherit}
   .more-btn{display:block;width:100%;margin:2px 0 6px;padding:10px;border:1px dashed rgba(20,50,100,.22);background:transparent;border-radius:10px;color:var(--muted);font-size:13px;font-family:inherit;cursor:pointer}
   .more-btn:hover{border-color:var(--primary);color:var(--primary)}
   .counter{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:14px;margin:10px 0}
@@ -78,6 +84,12 @@
   </section>
 
   <div class="counter">已收集印记 <b id="count">0</b> 枚 · 照片仅存于本机浏览器，不上传服务器</div>
+
+  <div class="daterow">
+    <label for="stampDate"><i class="fas fa-calendar-day"></i> 这次记在</label>
+    <input type="date" id="stampDate" />
+    <span class="daterow-hint">默认今天。补以前的回忆就改这里，照片进册后按这一天排。</span>
+  </div>
   <div class="searchbar">
     <i class="fas fa-search"></i>
     <input type="text" id="searchInput" placeholder="搜索全部城市，如：六安、成都、海边" />
@@ -136,18 +148,35 @@ function $(id){return document.getElementById(id);}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}}
 function save(a){localStorage.setItem(KEY,JSON.stringify(a));}
 
+function pad2(n){return ('0'+n).slice(-2);}
+function inputToday(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+/* 存成 2026/3/8 的老格式，和旧数据保持一致 */
+function fmtDate(v){
+  var m=String(v||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if(!m) return '';
+  return m[1]+'/'+(+m[2])+'/'+(+m[3]);
+}
+function chosenDate(){
+  return fmtDate($('stampDate').value) || fmtDate(inputToday());
+}
+
 function cities(){ return window.MYL ? MYL.indexCities() : []; }
 function findCity(name){ return MYL.getCity(name); }
 
+function spotName(x){
+  if(typeof x==='string') return x;
+  if(!x) return '';
+  return x.name||x.n||x.title||'';
+}
 function spotsOf(c){
   var arr=[], seen={};
   if(c.tier==='A'){
     (c.itinerary||[]).forEach(function(d){
-      (d.timeline||[]).forEach(function(t){ if(t.activity){arr.push({n:t.activity,d:t.detail||'行程节点'});} });
+      (d.timeline||[]).forEach(function(t){ if(spotName(t.activity)){arr.push({n:spotName(t.activity),d:t.detail||'行程节点'});} });
     });
   }
-  (c.bLandmarks||[]).forEach(function(x){arr.push({n:x,d:'当地代表性地标'});});
-  (c.foods||[]).forEach(function(f){arr.push({n:f.name,d:'当地美食点位'});});
+  (c.bLandmarks||[]).forEach(function(x){var nm=spotName(x); if(nm) arr.push({n:nm,d:'当地代表性地标'});});
+  (c.foods||[]).forEach(function(f){var nm=spotName(f); if(nm) arr.push({n:nm,d:'当地美食点位'});});
   return arr.filter(function(x){ if(seen[x.n]) return false; seen[x.n]=1; return true; });
 }
 
@@ -181,14 +210,13 @@ function renderSpots(){
     var key=c.name+'-'+s.n;
     var hit=stamps.find(function(x){return x.key===key;});
     return '<div class="spot"><h4>'+s.n+'</h4><div class="d">'+s.d+'</div>'+
-      (hit?'<button class="btn btn-ghost" data-key="'+key+'"><i class="fas fa-check"></i> 已打卡</button>':'<button class="btn btn-primary" data-key="'+key+'" data-city="'+c.name+'"><i class="fas fa-camera"></i> 上传照片打卡</button>')+
+      ((hit?'<button class="btn btn-ghost" data-key="'+key+'" data-city="'+c.name+'" title="点一下可以换照片、改日期"><i class="fas fa-check"></i> 已打卡 · 点此重拍</button>':'<button class="btn btn-primary" data-key="'+key+'" data-city="'+c.name+'"><i class="fas fa-camera"></i> 上传照片打卡</button>'))+
     '</div>';
   }).join('') + more;
   var mb=$('moreSpots');
   if(mb) mb.onclick=function(){ showAll=true; renderSpots(); };
   Array.prototype.forEach.call(document.querySelectorAll('.spot .btn'),function(b){
     b.onclick=function(){
-      if(b.classList.contains('btn-ghost'))return;
       pending={key:b.dataset.key,city:b.dataset.city,spot:b.dataset.key.split('-').slice(1).join('-')};
       $('fileInput').click();
     };
@@ -203,7 +231,7 @@ $('fileInput').onchange=function(){
   reader.onload=function(e){
     var a=load();
     a=a.filter(function(x){return x.key!==pending.key;});
-    a.push({key:pending.key,city:pending.city,spot:pending.spot,img:e.target.result,date:new Date().toLocaleDateString('zh-CN')});
+    a.push({key:pending.key,city:pending.city,spot:pending.spot,img:e.target.result,date:chosenDate()});
     save(a);pending=null;$('fileInput').value='';
     if($('qSpot')) $('qSpot').value='';
     showAll=false;renderSpots();renderWall();
@@ -216,14 +244,42 @@ function renderWall(){
   $('count').textContent=a.length;
   if(!a.length){$('wall').innerHTML='<div class="empty">还没有印记，上传现场照片开始收集吧。</div>';return;}
   $('wall').innerHTML=a.map(function(x,i){
-    return '<div class="stamp-card"><img src="'+x.img+'" alt="'+x.spot+'"/><div class="sc"><div class="sn">'+x.spot+'</div><div class="sm">'+x.city+' · '+x.date+'</div><div class="del" data-i="'+i+'"><i class="fas fa-trash"></i> 移除印记</div></div></div>';
+    return '<div class="stamp-card"><img src="'+x.img+'" alt="'+x.spot+'"/><div class="sc"><div class="sn">'+x.spot+'</div>'+
+      '<div class="sm">'+x.city+' · <span class="sd" data-i="'+i+'" title="点一下改日期">'+x.date+'</span></div>'+
+      '<div class="del" data-i="'+i+'"><i class="fas fa-trash"></i> 移除印记</div></div></div>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.del'),function(d){
     d.onclick=function(){
       var arr=load();arr.splice(+d.dataset.i,1);save(arr);renderSpots();renderWall();
     };
   });
+
+  /* 点日期就地改 */
+  Array.prototype.forEach.call(document.querySelectorAll('.sd'),function(sd){
+    sd.onclick=function(){
+      var i=+sd.dataset.i;
+      var arr=load();
+      if(!arr[i]) return;
+      var inp=document.createElement('input');
+      inp.type='date'; inp.className='sd-input';
+      var m=String(arr[i].date||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+      inp.value=m?(m[1]+'-'+pad2(+m[2])+'-'+pad2(+m[3])):inputToday();
+      sd.parentNode.replaceChild(inp,sd);
+      inp.focus();
+      var done=false;
+      inp.onchange=function(){
+        if(done) return; done=true;
+        var arr2=load();
+        if(!arr2[i]) return;
+        arr2[i].date=fmtDate(inp.value)||arr2[i].date;
+        save(arr2); renderSpots(); renderWall();
+      };
+      inp.onblur=function(){ if(!done) renderWall(); };
+    };
+  });
 }
+
+if($('stampDate')) $('stampDate').value=inputToday();
 
 $('searchInput').addEventListener('input',function(){showAll=false;renderTabs();renderSpots();});
 
