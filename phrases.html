@@ -82,12 +82,12 @@
 <div class="container">
   <section class="hero">
     <h1>旅行常用语手册</h1>
-    <p>任意内容自由翻译成 6 种语言，另有 30 条高频场景短语速查，点一下就能朗读。语言不通时，把翻译结果或句子卡片递给对方看就行。</p>
+    <p>任意内容自由翻译成 13 种语言，另有 30 条高频场景短语速查，点一下就能朗读。语言不通时，把翻译结果或句子卡片递给对方看就行。</p>
   </section>
 
   <section class="panel">
     <div class="trans-title"><i class="fas fa-language"></i> 自由翻译 <span class="badge">任意内容</span></div>
-    <p class="trans-desc">输入任何文字，即时翻译成 6 种语言——不限于下方精选短语。翻译后可点朗读。</p>
+    <p class="trans-desc">输入任何文字，即时翻译成 13 种语言——不限于下方精选短语。翻译后可点朗读。</p>
     <div class="trans-row">
       <div class="trans-select">
         <label>源语言</label>
@@ -99,6 +99,14 @@
           <option value="ko">韩语</option>
           <option value="th">泰语</option>
           <option value="fr">法语</option>
+          <option value="es">西班牙语</option>
+          <option value="de">德语</option>
+          <option value="it">意大利语</option>
+          <option value="pt">葡萄牙语</option>
+          <option value="ru">俄语</option>
+          <option value="vi">越南语</option>
+          <option value="id">印尼语</option>
+          <option value="ar">阿拉伯语</option>
         </select>
       </div>
       <button class="trans-swap" id="trSwap" title="交换语言"><i class="fas fa-right-left"></i></button>
@@ -111,6 +119,14 @@
           <option value="ko">韩语</option>
           <option value="th">泰语</option>
           <option value="fr">法语</option>
+          <option value="es">西班牙语</option>
+          <option value="de">德语</option>
+          <option value="it">意大利语</option>
+          <option value="pt">葡萄牙语</option>
+          <option value="ru">俄语</option>
+          <option value="vi">越南语</option>
+          <option value="id">印尼语</option>
+          <option value="ar">阿拉伯语</option>
         </select>
       </div>
     </div>
@@ -199,7 +215,15 @@ var LANGS = [
   {name:'日语',  flag:'🇯🇵', lang:'ja-JP', data:null},
   {name:'韩语',  flag:'🇰🇷', lang:'ko-KR', data:null},
   {name:'泰语',  flag:'🇹🇭', lang:'th-TH', data:null},
-  {name:'法语',  flag:'🇫🇷', lang:'fr-FR', data:null}
+  {name:'法语',  flag:'🇫🇷', lang:'fr-FR', data:null},
+  {name:'西班牙语', flag:'🇪🇸', lang:'es-ES', data:null},
+  {name:'德语',  flag:'🇩🇪', lang:'de-DE', data:null},
+  {name:'意大利语', flag:'🇮🇹', lang:'it-IT', data:null},
+  {name:'葡萄牙语', flag:'🇵🇹', lang:'pt-PT', data:null},
+  {name:'俄语',  flag:'🇷🇺', lang:'ru-RU', data:null},
+  {name:'越南语', flag:'🇻🇳', lang:'vi-VN', data:null},
+  {name:'印尼语', flag:'🇮🇩', lang:'id-ID', data:null},
+  {name:'阿拉伯语', flag:'🇸🇦', lang:'ar-SA', data:null}
 ];
 
 /* 按「中文 -> [外语, 读音]」词典，把统一场景目录映射为该语言的数据 */
@@ -293,12 +317,276 @@ var FR={
   '请帮我叫警察！':['Appelez la police !','a-pe-le la po-lis']
 };
 
+var ES={
+  "你好！":["¡Hola!","o-la"],
+  "谢谢！":["¡Gracias!","gra-si-as"],
+  "再见！":["¡Adiós!","a-di-os"],
+  "打扰一下。":["Disculpe.","dis-kul-pe"],
+  "我听不懂。":["No entiendo.","no en-ti-en-do"],
+  "你会说中文吗？":["¿Habla chino?","a-bla chi-no"],
+  "这个怎么走？":["¿Cómo llego allí?","ko-mo ye-go a-yi"],
+  "我要买两张票。":["Quiero dos billetes.","ki-e-ro dos bi-ye-tes"],
+  "到市中心要多久？":["¿Cuánto tarda al centro?","kwan-to tar-da al sen-tro"],
+  "请在这里停车。":["Pare aquí, por favor.","pa-re a-ki por fa-vor"],
+  "附近有地铁站吗？":["¿Hay una estación de metro cerca?","ai u-na es-ta-si-on de me-tro ser-ka"],
+  "请带我去这个地址。":["Lléveme a esta dirección.","ye-ve-me a es-ta di-rek-sion"],
+  "我想点餐。":["Quiero pedir.","ki-e-ro pe-dir"],
+  "有什么推荐菜？":["¿Qué me recomienda?","ke me re-ko-mi-en-da"],
+  "不要太辣。":["Sin picante, por favor.","sin pi-kan-te por fa-vor"],
+  "结账，谢谢。":["La cuenta, gracias.","la kwen-ta gra-si-as"],
+  "好吃！":["¡Delicioso!","de-li-si-o-so"],
+  "请给我一杯水。":["Un vaso de agua, por favor.","un va-so de a-gua por fa-vor"],
+  "这个多少钱？":["¿Cuánto cuesta?","kwan-to kwes-ta"],
+  "能便宜一点吗？":["¿Puede rebajar un poco?","pwe-de re-ba-har un po-ko"],
+  "可以刷卡吗？":["¿Aceptan tarjeta?","a-sep-tan tar-he-ta"],
+  "我可以试穿吗？":["¿Puedo probármelo?","pwe-do pro-bar-me-lo"],
+  "我只是随便看看。":["Solo estoy mirando.","so-lo es-toi mi-ran-do"],
+  "我有预订。":["Tengo una reserva.","ten-go u-na re-ser-va"],
+  "现在可以办理入住吗？":["¿Puedo hacer el check-in ahora?","pwe-do a-ser el chek-in a-o-ra"],
+  "Wi-Fi 密码是什么？":["¿Cuál es la contraseña del Wi-Fi?","kwal es la kon-tra-se-nya del wi-fi"],
+  "明早可以叫醒我吗？":["¿Puede despertarme mañana por la mañana?","pwe-de des-per-tar-me ma-nya-na por la ma-nya-na"],
+  "请帮我叫救护车！":["¡Llame a una ambulancia!","ya-me a u-na am-bu-lan-si-a"],
+  "我的护照丢了。":["Perdí mi pasaporte.","per-di mi pa-sa-por-te"],
+  "请帮我叫警察！":["¡Llame a la policía!","ya-me a la po-li-si-a"]
+};
+var DE={
+  "你好！":["Hallo!","ha-lo"],
+  "谢谢！":["Danke!","dan-ke"],
+  "再见！":["Auf Wiedersehen!","auf wi-der-zen"],
+  "打扰一下。":["Entschuldigung.","ent-shul-di-gung"],
+  "我听不懂。":["Ich verstehe nicht.","ich fer-shte-e nicht"],
+  "你会说中文吗？":["Sprechen Sie Chinesisch?","shpre-chen zi chi-ne-zish"],
+  "这个怎么走？":["Wie komme ich dorthin?","vi ko-me ich dort-hin"],
+  "我要买两张票。":["Ich möchte zwei Tickets.","ich mer-sh-te tswei ti-kets"],
+  "到市中心要多久？":["Wie lange dauert es bis ins Zentrum?","vi lan-ge dau-ert es bis in-ts zen-trum"],
+  "请在这里停车。":["Bitte hier halten.","bi-te hir hal-ten"],
+  "附近有地铁站吗？":["Gibt es hier eine U-Bahn-Station?","gipt es hir ai-ne u-ban-shta-sion"],
+  "请带我去这个地址。":["Bitte bringen Sie mich zu dieser Adresse.","bi-te brin-gen zi mich tsu di-zer a-dre-se"],
+  "我想点餐。":["Ich möchte bestellen.","ich mer-sh-te be-shtel-len"],
+  "有什么推荐菜？":["Was empfehlen Sie?","vas emp-fe-len zi"],
+  "不要太辣。":["Nicht zu scharf, bitte.","nicht tsu sharf bi-te"],
+  "结账，谢谢。":["Die Rechnung, bitte.","di rech-nung bi-te"],
+  "好吃！":["Lecker!","le-ker"],
+  "请给我一杯水。":["Ein Glas Wasser, bitte.","ain glas va-ser bi-te"],
+  "这个多少钱？":["Wie viel kostet das?","vi fil kos-tet das"],
+  "能便宜一点吗？":["Kann es etwas günstiger sein?","kan es et-vas gyn-sti-ger zain"],
+  "可以刷卡吗？":["Kann ich mit Karte zahlen?","kan ich mit kar-te za-len"],
+  "我可以试穿吗？":["Kann ich das anprobieren?","kan ich das an-pro-bie-ren"],
+  "我只是随便看看。":["Ich schaue mich nur um.","ich shau-e mich nur um"],
+  "我有预订。":["Ich habe eine Reservierung.","ich ha-be ai-ne re-zer-vi-rung"],
+  "现在可以办理入住吗？":["Kann ich jetzt einchecken?","kan ich yetst ain-che-ken"],
+  "Wi-Fi 密码是什么？":["Wie lautet das Wi-Fi-Passwort?","vi lau-tet das wi-fi-pas-vort"],
+  "明早可以叫醒我吗？":["Können Sie mich morgen früh wecken?","ken-nen zi mich mor-gen fru ve-ken"],
+  "请帮我叫救护车！":["Bitte rufen Sie einen Krankenwagen!","bi-te ru-fen zi ai-nen kran-ken-va-gen"],
+  "我的护照丢了。":["Ich habe meinen Reisepass verloren.","ich ha-be mai-nen rai-ze-pas fer-lo-ren"],
+  "请帮我叫警察！":["Bitte rufen Sie die Polizei!","bi-te ru-fen zi di po-li-tsai"]
+};
+var IT={
+  "你好！":["Ciao!","chao"],
+  "谢谢！":["Grazie!","gra-tsi-e"],
+  "再见！":["Arrivederci!","a-ri-ve-der-chi"],
+  "打扰一下。":["Scusi.","sku-zi"],
+  "我听不懂。":["Non capisco.","non ka-pis-ko"],
+  "你会说中文吗？":["Parla cinese?","par-la chi-ne-ze"],
+  "这个怎么走？":["Come ci arrivo?","ko-me chi a-ri-vo"],
+  "我要买两张票。":["Vorrei due biglietti.","vo-re-i du-e bi-lye-ti"],
+  "到市中心要多久？":["Quanto ci vuole per il centro?","kwan-to chi vwo-le per il sen-tro"],
+  "请在这里停车。":["Si fermi qui, per favore.","si fer-mi kwi per fa-vo-re"],
+  "附近有地铁站吗？":["C'è una stazione della metro qui vicino?","che u-na sta-tsi-o-ne del-la me-tro kwi vi-chi-no"],
+  "请带我去这个地址。":["Mi porti a questo indirizzo.","mi por-ti a kwe-sto in-di-ri-tso"],
+  "我想点餐。":["Vorrei ordinare.","vo-re-i or-di-na-re"],
+  "有什么推荐菜？":["Cosa mi consiglia?","ko-za mi kon-si-lya"],
+  "不要太辣。":["Non troppo piccante, per favore.","non trop-po pi-kan-te per fa-vo-re"],
+  "结账，谢谢。":["Il conto, grazie.","il kon-to gra-tsi-e"],
+  "好吃！":["Delizioso!","de-li-tsi-o-so"],
+  "请给我一杯水。":["Un bicchiere d'acqua, per favore.","un bi-kye-re dak-kwa per fa-vo-re"],
+  "这个多少钱？":["Quanto costa?","kwan-to kos-ta"],
+  "能便宜一点吗？":["Può scontare un po'?","pwo skon-ta-re un po"],
+  "可以刷卡吗？":["Posso pagare con la carta?","pos-so pa-ga-re kon la kar-ta"],
+  "我可以试穿吗？":["Posso provarlo?","pos-so pro-var-lo"],
+  "我只是随便看看。":["Sto solo guardando.","sto so-lo gua-rdan-do"],
+  "我有预订。":["Ho una prenotazione.","o u-na pre-no-ta-tsi-o-ne"],
+  "现在可以办理入住吗？":["Posso fare il check-in adesso?","pos-so fa-re il chek-in a-des-so"],
+  "Wi-Fi 密码是什么？":["Qual è la password del Wi-Fi?","kwal e la pas-word del wi-fi"],
+  "明早可以叫醒我吗？":["Può svegliarmi domattina?","pwo sve-lyar-mi do-mat-ti-na"],
+  "请帮我叫救护车！":["Chiami un'ambulanza!","kya-mi un-am-bu-lan-tsa"],
+  "我的护照丢了。":["Ho perso il passaporto.","o per-so il pas-sa-por-to"],
+  "请帮我叫警察！":["Chiami la polizia!","kya-mi la po-li-tsi-a"]
+};
+var PT={
+  "你好！":["Olá!","o-la"],
+  "谢谢！":["Obrigado!","o-bli-ga-do"],
+  "再见！":["Adeus!","a-de-us"],
+  "打扰一下。":["Com licença.","kom li-sen-sa"],
+  "我听不懂。":["Não entendo.","nao en-ten-do"],
+  "你会说中文吗？":["Você fala chinês?","vo-se fa-la chi-nez"],
+  "这个怎么走？":["Como chego lá?","ko-mo she-go la"],
+  "我要买两张票。":["Quero dois bilhetes.","ke-ro do-is bi-ye-tes"],
+  "到市中心要多久？":["Quanto tempo leva até o centro?","kwan-to ten-po le-va a-te o sen-tro"],
+  "请在这里停车。":["Pare aqui, por favor.","pa-re a-ki por fa-vor"],
+  "附近有地铁站吗？":["Há uma estação de metrô perto?","a u-ma es-ta-sa-o de me-tro per-to"],
+  "请带我去这个地址。":["Leve-me a este endereço.","le-ve-me a es-te en-de-re-so"],
+  "我想点餐。":["Quero pedir.","ke-ro pe-dir"],
+  "有什么推荐菜？":["O que você recomenda?","o ke vo-se re-ko-men-da"],
+  "不要太辣。":["Sem pimenta, por favor.","sem pi-men-ta por fa-vor"],
+  "结账，谢谢。":["A conta, obrigado.","a kon-ta o-bli-ga-do"],
+  "好吃！":["Delicioso!","de-li-si-o-zo"],
+  "请给我一杯水。":["Um copo de água, por favor.","um ko-po de a-gua por fa-vor"],
+  "这个多少钱？":["Quanto custa?","kwan-to kus-ta"],
+  "能便宜一点吗？":["Pode baixar um pouco?","po-de bai-shar um po-ko"],
+  "可以刷卡吗？":["Posso pagar com cartão?","pos-so pa-gar kom kar-tao"],
+  "我可以试穿吗？":["Posso provar?","pos-so pro-var"],
+  "我只是随便看看。":["Só estou olhando.","so es-tou o-lyan-do"],
+  "我有预订。":["Tenho uma reserva.","te-nyo u-ma re-zer-va"],
+  "现在可以办理入住吗？":["Posso fazer o check-in agora?","pos-so fa-zer o chek-in a-go-ra"],
+  "Wi-Fi 密码是什么？":["Qual é a senha do Wi-Fi?","kwal e a se-nya do wi-fi"],
+  "明早可以叫醒我吗？":["Você pode me acordar amanhã de manhã?","vo-se po-de me a-kor-dar a-ma-nya de ma-nya"],
+  "请帮我叫救护车！":["Chame uma ambulância!","sha-me u-ma am-bu-lan-si-a"],
+  "我的护照丢了。":["Perdi meu passaporte.","per-di me-u pa-sa-por-te"],
+  "请帮我叫警察！":["Chame a polícia!","sha-me a po-li-si-a"]
+};
+var RU={
+  "你好！":["Здравствуйте!","zdra-stvuy-te"],
+  "谢谢！":["Спасибо!","spa-si-bo"],
+  "再见！":["До свидания!","do svi-da-ni-ya"],
+  "打扰一下。":["Извините.","iz-vi-ni-te"],
+  "我听不懂。":["Я не понимаю.","ya ne po-ni-ma-yu"],
+  "你会说中文吗？":["Вы говорите по-китайски?","vy go-vo-ri-te po-ki-tai-ski"],
+  "这个怎么走？":["Как туда пройти?","kak tu-da proy-ti"],
+  "我要买两张票。":["Два билета, пожалуйста.","dva bi-le-ta pa-zhal-sta"],
+  "到市中心要多久？":["Сколько ехать до центра?","skol-ko e-khat do tsen-tra"],
+  "请在这里停车。":["Остановитесь здесь, пожалуйста.","o-sta-no-vi-tes zdes pa-zhal-sta"],
+  "附近有地铁站吗？":["Рядом есть метро?","rya-dom est me-tro"],
+  "请带我去这个地址。":["Отвезите меня по этому адресу.","ot-ve-zit me-nya po e-to-mu a-dre-su"],
+  "我想点餐。":["Я хочу заказать.","ya ho-chu za-ka-zat"],
+  "有什么推荐菜？":["Что вы рекомендуете?","chto vy re-ko-men-du-e-te"],
+  "不要太辣。":["Не слишком остро, пожалуйста.","ne slip-shkom ost-ro pa-zhal-sta"],
+  "结账，谢谢。":["Счёт, пожалуйста.","schyot pa-zhal-sta"],
+  "好吃！":["Вкусно!","vku-sno"],
+  "请给我一杯水。":["Стакан воды, пожалуйста.","sta-kan vo-dy pa-zhal-sta"],
+  "这个多少钱？":["Сколько стоит?","skol-ko sto-it"],
+  "能便宜一点吗？":["Можно дешевле?","mozh-no de-shev-le"],
+  "可以刷卡吗？":["Можно платить картой?","mozh-no pla-tit kar-toy"],
+  "我可以试穿吗？":["Можно примерить?","mozh-no pri-me-rit"],
+  "我只是随便看看。":["Я просто смотрю.","ya pros-to smot-ryu"],
+  "我有预订。":["У меня бронь.","u me-nya bron"],
+  "现在可以办理入住吗？":["Можно заселиться сейчас?","mozh-no za-se-lit-sya sey-chas"],
+  "Wi-Fi 密码是什么？":["Какой пароль от Wi-Fi?","ka-koy pa-rol ot wi-fi"],
+  "明早可以叫醒我吗？":["Разбудите меня завтра утром?","raz-bu-dit me-nya zav-tra ut-rom"],
+  "请帮我叫救护车！":["Вызовите скорую!","vy-zo-vit sko-ru-yu"],
+  "我的护照丢了。":["Я потерял паспорт.","ya po-te-ryal pas-port"],
+  "请帮我叫警察！":["Вызовите полицию!","vy-zo-vit po-li-si-yu"]
+};
+var VI={
+  "你好！":["Xin chào!","sin chao"],
+  "谢谢！":["Cảm ơn!","gam on"],
+  "再见！":["Tạm biệt!","tam biet"],
+  "打扰一下。":["Xin lỗi.","sin loi"],
+  "我听不懂。":["Tôi không hiểu.","toi khong hieu"],
+  "你会说中文吗？":["Bạn có nói tiếng Trung không?","ban ko noi tieng trung khong"],
+  "这个怎么走？":["Làm thế nào để đi đến đó?","lam te nao de di den do"],
+  "我要买两张票。":["Tôi muốn mua hai vé.","toi muon mua hai ve"],
+  "到市中心要多久？":["Đi đến trung tâm mất bao lâu?","di den trung tam mat bao lau"],
+  "请在这里停车。":["Xin đỗ xe ở đây.","sin do xe o day"],
+  "附近有地铁站吗？":["Gần đây có ga tàu điện ngầm không?","gan day ko ga tau dien ngam khong"],
+  "请带我去这个地址。":["Xin đưa tôi đến địa chỉ này.","sin dua toi den dia chi nay"],
+  "我想点餐。":["Tôi muốn gọi món.","toi muon goi mon"],
+  "有什么推荐菜？":["Món gì ngon nhất?","mon gi ngon nhat"],
+  "不要太辣。":["Đừng cho cay, cảm ơn.","dung cho cay gam on"],
+  "结账，谢谢。":["Tính tiền, cảm ơn.","tinh tien gam on"],
+  "好吃！":["Ngon quá!","ngon qua"],
+  "请给我一杯水。":["Cho tôi một ly nước, cảm ơn.","cho toi mot ly nuoc gam on"],
+  "这个多少钱？":["Cái này bao nhiêu tiền?","cai nay bao nhieu tien"],
+  "能便宜一点吗？":["Giảm giá một chút được không?","giam gia mot chut duoc khong"],
+  "可以刷卡吗？":["Trả bằng thẻ được không?","tra bang the duoc khong"],
+  "我可以试穿吗？":["Tôi thử được không?","toi thu duoc khong"],
+  "我只是随便看看。":["Tôi chỉ xem thôi.","toi chi xem thoi"],
+  "我有预订。":["Tôi đã đặt phòng.","toi da dat phong"],
+  "现在可以办理入住吗？":["Giờ có thể nhận phòng được không?","gio co the nhan phong duoc khong"],
+  "Wi-Fi 密码是什么？":["Mật khẩu Wi-Fi là gì?","mat khau wi-fi la gi"],
+  "明早可以叫醒我吗？":["Sáng mai gọi tôi dậy nhé?","sang mai goi toi day nhe"],
+  "请帮我叫救护车！":["Gọi xe cấp cứu cho tôi!","goi xe cap cuu cho toi"],
+  "我的护照丢了。":["Tôi bị mất hộ chiếu.","toi bi mat ho chieu"],
+  "请帮我叫警察！":["Gọi công an cho tôi!","goi cong an cho toi"]
+};
+var ID={
+  "你好！":["Halo!","ha-lo"],
+  "谢谢！":["Terima kasih!","te-ri-ma ka-sih"],
+  "再见！":["Selamat tinggal!","se-la-mat ting-gal"],
+  "打扰一下。":["Permisi.","per-mi-si"],
+  "我听不懂。":["Saya tidak mengerti.","sa-ya ti-dak men-ger-ti"],
+  "你会说中文吗？":["Bisa bicara bahasa Mandarin?","bi-sa bi-ka-ra ba-ha-sa man-da-rin"],
+  "这个怎么走？":["Bagaimana ke sana?","ba-gai-ma-na ke sa-na"],
+  "我要买两张票。":["Saya mau beli dua tiket.","sa-ya mau be-li dua ti-ket"],
+  "到市中心要多久？":["Berapa lama ke pusat kota?","be-ra-pa la-ma ke pu-sat ko-ta"],
+  "请在这里停车。":["Tolong berhenti di sini.","to-long ber-hen-ti di si-ni"],
+  "附近有地铁站吗？":["Ada stasiun metro di dekat sini?","a-da sta-si-un me-tro di de-kat si-ni"],
+  "请带我去这个地址。":["Tolong antar saya ke alamat ini.","to-long an-tar sa-ya ke a-la-mat ini"],
+  "我想点餐。":["Saya mau pesan.","sa-ya mau pe-san"],
+  "有什么推荐菜？":["Ada rekomendasi menu?","a-da re-ko-men-da-si me-nu"],
+  "不要太辣。":["Jangan terlalu pedas.","jan-gan ter-la-lu pe-das"],
+  "结账，谢谢。":["Bon, terima kasih.","bon te-ri-ma ka-sih"],
+  "好吃！":["Enak sekali!","e-nak se-ka-li"],
+  "请给我一杯水。":["Tolong beri saya segelas air.","to-long be-ri sa-ya se-ge-las air"],
+  "这个多少钱？":["Ini berapa harganya?","ini be-ra-pa har-ga-nya"],
+  "能便宜一点吗？":["Bisa murah sedikit?","bi-sa mu-rah se-di-kit"],
+  "可以刷卡吗？":["Bisa bayar pakai kartu?","bi-sa ba-yar pa-kai kar-tu"],
+  "我可以试穿吗？":["Boleh mencoba?","bo-leh men-co-ba"],
+  "我只是随便看看。":["Saya hanya melihat-lihat.","sa-ya han-ya me-li-hat-li-hat"],
+  "我有预订。":["Saya sudah memesan.","sa-ya su-dah me-me-san"],
+  "现在可以办理入住吗？":["Bisa check-in sekarang?","bi-sa chek-in se-ka-rang"],
+  "Wi-Fi 密码是什么？":["Apa kata sandi Wi-Fi?","a-pa ka-ta san-di wi-fi"],
+  "明早可以叫醒我吗？":["Bisa bangunkan saya besok pagi?","bi-sa ba-gun-kan sa-ya be-sok pa-gi"],
+  "请帮我叫救护车！":["Tolong panggil ambulans!","to-long pang-gil am-bu-lans"],
+  "我的护照丢了。":["Paspor saya hilang.","pas-por sa-ya hi-lang"],
+  "请帮我叫警察！":["Tolong panggil polisi!","to-long pang-gil po-li-si"]
+};
+var AR={
+  "你好！":["مرحباً!","mar-ha-ban"],
+  "谢谢！":["شكراً!","shuk-ran"],
+  "再见！":["مع السلامة!","ma-a sal-la-ma"],
+  "打扰一下。":["عذراً.","udh-ran"],
+  "我听不懂。":["لا أفهم.","la af-ham"],
+  "你会说中文吗？":["هل تتحدث الصينية؟","hal ta-ta-had-dath al-si-ni-yya"],
+  "这个怎么走？":["كيف أصل إلى هناك؟","kay-fa a-si-lu i-la hu-na-ka"],
+  "我要买两张票。":["أريد تذكرتين.","u-reed tadh-ki-ra-tain"],
+  "到市中心要多久？":["كم يستغرق الوصول إلى وسط المدينة؟","kam yas-taghri-qu al-wu-sul i-la wasat al-ma-di-na"],
+  "请在这里停车。":["يرجى التوقف هنا.","yar-ji at-ta-waq-qu-fu hu-na"],
+  "附近有地铁站吗？":["هل هناك محطة مترو قريبة؟","hal hu-na-ka mahat-tat met-ro ka-ri-ba"],
+  "请带我去这个地址。":["يرجى اصطحابي إلى هذا العنوان.","yar-ji is-tish-ha-bi i-la ha-dha al-un-wan"],
+  "我想点餐。":["أريد أن أطلب الطعام.","u-reed an at-lu-ba at-ta-am"],
+  "有什么推荐菜？":["ما الذي تنصح به؟","ma al-la-dhi tan-sa-hu bi-hi"],
+  "不要太辣。":["ليس حاراً من فضلك.","lay-sa ha-ran min fad-lik"],
+  "结账，谢谢。":["الحساب، شكراً.","al-hi-sab shuk-ran"],
+  "好吃！":["لذيذ!","la-dhidh"],
+  "请给我一杯水。":["كوب ماء من فضلك.","kub ma-an min fad-lik"],
+  "这个多少钱？":["كم السعر؟","kam al-si-ar"],
+  "能便宜一点吗？":["هل يمكن تخفيض السعر؟","hal yum-kin takh-fid al-si-ar"],
+  "可以刷卡吗？":["هل يمكن الدفع بالبطاقة؟","hal yum-kin ad-daf-u bi-l-bi-ta-ka"],
+  "我可以试穿吗？":["هل يمكنني التجربة؟","hal yum-kin-ni at-ta-jri-ba"],
+  "我只是随便看看。":["أنا أتصفح فقط.","a-na a-ta-saf-fa-hu fa-qat"],
+  "我有预订。":["لدي حجز.","la-day hajz"],
+  "现在可以办理入住吗？":["هل يمكن تسجيل الوصول الآن؟","hal yum-kin tas-jil al-wu-sul al-an"],
+  "Wi-Fi 密码是什么？":["ما كلمة مرور الواي فاي؟","ma ki-l-mat mu-rur al-way fi"],
+  "明早可以叫醒我吗？":["هل يمكن إيقاظي غداً صباحاً؟","hal yum-kin ikhaz-i gha-dan sa-ba-han"],
+  "请帮我叫救护车！":["يرجى استدعاء الإسعاف!","yar-ji is-tid-a al-is-af"],
+  "我的护照丢了。":["فقدت جواز سفري.","fa-qad-tu ja-waz sa-fa-ri"],
+  "请帮我叫警察！":["يرجى استدعاء الشرطة!","yar-ji is-tid-a ash-shur-ta"]
+};
 /* 词典就绪后填充各语言数据（词典定义在 LANGS 之后，此处延迟填充） */
 LANGS.forEach(function(l){
   if(!l.data && l.name==='日语') l.data=mapCats(JA);
   if(!l.data && l.name==='韩语') l.data=mapCats(KO);
   if(!l.data && l.name==='泰语') l.data=mapCats(TH);
   if(!l.data && l.name==='法语') l.data=mapCats(FR);
+  if(!l.data && l.name==='西班牙语') l.data=mapCats(ES);
+  if(!l.data && l.name==='德语') l.data=mapCats(DE);
+  if(!l.data && l.name==='意大利语') l.data=mapCats(IT);
+  if(!l.data && l.name==='葡萄牙语') l.data=mapCats(PT);
+  if(!l.data && l.name==='俄语') l.data=mapCats(RU);
+  if(!l.data && l.name==='越南语') l.data=mapCats(VI);
+  if(!l.data && l.name==='印尼语') l.data=mapCats(ID);
+  if(!l.data && l.name==='阿拉伯语') l.data=mapCats(AR);
 });
 
 /* ---------- 状态与渲染 ---------- */
@@ -433,7 +721,7 @@ function flash(el,msg){
 }
 
 /* ---------------- 自由翻译 ---------------- */
-var TR_SPEAK={en:'en-US','zh-Hans':'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH',fr:'fr-FR'};
+var TR_SPEAK={en:'en-US','zh-Hans':'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH',fr:'fr-FR',es:'es-ES',de:'de-DE',it:'it-IT',pt:'pt-PT',ru:'ru-RU',vi:'vi-VN',id:'id-ID',ar:'ar-SA'};
 var trBtn=document.getElementById('trBtn');
 var trInput=document.getElementById('trInput');
 var trFrom=document.getElementById('trFrom');
