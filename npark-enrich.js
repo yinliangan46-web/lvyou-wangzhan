@@ -23,50 +23,106 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   /* ============ 天文：日出日落 + 黄金时刻（NOAA 简化） ============ */
-  var TZ = {
-    sanjiangyuan: 8, 'giant-panda': 8, 'tiger-leopard': 8, 'hainan-rainforest': 8, wuyishan: 8,
-    yellowstone: -7, yosemite: -8, 'grand-canyon': -7, banff: -7, jasper: -7,
-    uluru: 9.5, 'blue-mountains': 11, tongariro: 13, kruger: 2, serengeti: 3,
-    'perito-moreno': -3, 'torres-del-paine': -3, 'fuji-hakone-izu': 9, vatnajokull: 0
+  /* 时区：按园区所在国家/地区的夏令时规则，随月份自动切换 */
+  var TZRULE = {
+    sanjiangyuan: [8, 8, 0], 'giant-panda': [8, 8, 0], 'tiger-leopard': [8, 8, 0],
+    'hainan-rainforest': [8, 8, 0], wuyishan: [8, 8, 0],
+    yellowstone: [-7, -6, 1], yosemite: [-8, -7, 1], 'grand-canyon': [-7, -6, 1],
+    banff: [-7, -6, 1], jasper: [-7, -6, 1],
+    uluru: [9.5, 9.5, 0],
+    'blue-mountains': [10, 11, -1], tongariro: [12, 13, -1],
+    kruger: [2, 2, 0], serengeti: [3, 3, 0],
+    'perito-moreno': [-3, -3, 0], 'torres-del-paine': [-4, -3, -1],
+    'fuji-hakone-izu': [9, 9, 0], vatnajokull: [0, 0, 0]
   };
-  function sunTimes(lat, lon, date, tz) {
-    tz = tz == null ? 8 : tz;
+  /* [标准时, 夏令时, 规则] 规则：1=北半球(4–10 月夏令时) -1=南半球(10–3 月) 0=无夏令时 */
+  function tzOf(pid, m) {
+    var r = TZRULE[pid] || [8, 8, 0];
+    if (!r[2]) return r[0];
+    var summer = r[2] > 0 ? (m >= 4 && m <= 10) : (m >= 10 || m <= 3);
+    return summer ? r[1] : r[0];
+  }
+
+  /* NOAA 太阳位置：比简化式在 60° 以上高纬更准（误差 <1 分钟） */
+  function solarPos(ms) {
     var rad = Math.PI / 180;
-    var day = Math.floor((date - new Date(date.getFullYear(), 0, 1)) / 86400000) + 1;
-    var g = 2 * Math.PI / 365 * (day - 1);
-    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
-      - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
-    var decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
-      - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
-      - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
-    function hourAngle(alt) {
-      var cosH = (Math.sin(alt * rad) - Math.sin(lat * rad) * Math.sin(decl)) /
+    var T = (ms / 86400000 + 2440587.5 - 2451545.0) / 36525;
+    var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032) + 360) % 360;
+    var M = (357.52911 + T * (35999.05029 - 0.0001537 * T) + 360) % 360;
+    var e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    var C = Math.sin(M * rad) * (1.914602 - T * (0.004817 + 0.000014 * T))
+      + Math.sin(2 * M * rad) * (0.019993 - 0.000101 * T)
+      + Math.sin(3 * M * rad) * 0.000289;
+    var omega = (125.04 - 1934.136 * T) * rad;
+    var lambda = (L0 + C - 0.00569 - 0.00478 * Math.sin(omega)) * rad;
+    var eps = (23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60
+      + 0.00256 * Math.cos(omega)) * rad;
+    var decl = Math.asin(Math.sin(eps) * Math.sin(lambda)) / rad;
+    var y = Math.tan(eps / 2); y = y * y;
+    var eqTime = 4 / rad * (y * Math.sin(2 * L0 * rad) - 2 * e * Math.sin(M * rad)
+      + 4 * e * y * Math.sin(M * rad) * Math.cos(2 * L0 * rad)
+      - 0.5 * y * y * Math.sin(4 * L0 * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+    return { decl: decl, eqTime: eqTime };
+  }
+
+  function sunTimes(lat, lon, month, day, tz) {
+    tz = tz || 0;
+    var rad = Math.PI / 180;
+    var utcNoon = Date.UTC(2026, month - 1, day, 12, 0, 0);
+    var sp = solarPos(utcNoon);
+    var decl = sp.decl * rad;
+
+    function cosRaw(alt) {
+      return (Math.sin(alt * rad) - Math.sin(lat * rad) * Math.sin(decl)) /
         (Math.cos(lat * rad) * Math.cos(decl));
-      cosH = Math.max(-1, Math.min(1, cosH));
-      return Math.acos(cosH) / rad;
     }
-    var noon = 720 - 4 * lon - eq;
+    function hourAngle(alt) {
+      return Math.acos(Math.max(-1, Math.min(1, cosRaw(alt)))) / rad;
+    }
+    var rawH0 = cosRaw(-0.833);
+    var polar = rawH0 > 1 ? 'night' : rawH0 < -1 ? 'day' : '';
+    var noon = 720 - 4 * lon - sp.eqTime;
+
     function fmt(min) {
-      min = ((min + tz * 60) % 1440 + 1440) % 1440;
-      return pad(Math.floor(min / 60)) + ':' + pad(Math.round(min % 60));
+      var v = Math.round(min + tz * 60);
+      v = ((v % 1440) + 1440) % 1440;
+      return pad(Math.floor(v / 60)) + ':' + pad(v % 60);
     }
     var h0 = hourAngle(-0.833), h6 = hourAngle(6), hn6 = hourAngle(-6);
     return {
-      rise: fmt(noon - h0 * 4),
-      set: fmt(noon + h0 * 4),
+      rise: polar ? '—' : fmt(noon - h0 * 4),
+      set: polar ? '—' : fmt(noon + h0 * 4),
       noon: fmt(noon),
       goldAM: fmt(noon - h6 * 4),
       goldPM: fmt(noon + h6 * 4),
       blueAM: fmt(noon - hn6 * 4),
       bluePM: fmt(noon + hn6 * 4),
-      noonMin: noon + tz * 60,
       riseMin: ((noon - h0 * 4 + tz * 60) % 1440 + 1440) % 1440,
       setMin: ((noon + h0 * 4 + tz * 60) % 1440 + 1440) % 1440,
-      tz: tz
+      split: polar === 'night' ? 0 : polar === 'day' ? 1440 : Math.round(h0 * 8),
+      polar: polar, tz: tz, month: month
     };
   }
+
   var lat = park.coords[1], lon = park.coords[0];
-  var sun = sunTimes(lat, lon, new Date(), TZ[park.id]);
+  var BEST = parseMonths(park.bestSeason);
+  var bestMonths = Object.keys(BEST).map(Number).sort(function (a, b) { return a - b; });
+  function midOfFirstSpan() {
+    var seg = String(park.bestSeason || '').split('/')[0].trim();
+    var cross = seg.match(/(\d{1,2})\s*[-–—~]\s*次年\s*(\d{1,2})/);
+    if (cross) {
+      var a = +cross[1], b = +cross[2] + 12;
+      return ((a + b) / 2 - 1) % 12 + 1;
+    }
+    var rg = seg.match(/(\d{1,2})\s*[-–—~]\s*(\d{1,2})/);
+    if (rg) return Math.round((+rg[1] + +rg[2]) / 2);
+    var one = seg.match(/(\d{1,2})/);
+    return one ? +one[1] : 7;
+  }
+  var curMonth = bestMonths.length ? midOfFirstSpan() : 7;
+  var curDay = 15;
+  function computeSun(m) { return sunTimes(lat, lon, m, curDay, tzOf(park.id, m)); }
+  var sun = computeSun(curMonth);
 
   /* ============ 1. 首屏：设园年份 + 资历 ============ */
   (function () {
@@ -200,19 +256,12 @@
       var steps = Math.round(walkKm * 1312);
       var fatigue = Math.max(1, Math.min(5, Math.round(diffScore(r.difficulty) + (walkKm > 8 ? 1 : 0) + (climb > 600 ? 1 : 0))));
 
-      /* —— 时间轴 —— */
-      var totalMin = 0, run = null;
+      /* —— 时间轴（日落随所选月份变，见 refreshRuns） —— */
+      var totalMin = 0;
       if (pts.length > 1) {
-        var start = 8 * 60 + 30;
         var drive = km / 38 * 60;          /* 山区公路按 38km/h 保守估 */
         var stay = (pts.length - 2) * 35;  /* 中间节点各留 35 分钟 */
         totalMin = Math.round(drive + stay + 40);
-        var end = start + totalMin;
-        run = {
-          start: start, end: end,
-          ok: end < sun.setMin - 30,
-          after: end - (sun.setMin - 30)
-        };
       }
 
       var box = document.createElement('div');
@@ -225,39 +274,103 @@
         '<div><em>' + steps.toLocaleString('zh-CN') + '</em><span>预计步数</span></div>' +
         '<div><em class="np-fat f' + fatigue + '">' + '●'.repeat(fatigue) + '○'.repeat(5 - fatigue) + '</em><span>疲劳分 ' + fatigue + '/5</span></div>' +
         '</div>' +
-        (run ? '<div class="np-bd-run ' + (run.ok ? 'ok' : 'ng') + '">' +
-          '<i class="fas ' + (run.ok ? 'fa-circle-check' : 'fa-triangle-exclamation') + '"></i>' +
-          '<span>' + (run.ok
-            ? '08:30 出发，约 ' + fmtMin(run.end) + ' 回到起点；日落 ' + sun.set + '，来得及。'
-            : '08:30 出发，约 ' + fmtMin(run.end) + ' 才收得回来，已经过了日落（' + sun.set + '）' +
-              (run.after > 60 ? '，天黑后还在山里' : '') + '——要么提前 1 小时进园，要么砍掉一个中间点。') +
-          '</span></div>' : '') +
+        (totalMin ? '<div class="np-bd-run" data-min="' + totalMin + '" data-start="510"></div>' : '') +
         '<p class="np-bd-note">爬升按园区海拔区间与线路难度折算；疲劳分把“下坡伤膝盖”也算进去了，不是体能评级。</p>';
       var track = card.querySelector('.np-track');
       card.insertBefore(box, track || null);
     });
   })();
+
   function fmtMin(m) { m = Math.round(m); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
 
-  /* ============ 6. 四时光线 ============ */
+  function refreshRuns() {
+    var nodes = document.querySelectorAll('.np-bd-run');
+    Array.prototype.forEach.call(nodes, function (el) {
+      var min = +el.getAttribute('data-min'), start = +el.getAttribute('data-start') || 510;
+      var end = start + min;
+      var sunny = sun.polar === 'night' ? false : true;
+      var ok = sun.polar === 'day' ? true : (sunny && end < sun.setMin - 30);
+      var after = end - (sun.setMin - 30);
+      el.className = 'np-bd-run ' + (ok ? 'ok' : 'ng');
+      el.innerHTML = '<i class="fas ' + (ok ? 'fa-circle-check' : 'fa-triangle-exclamation') + '"></i>' +
+        '<span>' + (ok
+          ? fmtMin(start) + ' 出发，约 ' + fmtMin(end) + ' 回到起点；' +
+            (sun.polar === 'day' ? '这个月太阳不落，随便走。' : '日落 ' + sun.set + '，来得及。')
+          : fmtMin(start) + ' 出发，约 ' + fmtMin(end) + ' 才收得回来，' +
+            (sun.polar === 'night' ? '这个月太阳根本升不起来，' : '已经过了日落（' + sun.set + '）') +
+            (after > 60 ? '，天黑后还在山里' : '') + '——要么提前 1 小时进园，要么砍掉一个中间点。') +
+        '</span>';
+    });
+  }
+  refreshRuns();
+
+  /* ============ 6. 季节光线：月份可切换 ============ */
+  function lightStripHtml(s) {
+    if (s.polar === 'night') {
+      return '<div class="np-polar">这个月太阳不升起（极夜）：全天都在灰蓝里，拍雪面反而干净，但没有暖光侧影。</div>';
+    }
+    if (s.polar === 'day') {
+      return '<div class="np-polar">这个月太阳不落（极昼）：没有常规日落，“黄金时刻”要等到夜里太阳角度最低的那一两个小时。</div>';
+    }
+    var items = [
+      { k: '蓝调（日出处）', t: s.blueAM, d: '天光刚亮，雪峰与湖面呈冷蓝，适合拍空镜' },
+      { k: '黄金时刻（上午）', t: s.goldAM, d: '侧光斜射，山体有层次；逆光雪峰会发白' },
+      { k: '正午', t: s.noon, d: '顶光最平，适合赶路而不是拍照' },
+      { k: '黄金时刻（傍晚）', t: s.goldPM, d: '暖光打崖壁，日落前 40 分钟到位最稳' },
+      { k: '蓝调（日落后）', t: s.bluePM, d: '天空剩一层蓝，人造光与自然光平衡' },
+      { k: '日落', t: s.set, d: '山区日落比平原快，提前 20 分钟收脚' }
+    ];
+    return items.map(function (x) {
+      return '<div class="np-light-cell"><em>' + x.t + '</em><b>' + esc(x.k) + '</b><span>' + esc(x.d) + '</span></div>';
+    }).join('');
+  }
+
+  function lightNoteHtml(s) {
+    var tzTxt = 'UTC' + (s.tz >= 0 ? '+' : '−') + String(Math.abs(s.tz)).replace('.5', '.5');
+    var daylight = s.polar ? '' : ('白昼 ' + Math.floor(s.split / 60) + ' 时 ' + pad(s.split % 60) + ' 分');
+    return '按 ' + s.month + ' 月 ' + curDay + ' 日（当地时区 ' + tzTxt + '）计算 · 日出 ' + s.rise +
+      ' / 日落 ' + s.set + (daylight ? ' · ' + daylight : '') +
+      '。太阳位置按经纬度与当日赤纬算（NOAA 公式，高纬误差也在分钟级），山体遮挡会让实际日出晚、日落早十几分钟。' +
+      '换月份后，线路卡里的“跑得完吗”和下面的进园卡会一起改。';
+  }
+
+  function monthBarHtml() {
+    var s = '';
+    for (var m = 1; m <= 12; m++) {
+      s += '<button type="button" class="np-month-btn' + (BEST[m] ? ' is-rec' : '') +
+        (m === curMonth ? ' is-on' : '') + '" data-m="' + m + '">' + m + '</button>';
+    }
+    return '<div class="np-month-bar" id="npMonthBar"><span class="np-month-lab">看哪个月</span>' + s +
+      '<span class="np-month-hint">绿点 = 园区推荐季</span></div>';
+  }
+
+  function refreshLight() {
+    var s = computeSun(curMonth);
+    sun = s;
+    var strip = $('npLightStrip'), note = $('npLightNote'), sub = $('npLightSub');
+    if (strip) strip.innerHTML = lightStripHtml(s);
+    if (note) note.textContent = lightNoteHtml(s);
+    if (sub) sub.textContent = park.name + ' · ' + curMonth + ' 月' + (BEST[curMonth] ? ' · 推荐季' : ' · 非最佳季');
+    var btns = document.querySelectorAll('#npMonthBar .np-month-btn');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.classList.toggle('is-on', +b.getAttribute('data-m') === curMonth);
+    });
+  }
+
   (function () {
     var host = $('npLight');
     if (!host) return;
-    var items = [
-      { k: '蓝调（日出处）', t: sun.blueAM, d: '天光刚亮，雪峰与湖面呈冷蓝，适合拍空镜' },
-      { k: '黄金时刻（上午）', t: sun.goldAM, d: '侧光斜射，山体有层次；逆光雪峰会发白' },
-      { k: '正午', t: sun.noon, d: '顶光最平，适合赶路而不是拍照' },
-      { k: '黄金时刻（傍晚）', t: sun.goldPM, d: '暖光打崖壁，日落前 40 分钟到位最稳' },
-      { k: '蓝调（日落后）', t: sun.bluePM, d: '天空剩一层蓝，人造光与自然光平衡' },
-      { k: '日落', t: sun.set, d: '山区日落比平原快，提前 20 分钟收脚' }
-    ];
     host.innerHTML =
-      '<div class="np-light-hd"><b>今天的光怎么走</b><span>按坐标算的，' + esc(park.name) + ' · 当前日期</span></div>' +
-      '<div class="np-light-strip">' + items.map(function (x) {
-        return '<div class="np-light-cell"><em>' + x.t + '</em><b>' + esc(x.k) + '</b><span>' + esc(x.d) + '</span></div>';
-      }).join('') + '</div>' +
-      '<p class="np-light-note">日出 ' + sun.rise + ' · 日落 ' + sun.set +
-      '。时间按经纬度与当日太阳赤纬算，实际受地形遮挡会晚/早十几分钟；高纬园区（冰岛、班夫）季节差更大。</p>';
+      '<div class="np-light-hd"><b>这个月的光怎么走</b><span id="npLightSub"></span></div>' +
+      monthBarHtml() +
+      '<div class="np-light-strip" id="npLightStrip"></div>' +
+      '<p class="np-light-note" id="npLightNote"></p>';
+    refreshLight();
+    $('npMonthBar').addEventListener('click', function (e) {
+      var b = e.target.closest('.np-month-btn');
+      if (!b) return;
+      refreshAll(+b.getAttribute('data-m'));
+    });
   })();
 
   /* ============ 7. 劝退清单 ============ */
@@ -282,12 +395,12 @@
     var amap = 'https://uri.amap.com/marker?position=' + lon + ',' + lat + '&name=' + encodeURIComponent(park.name);
     host.innerHTML =
       '<div class="np-card-sheet" id="npCardSheet">' +
-        '<div class="np-card-top"><span class="np-card-brand">MYL · 进园卡</span><span>' + esc(park.country) + (park.province ? ' · ' + esc(park.province) : '') + '</span></div>' +
+        '<div class="np-card-top"><span class="np-card-brand">MYL · 进园卡</span><span>' + esc(park.country) + (park.province ? ' · ' + esc(park.province) : '') + ' · <i class="np-card-month" id="npCardMonth">' + curMonth + ' 月</i></span></div>' +
         '<h3>' + esc(park.name) + '</h3>' +
         '<p class="np-card-en">' + esc(park.en || '') + '</p>' +
         '<div class="np-card-grid">' +
           '<div><span>坐标</span><b>' + lat.toFixed(4) + ', ' + lon.toFixed(4) + '</b></div>' +
-          '<div><span>日出 / 日落</span><b>' + sun.rise + ' / ' + sun.set + '</b></div>' +
+          '<div><span>日出 / 日落</span><b data-sun="' + sun.polar + '">' + sun.rise + ' / ' + sun.set + '</b></div>' +
           '<div><span>最佳季</span><b>' + esc(park.bestSeason) + '</b></div>' +
           '<div><span>建议天数</span><b>' + esc(park.days) + '</b></div>' +
           '<div><span>紧急电话</span><b>' + esc(c.emergency || (isCN ? '110 / 120' : '—')) + '</b></div>' +
@@ -316,6 +429,23 @@
       else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
     });
   })();
+
+  function refreshCard() {
+    var b = document.querySelector('.np-card-grid [data-sun]');
+    if (b) {
+      b.setAttribute('data-sun', sun.polar);
+      b.textContent = sun.polar === 'night' ? '极夜' : sun.polar === 'day' ? '极昼' : (sun.rise + ' / ' + sun.set);
+    }
+    var mm = $('npCardMonth');
+    if (mm) mm.textContent = curMonth + ' 月';
+  }
+
+  function refreshAll(m) {
+    curMonth = m;
+    refreshLight();
+    refreshRuns();
+    refreshCard();
+  }
 
   /* ============ 9. 双园串联 ============ */
   (function () {
