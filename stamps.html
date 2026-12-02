@@ -43,6 +43,16 @@
   .stamp-card .sm{font-size:12px;color:var(--muted);margin-top:3px}
   .stamp-card .del{margin-top:8px;font-size:12px;color:#d94848;cursor:pointer}
   .empty{color:var(--muted);text-align:center;padding:30px;font-size:14px}
+  /* 自己记一笔 */
+  .quick{margin:18px 0 4px;border:1px solid rgba(20,50,100,.1);border-radius:14px;padding:14px 16px;background:var(--card);box-shadow:0 4px 18px rgba(20,50,100,.05)}
+  .quick h3{font-size:14px;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px}
+  .quick-row input{flex:1 1 140px;min-width:0;border:1px solid rgba(20,50,100,.14);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;outline:none;background:#fff}
+  .quick-row input:focus{border-color:var(--primary)}
+  .quick-go{flex:0 0 auto;border:none;border-radius:9px;padding:9px 14px;background:var(--primary);color:#fff;font-size:14px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .quick-hint{margin-top:8px;font-size:12px;color:var(--muted)}
+  .more-btn{display:block;width:100%;margin:2px 0 6px;padding:10px;border:1px dashed rgba(20,50,100,.22);background:transparent;border-radius:10px;color:var(--muted);font-size:13px;font-family:inherit;cursor:pointer}
+  .more-btn:hover{border-color:var(--primary);color:var(--primary)}
   .counter{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:14px;margin:10px 0}
   .counter b{color:var(--primary);font-size:18px}
   @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
@@ -74,6 +84,16 @@
   </div>
   <section class="city-tabs" id="tabs"></section>
   <section class="spot-grid" id="spots"></section>
+
+  <section class="quick">
+    <h3><i class="fas fa-pen-nib"></i> 列表里没有？自己记一笔</h3>
+    <div class="quick-row">
+      <input type="text" id="qSpot" placeholder="景点名，如：黄鹤楼、街边小馆" maxlength="20" />
+      <input type="text" id="qCity" placeholder="城市（可留空，默认用上方选中的城市）" maxlength="12" />
+      <button type="button" class="quick-go" id="qGo"><i class="fas fa-camera"></i> 选照片记下</button>
+    </div>
+    <p class="quick-hint">候选点只是推荐，不在名单里的地方照样能盖章，照片一样进册。</p>
+  </section>
 
   <section class="wall">
     <h3><i class="fas fa-stamp"></i> 我的印记墙</h3>
@@ -110,6 +130,7 @@
 var KEY='myl-stamps';
 var cur=null;
 var pending=null;
+var showAll=false;
 
 function $(id){return document.getElementById(id);}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}}
@@ -127,7 +148,7 @@ function spotsOf(c){
   }
   (c.bLandmarks||[]).forEach(function(x){arr.push({n:x,d:'当地代表性地标'});});
   (c.foods||[]).forEach(function(f){arr.push({n:f.name,d:'当地美食点位'});});
-  return arr.filter(function(x){ if(seen[x.n]) return false; seen[x.n]=1; return true; }).slice(0,12);
+  return arr.filter(function(x){ if(seen[x.n]) return false; seen[x.n]=1; return true; });
 }
 
 function tabList(){
@@ -144,7 +165,7 @@ function renderTabs(){
     return '<button class="ct'+(cur===c.name?' active':'')+'" data-k="'+c.name+'">'+c.name+'</button>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.ct'),function(b){
-    b.onclick=function(){cur=b.dataset.k;renderTabs();renderSpots();};
+    b.onclick=function(){cur=b.dataset.k;showAll=false;renderTabs();renderSpots();};
   });
 }
 
@@ -154,13 +175,17 @@ function renderSpots(){
   if(!c){$('spots').innerHTML='<div class="empty">选择城市后查看可打卡点位。</div>';return;}
   var spots=spotsOf(c);
   if(!spots.length){$('spots').innerHTML='<div class="empty">该城景点整理中，可先到印记墙记录已上传的现场照片。</div>';return;}
-  $('spots').innerHTML=spots.map(function(s){
+  var shown = showAll ? spots : spots.slice(0,12);
+  var more = (!showAll && spots.length>12) ? '<button type="button" class="more-btn" id="moreSpots">还有 '+(spots.length-12)+' 个点，全部展开</button>' : '';
+  $('spots').innerHTML=shown.map(function(s){
     var key=c.name+'-'+s.n;
     var hit=stamps.find(function(x){return x.key===key;});
     return '<div class="spot"><h4>'+s.n+'</h4><div class="d">'+s.d+'</div>'+
       (hit?'<button class="btn btn-ghost" data-key="'+key+'"><i class="fas fa-check"></i> 已打卡</button>':'<button class="btn btn-primary" data-key="'+key+'" data-city="'+c.name+'"><i class="fas fa-camera"></i> 上传照片打卡</button>')+
     '</div>';
-  }).join('');
+  }).join('') + more;
+  var mb=$('moreSpots');
+  if(mb) mb.onclick=function(){ showAll=true; renderSpots(); };
   Array.prototype.forEach.call(document.querySelectorAll('.spot .btn'),function(b){
     b.onclick=function(){
       if(b.classList.contains('btn-ghost'))return;
@@ -179,7 +204,9 @@ $('fileInput').onchange=function(){
     var a=load();
     a=a.filter(function(x){return x.key!==pending.key;});
     a.push({key:pending.key,city:pending.city,spot:pending.spot,img:e.target.result,date:new Date().toLocaleDateString('zh-CN')});
-    save(a);pending=null;$('fileInput').value='';renderSpots();renderWall();
+    save(a);pending=null;$('fileInput').value='';
+    if($('qSpot')) $('qSpot').value='';
+    showAll=false;renderSpots();renderWall();
   };
   reader.readAsDataURL(f);
 };
@@ -198,7 +225,17 @@ function renderWall(){
   });
 }
 
-$('searchInput').addEventListener('input',function(){renderTabs();renderSpots();});
+$('searchInput').addEventListener('input',function(){showAll=false;renderTabs();renderSpots();});
+
+/* 自定义打卡：不在候选列表里的地方也能盖 */
+$('qGo').addEventListener('click',function(){
+  var sp=$('qSpot').value.trim();
+  var ct=$('qCity').value.trim()||cur||'';
+  if(!sp){ alert('先写个景点名，比如“黄鹤楼”。'); $('qSpot').focus(); return; }
+  if(!ct){ alert('再写个城市，或者在上方先选一座城市。'); $('qCity').focus(); return; }
+  pending={key:ct+'-'+sp, city:ct, spot:sp};
+  $('fileInput').click();
+});
 renderTabs();renderSpots();renderWall();
 </script>
 <script src="ai-strip.js?v=20261202b"></script>
