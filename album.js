@@ -820,21 +820,23 @@
     btn.innerHTML = '<i class="fas fa-hourglass-half"></i> 正在拼图…';
 
     var urls = REC.map(function (r) { return window.MYLPhoto ? MYLPhoto.get(r.key) : (r.img || ''); });
-    Promise.all(urls.map(function (u) {
+    var loaders = urls.map(function (u) {
       return new Promise(function (res) {
-        if (!u) return res(null);
+        if (!u) { res(null); return; }
         var im = new Image();
         im.onload = function () { res(im); };
         im.onerror = function () { res(null); };
         im.src = u;
       });
-    })).then(function (ims) {
-      drawLong(ims).then(function () {
-        btn.disabled = false; btn.innerHTML = old;
-      }).catch(function (e) {
-        alert('拼图失败：' + (e && e.message || '未知原因'));
+    });
+
+    Promise.all(loaders).then(function (ims) {
+      return drawLong(ims).then(function () {
         btn.disabled = false; btn.innerHTML = old;
       });
+    }).catch(function (e) {
+      alert('拼图失败：' + (e && e.message || '未知原因'));
+      btn.disabled = false; btn.innerHTML = old;
     });
   });
 
@@ -844,12 +846,14 @@
     return [(lon + 180) / 360 * n,
       (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n];
   }
+
   function pickZoom(pts, w, h) {
     for (var z = 7; z >= 3; z--) {
       var xs = [], ys = [];
       pts.forEach(function (p) {
         var m = mercPx(p[1], p[0], z);
-        xs.push(m[0]); ys.push(m[1]);
+        xs.push(m[0]);
+        ys.push(m[1]);
       });
       var bw = Math.max.apply(null, xs) - Math.min.apply(null, xs);
       var bh = Math.max.apply(null, ys) - Math.min.apply(null, ys);
@@ -857,6 +861,7 @@
     }
     return 3;
   }
+
   function tileUrl(z, x, y) {
     var s = ((x + y) % 4) + 1;
     return 'https://webrd0' + s + '.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=' +
@@ -869,22 +874,28 @@
       var FONT = '-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
       var MONO = 'ui-monospace,SFMono-Regular,Menlo,monospace';
       var SERIF = '"Noto Serif SC","Songti SC",serif';
-      function chash(x) { var h = 0; for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) >>> 0; return h; }
+      var INKS = ['#1c232b', '#b23a2e', '#2b3a55', '#5b4226', '#5a2d4a', '#8a3e1c'];
 
+      function chash(x) {
+        var h = 0;
+        for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) >>> 0;
+        return h;
+      }
+
+      /* 数据 */
       var withPho = [];
       REC.forEach(function (r, i) { if (ims[i]) withPho.push({ r: r, im: ims[i] }); });
       var shots = withPho.slice().reverse();
 
-      var cols = shots.length <= 12 ? 3 : (shots.length <= 24 ? 4 : 5);
-      var gap = cols === 3 ? 24 : (cols === 4 ? 20 : 16);
+      /* 邮票尺寸：张数越多列越密，票面按比例缩 */
+      var cols = shots.length <= 12 ? 4 : (shots.length <= 24 ? 5 : 6);
+      var gap = cols === 4 ? 18 : (cols === 5 ? 14 : 12);
       var cardW = Math.round((W - PAD * 2 - gap * (cols - 1)) / cols);
-      var phH = Math.round(cardW * .70);
-      var cityFs = Math.max(11, Math.min(17, Math.round(cardW * .062)));
-      var spotFs = Math.max(10, Math.min(14, Math.round(cardW * .05)));
-      var numFs = Math.max(8, Math.min(11, Math.round(cardW * .04)));
-      var inPad = Math.max(8, Math.round(cardW * .06));
-      var botH = Math.round(cityFs + spotFs + numFs + 34);
-      var cardH = phH + botH + inPad * 2;
+      var phH = Math.round(cardW * 1.34);
+      var headH = Math.round(6 + cardW * .84);
+      var footH = Math.round(cardW * .34);
+      var cardH = headH + phH + footH;
+      var padIn = Math.round(cardW * .07);
       var shotRows = Math.ceil(shots.length / cols);
       var hShot = shotRows ? shotRows * (cardH + gap) + 110 : 0;
 
@@ -898,7 +909,8 @@
       var H = 780 + 140 + hShot + 760 + 560 + (chRows ? chRows * 226 + 110 : 0) + hDir + hWish + 190;
 
       var cv = document.createElement('canvas');
-      cv.width = W; cv.height = H;
+      cv.width = W;
+      cv.height = H;
       var ctx = cv.getContext('2d');
       if (!ctx) { reject(new Error('浏览器不支持画布')); return; }
 
@@ -908,12 +920,14 @@
         ctx.textAlign = align || 'left';
         ctx.fillText(s, x, y);
       }
+
       function cover(im, dx, dy, dw, dh) {
         var ir = im.width / im.height, r = dw / dh, w2, h2, x2, y2;
         if (ir > r) { h2 = im.height; w2 = h2 * r; x2 = (im.width - w2) / 2; y2 = 0; }
         else { w2 = im.width; h2 = w2 / r; x2 = 0; y2 = (im.height - h2) / 2; }
         ctx.drawImage(im, x2, y2, w2, h2, dx, dy, dw, dh);
       }
+
       function wrap(s, x, y, maxW, lh, size, color, font) {
         ctx.font = size + 'px ' + (font || FONT);
         ctx.textAlign = 'left';
@@ -921,23 +935,98 @@
         for (var i = 0; i < s.length; i++) {
           var test = out + s[i];
           if (ctx.measureText(test).width > maxW && out) {
-            t(out, x, yy, size, color, font, 'left'); out = s[i]; yy += lh;
-          } else out = test;
+            t(out, x, yy, size, color, font, 'left');
+            out = s[i];
+            yy += lh;
+          } else {
+            out = test;
+          }
         }
         if (out) t(out, x, yy, size, color, font, 'left');
         return yy;
       }
 
+      /* 一张竖长票：文字在上，照片落在票面空白，条形码垫底 */
+      function stamp(sx, sy, o, num) {
+        var L = -cardW / 2, R = cardW / 2, T = -cardH / 2, B = cardH / 2;
+        var ink = INKS[chash(o.r.city) % INKS.length];
+        var pad = padIn;
+
+        ctx.save();
+        ctx.translate(sx + cardW / 2, sy + cardH / 2);
+
+        ctx.fillStyle = '#fbf8f0';
+        ctx.fillRect(L, T, cardW, cardH);
+        ctx.fillStyle = ink;
+        ctx.fillRect(L, T, cardW, 6);
+        ctx.strokeStyle = 'rgba(20,23,28,.10)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(L + .5, T + .5, cardW - 1, cardH - 1);
+
+        t('NO.' + ('00' + num).slice(-3), L + pad, T + 6 + cardW * .15, Math.max(7, cardW * .045), '#8a929c', MONO);
+        t(o.r.city, L + pad, T + 6 + cardW * .28, Math.max(8, cardW * .062), '#4a525c', FONT);
+
+        var fs2 = Math.min(cardW * .15, 26);
+        ctx.font = fs2 + 'px ' + SERIF;
+        while (fs2 > 8 && ctx.measureText(o.r.spot).width > cardW - pad * 2) {
+          fs2 -= 1;
+          ctx.font = fs2 + 'px ' + SERIF;
+        }
+        ctx.fillStyle = '#14171c';
+        ctx.textAlign = 'left';
+        ctx.fillText(o.r.spot, L + pad, T + 6 + cardW * .46);
+
+        var yl = T + 6 + cardW * .53;
+        ctx.strokeStyle = 'rgba(20,23,28,.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(L + pad, yl);
+        ctx.lineTo(R - pad, yl);
+        ctx.stroke();
+
+        t(o.r.dateStr || '', L + pad, yl + cardW * .13, Math.max(8, cardW * .068), '#2a3038', MONO);
+        t(solarOf(o.r.date) || '', L + pad, yl + cardW * .25, Math.max(7, cardW * .055), '#8a8f96', FONT);
+
+        /* 照片：正好落在票面空白处 */
+        var pTop = yl + cardW * .31;
+        cover(o.im, L + pad, pTop, cardW - pad * 2, phH);
+
+        /* 条形码 */
+        var bTop = B - footH + 6;
+        var bH = Math.max(12, footH * .42);
+        var bx = L + pad;
+        var seed = (chash(o.r.key) % 99991) + 1;
+        while (bx < R - pad - 1) {
+          seed = (seed * 1103515245 + 12345) % 2147483648;
+          var bw = 1 + (seed % 3);
+          if (Math.floor(seed / 7) % 3) {
+            ctx.fillStyle = '#1c232b';
+            ctx.fillRect(bx, bTop, bw, bH);
+          }
+          bx += bw + 1 + (Math.floor(seed / 11) % 2);
+        }
+
+        t('MYL · ENTRY', L + pad, B - 9, Math.max(7, cardW * .05), '#9aa0a8', MONO);
+        ctx.restore();
+      }
+
       /* 纸底 + 细纹 */
-      ctx.fillStyle = '#f3efe5'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#f3efe5';
+      ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = 'rgba(20,23,28,.028)';
       for (var gy = 0; gy < H; gy += 6) ctx.fillRect(0, gy, W, 1);
 
       /* ---- 封面 ---- */
       var coverIm = withPho.length ? withPho[withPho.length - 1].im : null;
-      ctx.fillStyle = '#14171c'; ctx.fillRect(0, 0, W, 640);
-      if (coverIm) { ctx.globalAlpha = .28; cover(coverIm, 0, 0, W, 640); ctx.globalAlpha = 1; }
-      ctx.strokeStyle = 'rgba(200,255,61,.28)'; ctx.lineWidth = 1;
+      ctx.fillStyle = '#14171c';
+      ctx.fillRect(0, 0, W, 640);
+      if (coverIm) {
+        ctx.globalAlpha = .28;
+        cover(coverIm, 0, 0, W, 640);
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = 'rgba(200,255,61,.28)';
+      ctx.lineWidth = 1;
       ctx.strokeRect(PAD, 56, W - PAD * 2, 528);
 
       t('MYL · 拾迹集册', PAD + 28, 122, 24, '#9aa5b2', MONO);
@@ -948,10 +1037,12 @@
       t(cities.length + ' 座城 · ' + Object.keys(provs).length + ' 个省 · ' + fmt(km) + ' km', PAD + 28, 412, 28, '#dfe5ec');
       t('ENTRY BOOK · ' + (REC[0] && REC[0].dateStr ? REC[0].dateStr : ''), PAD + 28, 528, 20, '#7c8794', MONO);
 
-      /* 判词 */
-      var jy = wrap(judgeLine(), PAD + 10, 726, W - PAD * 2 - 20, 50, 32, '#2a3038', SERIF);
-      ctx.strokeStyle = 'rgba(20,23,28,.14)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(PAD, 780 + 90); ctx.lineTo(W - PAD, 780 + 90); ctx.stroke();
+      wrap(judgeLine(), PAD + 10, 726, W - PAD * 2 - 20, 50, 32, '#2a3038', SERIF);
+      ctx.strokeStyle = 'rgba(20,23,28,.14)';
+      ctx.beginPath();
+      ctx.moveTo(PAD, 870);
+      ctx.lineTo(W - PAD, 870);
+      ctx.stroke();
 
       var y = 780 + 140;
 
@@ -959,61 +1050,17 @@
       if (shotRows) {
         t('邮票页', PAD, y - 26, 26, '#8a7355', SERIF);
         t('STAMPS · 全部 ' + shots.length + ' 张', W - PAD, y - 26, 16, '#a29a8b', MONO, 'right');
-
         shots.forEach(function (o, i) {
           var c = i % cols, rr = Math.floor(i / cols);
-          var sx = PAD + c * (cardW + gap), sy = y + rr * (cardH + gap);
-          var rot = ((chash(o.r.key) % 5) - 2) * 0.008;
-          ctx.save();
-          ctx.translate(sx + cardW / 2, sy + cardH / 2);
-          ctx.rotate(rot);
-
-          /* 邮票纸 */
-          ctx.fillStyle = '#fbf8f0';
-          ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
-
-          /* 齿孔：沿四边挖出纸色小圆 */
-          var holeR = Math.max(2.6, Math.min(4.6, cardW * .016));
-          var step = Math.max(8, Math.min(13, cardW * .048));
-          ctx.fillStyle = '#f3efe5';
-          for (var hx = step / 2; hx < cardW; hx += step) {
-            ctx.beginPath(); ctx.arc(-cardW / 2 + hx, -cardH / 2, holeR, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(-cardW / 2 + hx, cardH / 2, holeR, 0, Math.PI * 2); ctx.fill();
-          }
-          for (var hy = step / 2; hy < cardH; hy += step) {
-            ctx.beginPath(); ctx.arc(-cardW / 2, -cardH / 2 + hy, holeR, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(cardW / 2, -cardH / 2 + hy, holeR, 0, Math.PI * 2); ctx.fill();
-          }
-
-          /* 照片 + 细框 */
-          cover(o.im, -cardW / 2 + inPad, -cardH / 2 + inPad, cardW - inPad * 2, phH);
-          ctx.strokeStyle = 'rgba(20,23,28,.18)'; ctx.lineWidth = 1;
-          ctx.strokeRect(-cardW / 2 + inPad, -cardH / 2 + inPad, cardW - inPad * 2, phH);
-
-          /* 底部信息 */
-          var by = -cardH / 2 + phH + inPad;
-          var lp = -cardW / 2 + inPad, rp = cardW / 2 - inPad;
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#1c232b';
-          ctx.font = cityFs + 'px ' + FONT;
-          ctx.fillText(o.r.city, lp, by + cityFs + 6);
-          ctx.fillStyle = '#5c6470';
-          ctx.font = spotFs + 'px ' + FONT;
-          var nm = o.r.spot.length > (cardW > 240 ? 8 : 6) ? o.r.spot.slice(0, cardW > 240 ? 8 : 6) + '…' : o.r.spot;
-          ctx.fillText(nm, lp, by + cityFs + 6 + spotFs + 5);
-          ctx.textAlign = 'right';
-          ctx.fillStyle = '#a29a8b';
-          ctx.font = numFs + 'px ' + MONO;
-          ctx.fillText('No.' + ('0' + (i + 1)).slice(-2), rp, by + numFs + 4);
-          ctx.fillText(o.r.dateStr || '', rp, by + numFs + 4 + numFs + 4);
-          ctx.restore();
+          stamp(PAD + c * (cardW + gap), y + rr * (cardH + gap), o, shots.length - i);
         });
         y += shotRows * (cardH + gap) + 110;
       }
 
       /* ---- 星图（真底图） ---- */
       var skyRect = { x: PAD, y: y, w: W - PAD * 2, h: 700 };
-      ctx.fillStyle = '#0d1117'; ctx.fillRect(skyRect.x, skyRect.y, skyRect.w, skyRect.h);
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(skyRect.x, skyRect.y, skyRect.w, skyRect.h);
       t('走过的城市', skyRect.x + 30, skyRect.y + 48, 26, '#c8ff3d', SERIF);
       t('MAP · ' + cities.length + ' CITY', skyRect.x + skyRect.w - 30, skyRect.y + 48, 15, 'rgba(232,236,241,.5)', MONO, 'right');
 
@@ -1027,6 +1074,7 @@
       var maxy = Math.max.apply(null, ms.map(function (m) { return m[1]; }));
       var ox = (minx + maxx) / 2 - mapArea.w / 2;
       var oy = (miny + maxy) / 2 - mapArea.h / 2;
+
       function toPx(g) {
         var m = mercPx(g[1], g[0], z);
         return [mapArea.x + m[0] - ox, mapArea.y + m[1] - oy];
@@ -1043,42 +1091,47 @@
         }
       }
 
-      function paintTiles() {
-        /* 瓦片画进地图区（裁切），再压一层深色 */
+      function paintSky() {
         ctx.save();
         ctx.beginPath();
         ctx.rect(mapArea.x, mapArea.y, mapArea.w, mapArea.h);
         ctx.clip();
         jobs.forEach(function (j) {
-          if (j.im) {
-            ctx.drawImage(j.im, mapArea.x + j.tx * 256 - ox, mapArea.y + j.ty * 256 - oy, 256, 256);
-          }
+          if (j.im) ctx.drawImage(j.im, mapArea.x + j.tx * 256 - ox, mapArea.y + j.ty * 256 - oy, 256, 256);
         });
         ctx.restore();
+
         ctx.fillStyle = 'rgba(9,13,19,.56)';
         ctx.fillRect(mapArea.x, mapArea.y, mapArea.w, mapArea.h);
 
-        /* 连线 */
-        ctx.strokeStyle = 'rgba(200,255,61,.34)'; ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(200,255,61,.34)';
+        ctx.lineWidth = 1.4;
         var prev = null;
         REC.forEach(function (r) {
           if (!r.geo) return;
           var p = toPx(r.geo);
           if (prev && (Math.abs(prev[0] - p[0]) > .5 || Math.abs(prev[1] - p[1]) > .5)) {
-            ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(prev[0], prev[1]);
+            ctx.lineTo(p[0], p[1]);
+            ctx.stroke();
           }
           prev = p;
         });
 
-        /* 点 */
         cities.forEach(function (c) {
           var p = toPx(GEO[c]), n = CNT[c];
-          var r = 3.2 + Math.min(6, n * 1.6);
-          ctx.beginPath(); ctx.arc(p[0], p[1], r + 2, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(200,255,61,.18)'; ctx.fill();
-          ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
-          ctx.fillStyle = '#c8ff3d'; ctx.fill();
+          var rr2 = 3.2 + Math.min(6, n * 1.6);
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], rr2 + 2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(200,255,61,.18)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], rr2, 0, Math.PI * 2);
+          ctx.fillStyle = '#c8ff3d';
+          ctx.fill();
         });
+
         cities.slice().sort(function (a, b) { return CNT[b] - CNT[a]; }).slice(0, 7).forEach(function (c) {
           var p = toPx(GEO[c]);
           t(c, p[0] + 9, p[1] - 9, 16, 'rgba(232,236,241,.82)', FONT);
@@ -1090,8 +1143,10 @@
       y = skyRect.y + skyRect.h + 20;
       t('这一年的账', PAD, y + 46, 26, '#8a7355', SERIF);
       t('LEDGER', W - PAD, y + 46, 15, '#a29a8b', MONO, 'right');
+
       var mmax = 0;
       Object.keys(months).forEach(function (k) { if (months[k] > mmax) mmax = months[k]; });
+
       var rows2 = [
         ['去过 ' + cities.length + ' 座城', Object.keys(provs).length + ' 个省'],
         [REC.length + ' 处足迹', Object.keys(months).length + ' 个月'],
@@ -1102,7 +1157,10 @@
         t(l[0], PAD, yy2, 40, '#14171c', MONO);
         t(l[1], W - PAD, yy2, 22, '#8a929c', FONT, 'right');
         ctx.strokeStyle = 'rgba(20,23,28,.10)';
-        ctx.beginPath(); ctx.moveTo(PAD, yy2 + 26); ctx.lineTo(W - PAD, yy2 + 26); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(PAD, yy2 + 26);
+        ctx.lineTo(W - PAD, yy2 + 26);
+        ctx.stroke();
       });
       if (topMonth) t('最常出发 ' + topMonth + ' 月 · ' + mmax + ' 次', PAD, y + 132 + 3 * 92, 28, '#4a525c');
       if (northmost) t('最北 ' + northmost.city + ' ' + northmost.geo[1].toFixed(1) + '°N', W - PAD, y + 132 + 3 * 92, 22, '#8a929c', FONT, 'right');
@@ -1113,21 +1171,27 @@
       if (chRows) {
         t('城章墙', PAD, y + 44, 26, '#8a7355', SERIF);
         t('CITY SEALS', W - PAD, y + 44, 15, '#a29a8b', MONO, 'right');
-        var inks = ['#b23a2e', '#2b3a55', '#5b4226', '#5a2d4a', '#22322a', '#8a3e1c'];
         cities.forEach(function (c, i3) {
           var col = i3 % 4, rw = Math.floor(i3 / 4);
           var cw2 = (W - PAD * 2) / 4;
           var cx = PAD + col * cw2 + cw2 / 2;
           var cy = y + 96 + rw * 226 + 70;
-          var ink = inks[chash(c) % inks.length];
-          ctx.strokeStyle = ink; ctx.fillStyle = ink;
+          var ink = INKS[chash(c) % INKS.length];
+          ctx.strokeStyle = ink;
+          ctx.fillStyle = ink;
           ctx.lineWidth = 3.2;
-          ctx.beginPath(); ctx.arc(cx, cy, 74, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+          ctx.stroke();
           ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.arc(cx, cy, 66, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+          ctx.stroke();
+
           var name = c.replace(/市$/, '');
           var fs = name.length <= 2 ? 34 : (name.length === 3 ? 27 : 22);
-          ctx.font = fs + 'px ' + SERIF; ctx.textAlign = 'center';
+          ctx.font = fs + 'px ' + SERIF;
+          ctx.textAlign = 'center';
           ctx.fillText(name, cx, cy + fs / 3 - 6);
           ctx.font = '13px ' + FONT;
           ctx.fillText((GEO[c][2] || '') + ' · ' + CNT[c] + ' 次', cx, cy + 30);
@@ -1142,15 +1206,18 @@
         t('目录', PAD, y + 44, 26, '#8a7355', SERIF);
         t('INDEX · 省 / 城 / 点', W - PAD, y + 44, 15, '#a29a8b', MONO, 'right');
         ctx.strokeStyle = 'rgba(20,23,28,.12)';
-        ctx.beginPath(); ctx.moveTo(PAD, y + 66); ctx.lineTo(W - PAD, y + 66); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(PAD, y + 66);
+        ctx.lineTo(W - PAD, y + 66);
+        ctx.stroke();
+
         var perCol = Math.ceil(cities.length / 2);
         var colW = (W - PAD * 2) / 2;
         cities.forEach(function (c, i4) {
           var col2 = Math.floor(i4 / perCol), row2 = i4 % perCol;
           var ix = PAD + col2 * colW, iy = y + 106 + row2 * 62;
-          var prov = GEO[c][2] || '';
           t(c, ix, iy, 22, '#1c232b', SERIF);
-          t(prov, ix + 100, iy, 12, '#a29a8b', MONO);
+          t(GEO[c][2] || '', ix + 100, iy, 12, '#a29a8b', MONO);
           var spots = REC.filter(function (r) { return r.city === c; }).map(function (r) { return r.spot; });
           var line2 = spots.slice(0, 3).join(' · ') + (spots.length > 3 ? ' · 等 ' + spots.length + ' 处' : '');
           t(line2, ix, iy + 24, 13, '#6a727e', FONT);
@@ -1173,28 +1240,52 @@
       }
 
       /* ---- 页尾 ---- */
-      ctx.fillStyle = '#14171c'; ctx.fillRect(0, H - 170, W, 170);
+      ctx.fillStyle = '#14171c';
+      ctx.fillRect(0, H - 170, W, 170);
       t('拾迹集册 · ' + REC.length + ' 张票根 · ' + new Date().toISOString().slice(0, 10), PAD, H - 96, 22, '#9aa5b2', MONO);
       t('yinliangan46-web.github.io/lvyou-wangzhan', PAD, H - 52, 20, '#6a7480', MONO);
 
       /* ---- 瓦片到位后补星图，再导出 ---- */
+      var done = 0;
+      var finished = false;
+
       function finish() {
+        if (finished) return;
+        finished = true;
         cv.toBlob(function (blob) {
           shipImage(blob, 'myl-album-' + new Date().toISOString().slice(0, 10) + '.png');
           resolve();
         }, 'image/png');
       }
-      var done = 0;
-      if (!jobs.length) { paintTiles(); finish(); return; }
+
+      if (!jobs.length) {
+        paintSky();
+        finish();
+        return;
+      }
+
       jobs.forEach(function (j) {
         var im = new Image();
         im.crossOrigin = 'anonymous';
-        im.onload = function () { j.im = im; if (++done === jobs.length) { paintTiles(); finish(); } };
-        im.onerror = function () { if (++done === jobs.length) { paintTiles(); finish(); } };
+        im.onload = function () {
+          j.im = im;
+          done += 1;
+          if (done === jobs.length) { paintSky(); finish(); }
+        };
+        im.onerror = function () {
+          done += 1;
+          if (done === jobs.length) { paintSky(); finish(); }
+        };
         im.src = tileUrl(z, j.tx, j.ty);
       });
+
       /* 兜底：8 秒还没齐就先出图 */
-      setTimeout(function () { if (done < jobs.length) { done = jobs.length; try { paintTiles(); } catch (e) { } finish(); } }, 8000);
+      setTimeout(function () {
+        if (!finished) {
+          try { paintSky(); } catch (e) { }
+          finish();
+        }
+      }, 8000);
     });
   }
 
