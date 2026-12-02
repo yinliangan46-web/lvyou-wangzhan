@@ -783,19 +783,10 @@
   });
 
   /* 存图出口：手机上直接弹预览让用户长按存相册，桌面上才走下载 */
-  var PVURL = '';
-  function shipImage(blob, name) {
+  var PVURL = '', PVBLOB = null, PVNAME = '';
+
+  function downloadBlob(blob, name) {
     var url = URL.createObjectURL(blob);
-    var mob = /iPad|iPhone|iPod|Android/.test(navigator.userAgent || '');
-    if (mob && $('pv') && $('pvImg')) {
-      if (PVURL) URL.revokeObjectURL(PVURL);
-      PVURL = url;
-      $('pvImg').src = url;
-      if ($('pvSize')) $('pvSize').textContent = '约 ' + Math.round(blob.size / 1024) + ' KB · ' + name;
-      $('pv').hidden = false;
-      $('pv').scrollTop = 0;
-      return;
-    }
     var a = document.createElement('a');
     a.href = url;
     a.download = name;
@@ -803,12 +794,70 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
   }
 
+  /* blob → 全屏预览。iOS 长按 blob 图没有“存储图像”，
+     所以真正的保存走系统分享面板（存储图像/微信），兜底才用 data URL 长按。 */
+  function shipImage(blob, name) {
+    var mob = /iPad|iPhone|iPod|Android/.test(navigator.userAgent || '');
+    if (!mob || !$('pv') || !$('pvImg')) {
+      downloadBlob(blob, name);
+      return;
+    }
+    if (PVURL) URL.revokeObjectURL(PVURL);
+    PVBLOB = blob;
+    PVNAME = name;
+    PVURL = URL.createObjectURL(blob);
+    $('pvImg').src = PVURL;
+    if ($('pvTip')) $('pvTip').textContent = '约 ' + Math.round(blob.size / 1024) + ' KB · ' + name;
+    $('pv').hidden = false;
+  }
+
+  /* iOS 不支持 share 时，把图换成 data URL，长按才有“存储到照片” */
+  function toDataUrlFallback() {
+    if (!PVBLOB) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      $('pvImg').src = fr.result;
+      if ($('pvTip')) $('pvTip').textContent = '长按这张图 → 存储到照片';
+    };
+    fr.readAsDataURL(PVBLOB);
+  }
+
+  function shareIt() {
+    if (!PVBLOB) return false;
+    var file = null;
+    try { file = new File([PVBLOB], PVNAME || 'myl.png', { type: PVBLOB.type || 'image/png' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ files: [file], title: '拾迹集册' }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        toDataUrlFallback();
+      });
+      return true;
+    }
+    return false;
+  }
+
   function bindPv() {
     if (!$('pvClose')) return;
     $('pvClose').onclick = function () {
       $('pv').hidden = true;
-      if (PVURL) { URL.revokeObjectURL(PVURL); PVURL = ''; $('pvImg').src = ''; }
+      if (PVURL) { URL.revokeObjectURL(PVURL); PVURL = ''; }
+      PVBLOB = null;
+      $('pvImg').src = '';
     };
+    if ($('pvSave')) {
+      $('pvSave').onclick = function () {
+        if (!shareIt()) {
+          if (PVBLOB && /iPad|iPhone|iPod|Android/.test(navigator.userAgent || '')) {
+            toDataUrlFallback();
+          } else if (PVBLOB) {
+            downloadBlob(PVBLOB, PVNAME);
+          }
+        }
+      };
+    }
+    if ($('pvDl')) {
+      $('pvDl').onclick = function () { if (PVBLOB) downloadBlob(PVBLOB, PVNAME); };
+    }
   }
   bindPv();
 

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
-<link rel="stylesheet" href="album.css?v=20261202k" />
+<link rel="stylesheet" href="album.css?v=20261202l" />
 </head>
 <body>
 
@@ -123,11 +123,15 @@
 
 <div id="pv" hidden>
   <span class="pv-x" id="pvClose">×</span>
-  <img id="pvImg" alt="长图预览" />
-  <p>长按图片 → 保存到相册 → 发朋友圈<br /><span id="pvSize"></span></p>
+  <div class="pv-scroll"><img id="pvImg" alt="长图预览" /></div>
+  <p id="pvTip">约 — KB</p>
+  <div class="pv-acts">
+    <button type="button" id="pvSave">保存到相册 / 分享</button>
+    <button type="button" id="pvDl">下载文件</button>
+  </div>
 </div>
 <script src="photo-store.js"></script>
 <script src="album-geo.js?v=20261202a"></script>
-<script src="album.js?v=20261202p"></script>
+<script src="album.js?v=20261202q"></script>
 </body>
 </html>
