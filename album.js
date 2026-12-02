@@ -178,11 +178,11 @@
       return;
     }
 
-    var html = REC.map(function (r, idx) {
+    function ticketHTML(r, idx) {
       var nk = r.city + '|' + r.spot + '|' + (r.dateStr || idx);
       var note = NOTES[nk] || '';
       var solar = solarOf(r.date);
-      return '<div class="tk" data-k="' + esc(nk) + '">' +
+      return '<div class="tk" data-k="' + esc(nk) + '" data-m="' + (r.date ? r.date.getMonth() + 1 : 0) + '">' +
         '<div class="tk-in">' +
           '<div class="tk-front">' +
             '<div class="tk-band" style="background:' + hueOf(r.city || '') + '"></div>' +
@@ -206,10 +206,26 @@
           '</div>' +
         '</div>' +
       '</div>';
+    }
+
+    /* 按月一节，时间倒序 */
+    var byMonth = {};
+    REC.forEach(function (r, idx) {
+      var m = r.date ? r.date.getMonth() + 1 : 0;
+      (byMonth[m] = byMonth[m] || []).push({ r: r, i: idx });
+    });
+    var mkeys = Object.keys(byMonth).map(Number).sort(function (a, b) { return b - a; });
+
+    var html = mkeys.map(function (m) {
+      var items = byMonth[m].slice().reverse();
+      return '<div class="tk-month" data-m="' + m + '">' +
+        '<div class="tk-mh">' + (m ? m + ' 月' : '未记日期') + '<em>' + items.length + ' 张</em></div>' +
+        '<div class="tk-row">' + items.map(function (o) { return ticketHTML(o.r, o.i); }).join('') + '</div>' +
+        '</div>';
     }).join('');
 
     var wish = parseWish();
-    var blanks = wish.slice(-2).map(function (w) {
+    var blanks = wish.slice(-2).reverse().map(function (w) {
       return '<a class="tk-blank" href="' + esc(wishHref(w)) + '">' +
         '<i class="far fa-square-plus"></i>' +
         '<b>' + esc(w.name) + '</b>' +
@@ -217,8 +233,9 @@
         '</a>';
     }).join('');
 
-    wall.innerHTML = html + blanks;
-    $('wallCount').textContent = REC.length + ' 张' + (blanks ? ' · 留白 ' + wish.slice(-2).length : '');
+    wall.innerHTML = html + (blanks ? '<div class="tk-month"><div class="tk-mh">留白<em>' + wish.slice(-2).length + ' 个位置</em></div>' +
+      '<div class="tk-row">' + blanks + '</div></div>' : '');
+    $('wallCount').textContent = REC.length + ' 张';
 
     wall.addEventListener('click', function (e) {
       if (e.target.closest('.tk-note') || e.target.closest('.tk-blank')) return;
@@ -231,6 +248,23 @@
       NOTES[n.getAttribute('data-note')] = n.textContent.trim();
       save(NOTE_KEY, NOTES);
     });
+
+    /* 月份筛选（由体温条触发） */
+    window.__albumFilter = function (m) {
+      var months = wall.querySelectorAll('.tk-month');
+      var on = 0;
+      Array.prototype.forEach.call(months, function (g) {
+        var gm = g.getAttribute('data-m');
+        var show = !m || gm === String(m);
+        g.classList.toggle('hide', !show);
+        if (show) on += g.querySelectorAll('.tk').length;
+      });
+      $('wallCount').textContent = m ? (m + ' 月 · ' + on + ' 张') : (REC.length + ' 张');
+      Array.prototype.forEach.call(document.querySelectorAll('.temp-c'), function (c) {
+        c.classList.toggle('on', !!m && c.getAttribute('data-m') === String(m));
+      });
+    };
+    window.__albumFilterMonth = function (m) { window.__albumFilter(m); };
   })();
 
   /* ================= 3. 星图 ================= */
@@ -299,11 +333,25 @@
     var bars = '';
     for (var m = 1; m <= 12; m++) {
       var v = months[m] || 0;
-      bars += '<div class="temp-c"><div class="temp-bar"><span style="width:' + (v ? Math.max(10, v / maxM * 100) : 0) +
+      bars += '<div class="temp-c" data-m="' + m + '"><div class="temp-bar"><span style="width:' + (v ? Math.max(10, v / maxM * 100) : 0) +
         '%"></span></div><div class="temp-lab">' + m + '</div></div>';
     }
     $('temp').innerHTML = bars;
     $('yearNote').textContent = topMonth ? (topMonth + ' 月最热 · ' + maxM + ' 次') : '无日期';
+
+    if (REC.length) {
+      $('temp').addEventListener('click', function (e) {
+        var c = e.target.closest('.temp-c');
+        if (!c) return;
+        var m = c.getAttribute('data-m');
+        var on = c.classList.contains('on');
+        if (window.__albumFilter) window.__albumFilter(on ? 0 : m);
+        if (!on) {
+          var wall = document.getElementById('wall');
+          if (wall && wall.scrollIntoView) wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
 
     var rows = [];
     if (REC.length) rows.push(['去处', REC.length + ' 处']);
