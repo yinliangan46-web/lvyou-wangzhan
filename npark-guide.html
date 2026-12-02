@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="city-guide.css?v=20261202b" />
     <link rel="stylesheet" href="npark-guide.css?v=20261202l" />
+    <link rel="stylesheet" href="npark-enrich.css?v=20261202a" />
 </head>
 <body>
 
@@ -58,10 +59,32 @@
         </div>
     </section>
 
+
+    <section class="cg-sec" id="npHistSec">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>园史</b> / 02</div>
+                <h2>这个园是怎么来的</h2>
+                <p>四个节点就够：保护从哪年开始、哪年正式设园、中间发生了什么转折、现在是什么状态。</p>
+            </div>
+            <div id="npHist"></div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npSeasonSec">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>档期</b> / 03</div>
+                <h2>全年哪几个月能来</h2>
+                <p>19 个园放在一张月历里横着比：你手里那几天假，到底哪几个园接得住。</p>
+            </div>
+            <div class="np-heat" id="npSeason"></div>
+        </div>
+    </section>
     <section class="cg-sec cg-map-sec" id="npMap">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>地理方位</b> / 02</div>
+                <div class="cg-eyebrow"><b>地理方位</b> / 04</div>
                 <h2>先在地图上认清位置</h2>
                 <p>三条走法的节点已经画在同一张图上，点开标注就知道这段看什么；图例可只看其中一条，也能全屏或跳手机地图导航。</p>
             </div>
@@ -83,7 +106,7 @@
     <section class="cg-sec" id="npPlan">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>分级线路</b> / 03</div>
+                <div class="cg-eyebrow"><b>分级线路</b> / 05</div>
                 <h2>三种走法，按体力与时间选</h2>
                 <p>先按你手里的时间挑一条，再看节点顺序、时长与难度；高难度线路务必结合当地向导与许可。</p>
             </div>
@@ -95,7 +118,7 @@
     <section class="cg-sec" id="npStay">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>交通住宿</b> / 04</div>
+                <div class="cg-eyebrow"><b>交通住宿</b> / 06</div>
                 <h2>怎么抵达、住在哪里</h2>
             </div>
             <div class="np-two-col">
@@ -111,20 +134,53 @@
         </div>
     </section>
 
+
+    <section class="cg-sec" id="npWarnSec">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>底线</b> / 07</div>
+                <h2>什么情况下别来</h2>
+                <p>这一栏不是氛围文案，是“来了大概率白来或有危险”的具体情形。</p>
+            </div>
+            <div id="npWarn"></div>
+        </div>
+    </section>
     <section class="cg-sec" id="npTips">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>出发须知</b> / 05</div>
+                <div class="cg-eyebrow"><b>出发须知</b> / 08</div>
                 <h2>出发前把这几件事想好</h2>
             </div>
             <ul class="np-tips" id="npTipsList"></ul>
         </div>
     </section>
 
+
+    <section class="cg-sec" id="npLightSec">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>光线</b> / 09</div>
+                <h2>今天的光怎么走</h2>
+                <p>同一个点，上午和傍晚拍出来是两座山。这里给的是按经纬度算的日出日落与黄金时刻。</p>
+            </div>
+            <div id="npLight"></div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npCardSec">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>进园卡</b> / 10</div>
+                <h2>截图存手机，没信号也能看</h2>
+                <p>一张 A6 大小的卡：坐标、日出日落、紧急电话、许可与禁区。可以打印，也可以直接复制要点。</p>
+            </div>
+            <div id="npCard"></div>
+        </div>
+    </section>
     <section class="cg-sec" id="npPanorama">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>实景云游</b> / 06</div>
+                <div class="cg-eyebrow"><b>实景云游</b> / 11</div>
                 <h2>先在园里转一圈</h2>
                 <p>用公园实拍画面合成 360° 环视，可拖动、开陀螺仪与语音解说；有真实现场全景素材时自动优先使用，素材来源见画面下方。</p>
             </div>
@@ -139,11 +195,24 @@
     <section class="cg-sec" id="npLinks">
         <div class="cg-wrap">
             <div class="cg-head">
-                <div class="cg-eyebrow"><b>官方链接</b> / 07</div>
+                <div class="cg-eyebrow"><b>官方链接</b> / 12</div>
                 <h2>前往官方渠道核实最新信息</h2>
                 <p>门票、开放时间、预约与许可以官方公示为准；本站不虚构票价与开放状态。</p>
             </div>
             <div class="np-links" id="npLinksBox"></div>
+        </div>
+    </section>
+
+    <section class="cg-sec" id="npComboSec">
+        <div class="cg-wrap">
+            <div class="cg-head">
+                <div class="cg-eyebrow"><b>串联</b> / 13</div>
+                <h2>这趟还能捎上谁</h2>
+                <p>同区域里最近的几个园，连同距离和车程一起给出——但也告诉你多串一个园要付什么代价。</p>
+            </div>
+            <div id="npCombo"></div>
+            <div class="np-cmp-hd" style="margin-top:26px"><b>同区域横向对比</b><span>不只看单园</span></div>
+            <div id="npCompare"></div>
         </div>
     </section>
 </main>
@@ -161,6 +230,8 @@
 <script src="npark-node-photo.js?v=20261202q"></script>
 <script src="vr-guide.js?v=20261202e"></script>
 <script src="npark-guide.js?v=20261202l"></script>
+<script src="npark-history.js?v=20261202a"></script>
+<script src="npark-enrich.js?v=20261202a"></script>
 <script src="ai-strip.js?v=20261202b"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>
