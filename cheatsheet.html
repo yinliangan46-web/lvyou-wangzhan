@@ -7,7 +7,7 @@
 <title>行前备忘单 · MYL旅行</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="cheatsheet.css" />
+<link rel="stylesheet" href="cheatsheet.css?v=20261202c" />
 </head>
 <body>
 <header>
@@ -28,6 +28,11 @@
     <p>选目的地一键生成出发前备忘：预约门票、交通、住宿、美食、必备物品和注意事项，可保存或截图带走，覆盖站内全部城市。</p>
   </section>
 
+  <div class="cs-tabs no-print" id="csTabs">
+    <button data-tab="sheet" class="on"><i class="fas fa-file-lines"></i> 行程备忘</button>
+    <button data-tab="pack"><i class="fas fa-suitcase-rolling"></i> 行李清单</button>
+  </div>
+
   <section class="picker no-print">
     <div class="searchbar">
       <i class="fas fa-search"></i>
@@ -42,6 +47,10 @@
   </section>
 
   <div id="sheetBox"></div>
+
+  <section id="packWrap" hidden>
+    <iframe id="packFrame" title="智能行李清单" style="width:100%;border:0;height:78vh;min-height:520px;border-radius:14px;background:#fff;box-shadow:0 4px 18px rgba(20,50,100,.06)"></iframe>
+  </section>
 </div>
 
 <script src="city-data.js"></script>
@@ -70,6 +79,27 @@
 <script src="guide-patch.js"></script>
 <script src="cheatsheet-data.js"></script>
 <script src="cheatsheet.js"></script>
+<script>
+(function(){
+  var tabs=document.getElementById('csTabs');
+  var box=document.getElementById('sheetBox');
+  var picker=document.querySelector('.picker');
+  var wrap=document.getElementById('packWrap');
+  var frame=document.getElementById('packFrame');
+  var loaded=false;
+  tabs.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var tab=b.getAttribute('data-tab');
+    [].slice.call(tabs.querySelectorAll('button')).forEach(function(x){x.classList.toggle('on',x===b)});
+    if(tab==='pack'){
+      box.hidden=true; picker.hidden=true; wrap.hidden=false;
+      if(!loaded){ frame.src='packing.html?embed=1'; loaded=true; }
+    }else{
+      wrap.hidden=true; box.hidden=false; picker.hidden=false;
+    }
+  });
+})();
+</script>
 <script src="ai-strip.js?v=20261202b"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>

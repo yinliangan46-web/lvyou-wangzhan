@@ -51,3 +51,8 @@
   }
 
 @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
+
+/* 备忘单里的行李清单页签 */
+.cs-tabs{display:flex;gap:8px;margin:6px 0 14px}
+.cs-tabs button{border:1.5px solid #e6ecf5;background:#fff;border-radius:10px;padding:9px 14px;font-size:13.5px;cursor:pointer;font-family:inherit;color:#6b7787}
+.cs-tabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}
