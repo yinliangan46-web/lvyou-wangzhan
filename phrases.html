@@ -675,9 +675,31 @@ if(window.speechSynthesis){
     window.speechSynthesis.speak(wu);
   }catch(e){}
 }
+/* iOS/iPadOS：TTS 常被路由到“通话/听筒”通道，外放听着没声、插耳机才正常。
+   用一个极短的静音 <audio> 在点击手势里把音频会话拉回媒体通道，再朗读。 */
+var UA_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var UNLOCKER = null;
+function unlockAudio(){
+  if(!UA_IOS) return;
+  try{
+    if(!UNLOCKER){
+      UNLOCKER = new Audio('assets/silence.wav');
+      UNLOCKER.setAttribute('playsinline','');
+      UNLOCKER.setAttribute('webkit-playsinline','');
+      UNLOCKER.preload = 'auto';
+      UNLOCKER.volume = 0.01;
+    }
+    UNLOCKER.currentTime = 0;
+    var p = UNLOCKER.play();
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){}
+}
+
 function speak(text, lang){
   try{
     if(!window.speechSynthesis){ copyText(text,null,'该设备不支持语音朗读，已为你复制文本'); return; }
+    unlockAudio();
     var synth=window.speechSynthesis;
     if(!VOICES.length) loadVoices();
     var target=lang.split('-')[0].toLowerCase();
@@ -690,6 +712,7 @@ function speak(text, lang){
     if(voice){ u.voice=voice; u.lang=voice.lang; }
     else{ u.lang=lang; }
     u.rate=0.85; u.volume=1; u.pitch=1;
+    if(synth.paused){ try{ synth.resume(); }catch(e){} }
     if(synth.speaking || synth.pending){ synth.cancel(); }
     /* 关键：必须在用户点击手势内同步 speak，任何 setTimeout 都会让 iOS 静音 */
     var started=false;
@@ -697,7 +720,10 @@ function speak(text, lang){
     synth.speak(u);
     setTimeout(function(){
       if(!started){
-        flash(null,'没声音？请检查：① 手机左侧静音键（拨回响铃）② 音量 ③ 设置里是否装有该语言语音包');
+        var tip = UA_IOS
+          ? '没出声？① 侧边静音键拨回响铃 ② 音量调大 ③ 设置 › 辅助功能 › 朗读内容 › 语音，下载对应语言语音包'
+          : '没出声？① 媒体音量 ② 系统设置里是否装了该语言语音包';
+        flash(null, tip);
       }
     },600);
   }catch(e){ copyText(text,null,'朗读失败，已为你复制文本'); }
