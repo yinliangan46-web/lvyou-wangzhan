@@ -6,7 +6,7 @@
 <title>全站地图总览 · 点都落在真地图上</title>
 <meta name="description" content="372 座中国城市、1435 个夜食点位、19 座世界公园、94 个境外目的地，叠在同一张可缩放的地图上。">
 <link rel="stylesheet" href="tokens.css?v=20261202b">
-<link rel="stylesheet" href="atlas.css?v=20261202e">
+<link rel="stylesheet" href="atlas.css?v=20261202f">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -53,7 +53,7 @@
 <main class="at-main">
   <div class="at-canvas-wrap">
     <div id="atMap"></div>
-    <div class="at-hint">双指捏合 / 滚轮缩放 · 拖动平移 · 点圆点看档案</div>
+    <div class="at-hint">双指捏合 / 滚轮缩放 · 拖动平移 · 点圆点看档案（景点圆点已放大，手指也好点）</div>
     <div class="at-legend">
       <span><i style="background:#2b5b74"></i>城市</span>
       <span><i style="background:#c2543a"></i>景点</span>
@@ -63,8 +63,8 @@
     </div>
   </div>
   <div class="at-foot-note">
-    <p>底图是高德瓦片（GCJ-02 坐标系），点位来自站内数据的经纬度（WGS-84）。两者在城市级看不出差别，放到街道级会差几十到几百米，
-      所以这张图只用来判断“离得远不远、在哪一片”，不当导航用。</p>
+    <p>底图是高德瓦片（GCJ-02）。站里存的点位是 WGS-84，页面会先做一次坐标纠偏再落点，所以圆点不会像以前那样整体偏几百米；
+      个别点位本身是城市级近似（尤其郊区草原、湿地那类），放大到街道级仍可能有出入，点开弹窗里有「在地图 App 里核对」可以直接对一下。</p>
     <p>境外点位标的是市中心，不是具体景点门口；其中巴黎、东京、伦敦、迪拜、曼谷、巴厘岛、香港七座有站内城市读本，点开能进详情。</p>
   </div>
 </main>
@@ -81,7 +81,7 @@
 <script src="npark-data.js?v=20261202q"></script>
 <script src="world-spots.js?v=20261202a"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="atlas.js?v=20261202e"></script>
+<script src="atlas.js?v=20261202f"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>
 </html>
