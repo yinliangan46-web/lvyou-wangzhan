@@ -81,11 +81,6 @@
   REC.forEach(function (r) { if (r.date) { var m = r.date.getMonth() + 1; months[m] = (months[m] || 0) + 1; } });
   var topMonth = Object.keys(months).sort(function (a, b) { return months[b] - months[a]; })[0] || '';
 
-  /* ---------- AR 印章 ---------- */
-  var allStamps = [];
-  (window.AR_POIS || []).forEach(function (p) { if (p.stamp && p.stamp.id) allStamps.push(p.stamp); });
-  var gotStamps = [];
-  try { gotStamps = (window.HuntStorage && window.HuntStorage.getStamps()) || []; } catch (e) { gotStamps = load('myl_hunt_stamps', []); }
 
   /* ---------- 心愿单 ---------- */
   function parseWish() {
@@ -151,7 +146,7 @@
     var metas = [];
     if (km > 0) metas.push('路程 ' + fmt(km) + ' km');
     if (northmost) metas.push('最北 ' + northmost.geo[1].toFixed(1) + '°N');
-    if (gotStamps.length) metas.push(gotStamps.length + ' 枚印章');
+    if (cities.length) metas.push(cities.length + ' 枚城章');
     $('coverMeta').innerHTML = metas.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('');
   })();
 
@@ -436,84 +431,108 @@
     $('wishNote').textContent = wish.length + ' 处待办';
   })();
 
-  /* ================= 7. 册尾 · 附页（盖章台 + 印品架） ================= */
+  /* ================= 7. 册尾 · 附页（城章台 + 省版画架） ================= */
   (function () {
-    var POI = window.AR_POIS || [];
-    var groups = window.POSTER_GROUPS || [];
-    var GOT = gotStamps;
-    var byId = {};
-    POI.forEach(function (p) { if (p.stamp) byId[p.stamp.id] = { poi: p, stamp: p.stamp }; });
+    var ORDER = [], INFO = {};
+    REC.forEach(function (r) {
+      if (!r.city) return;
+      var ci = INFO[r.city];
+      if (!ci) {
+        ci = INFO[r.city] = {
+          city: r.city, geo: r.geo, prov: r.geo ? r.geo[2] : '未归类',
+          n: 0, first: null, last: null, spots: []
+        };
+        ORDER.push(r.city);
+      }
+      ci.n++;
+      if (r.spot) ci.spots.push({ name: r.spot, date: r.date });
+      if (r.date) {
+        if (!ci.first || r.date < ci.first) ci.first = r.date;
+        if (!ci.last || r.date > ci.last) ci.last = r.date;
+      }
+    });
 
-    function isGot(id) { return GOT.indexOf(id) >= 0; }
-    function nameOf(id) { return byId[id] ? byId[id].stamp.name : id.replace(/^stamp_/, ''); }
-    function inkOf(id) { return (byId[id] && byId[id].stamp.color) || '#c8402f'; }
-    function rotOf(id) {
-      var h = 0;
-      for (var i = 0; i < id.length; i++) h = (h * 33 + id.charCodeAt(i)) % 1000;
-      return ((h % 19) - 9);
+    var INKS = ['#b23a2e', '#2b3a55', '#5b4226', '#5a2d4a', '#22322a', '#8a3e1c'];
+    function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
+    function sealInk(p) { return INKS[hash(String(p)) % INKS.length]; }
+    function shortProv(p) {
+      var t = String(p).replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔|藏族|自治州)/g, '');
+      return t || p;
     }
+    function pad2(n) { return ('0' + n).slice(-2); }
+    function dstr(d) { return d ? d.getFullYear() + '.' + pad2(d.getMonth() + 1) : ''; }
+    function dstrFull(d) { return d ? d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) : ''; }
 
-    /* 一枚橡皮章：双圈 + 环形字 + 中间图标 + 章名 */
-    function sealSVG(st, got, big) {
-      var ink = got ? (st.color || '#c8402f') : 'rgba(20,23,28,.42)';
-      var uid = 'arc-' + (big ? 'b-' : '') + st.id;
-      var label = 'MYL · 拾迹 · 寻宝 · 入境 · ';
+    function citySeal(ci, i) {
+      var ink = sealInk(ci.prov);
+      var nm = ci.city;
+      var fs = nm.length <= 2 ? 25 : nm.length === 3 ? 19 : 15;
+      var sub = dstr(ci.first) + (ci.n > 1 ? ' · ' + ci.n + ' 次' : '');
       return '<svg viewBox="0 0 120 120" class="st-svg" aria-hidden="true">' +
-        '<defs><path id="' + uid + '" d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>' +
-        '<circle cx="60" cy="60" r="55" fill="none" stroke="' + ink + '" stroke-width="2.4" opacity="' + (got ? .95 : .7) + '"/>' +
-        '<circle cx="60" cy="60" r="47" fill="none" stroke="' + ink + '" stroke-width=".9" stroke-dasharray="2.5 3.2" opacity="' + (got ? .8 : .6) + '"/>' +
-        '<text x="60" y="60" text-anchor="middle" font-size="9" letter-spacing="1.6" fill="' + ink + '" opacity="' + (got ? .9 : .55) + '">' +
-        '<textPath href="#' + uid + '" startOffset="0">' + label + '</textPath></text>' +
-        '<text x="60" y="58" text-anchor="middle" font-size="27" opacity="' + (got ? 1 : .32) + '">' + (got ? (st.icon || '🏷') : '＋') + '</text>' +
-        '<text x="60" y="81" text-anchor="middle" font-size="8.6" letter-spacing=".6" fill="' + ink + '" opacity="' + (got ? .92 : .5) + '">' +
-        esc(String(st.name).slice(0, 6)) + '</text>' +
+        '<defs><path id="seal-arc-' + i + '" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs>' +
+        '<circle cx="60" cy="60" r="55" fill="none" stroke="' + ink + '" stroke-width="2.4"/>' +
+        '<circle cx="60" cy="60" r="47" fill="none" stroke="' + ink + '" stroke-width=".9" stroke-dasharray="2.5 3.2" opacity=".72"/>' +
+        '<text x="60" y="60" text-anchor="middle" font-size="8.4" letter-spacing="1.4" fill="' + ink + '" opacity=".9">' +
+        '<textPath href="#seal-arc-' + i + '" startOffset="0">MYL · 拾迹 · 入境 · ENTRY · </textPath></text>' +
+        '<text x="60" y="' + (60 + fs * 0.34).toFixed(1) + '" text-anchor="middle" font-size="' + fs +
+        '" letter-spacing="1.4" fill="' + ink + '">' + esc(nm) + '</text>' +
+        '<text x="60" y="82" text-anchor="middle" font-size="7.4" letter-spacing=".4" fill="' + ink + '" opacity=".82">' + esc(sub) + '</text>' +
+        '<text x="60" y="93" text-anchor="middle" font-size="6.2" letter-spacing="1" fill="' + ink + '" opacity=".55">' + esc(shortProv(ci.prov)) + '</text>' +
         '</svg>';
     }
 
-    /* --- 左：盖章台 --- */
-    if (!allStamps.length) {
-      $('stampGrid').innerHTML = '<p class="back-empty">没读到 AR 印章数据（ar-stories.js）。</p>';
-      $('deskCount').textContent = '—';
+    /* --- 左：城章台 --- */
+    if (!ORDER.length) {
+      $('stampGrid').innerHTML = '<p class="back-empty">纸上还空着。去记一笔，回来这里就多一枚章。</p>';
+      $('deskCount').textContent = '0 枚';
     } else {
-      $('stampGrid').innerHTML = allStamps.map(function (s) {
-        var got = isGot(s.id);
-        return '<button type="button" class="st' + (got ? ' got' : ' todo') + '" data-stamp="' + esc(s.id) + '"' +
-          ' style="--ink:' + inkOf(s.id) + ';--rot:' + (got ? rotOf(s.id) : 0) + 'deg">' +
-          '<span class="st-in">' + sealSVG(s, got, false) + '</span>' +
-          '<span class="st-cap">' + (got ? '已盖' : '待盖') + '</span>' +
+      $('stampGrid').innerHTML = ORDER.map(function (c, i) {
+        var ci = INFO[c];
+        return '<button type="button" class="st got" data-city="' + esc(c) + '"' +
+          ' style="--ink:' + sealInk(ci.prov) + ';--rot:' + ((hash(c) % 17) - 8) + 'deg">' +
+          '<span class="st-in">' + citySeal(ci, i) + '</span>' +
+          '<span class="st-cap">' + ci.n + ' 处</span>' +
           '</button>';
       }).join('');
-      $('deskCount').textContent = gotStamps.length + ' / ' + allStamps.length + ' 枚已盖';
+      $('deskCount').textContent = ORDER.length + ' 枚 · ' + REC.length + ' 处';
     }
 
-    /* --- 右：印品架 --- */
-    if (!groups.length) {
-      $('rackSlots').innerHTML = '<p class="back-empty">没读到海报数据（ar-stories.js）。</p>';
-      $('rackCount').textContent = '—';
+    /* --- 右：省版画架 --- */
+    var PROVS = [], PMAP = {};
+    ORDER.forEach(function (c) {
+      var ci = INFO[c];
+      var pv = ci.prov;
+      var p = PMAP[pv];
+      if (!p) { p = PMAP[pv] = { prov: pv, cities: [], n: 0, first: ci.first }; PROVS.push(p); }
+      p.cities.push(c);
+      p.n += ci.n;
+      if (ci.first && (!p.first || ci.first < p.first)) p.first = ci.first;
+    });
+    PROVS.sort(function (a, b) { return b.n - a.n; });
+
+    var SWATCH = ['#1e2a38', '#2b2420', '#1d2823', '#2c2026', '#22243a', '#2a2a1e'];
+    if (!PROVS.length) {
+      $('rackSlots').innerHTML = '<p class="back-empty">架子上什么都没有。走过一个省，这里就多一张。</p>';
+      $('rackCount').textContent = '0 省';
     } else {
-      $('rackSlots').innerHTML = groups.map(function (g, i) {
-        var ok = g.required.every(isGot);
-        var miss = g.required.filter(function (r) { return !isGot(r); });
-        var art = ok
-          ? '<span class="sa-no">No.' + ('0' + (i + 1)).slice(-2) + '</span>' +
-            '<span class="sa-icons">' + g.required.map(function (r) { return '<em>' + (byId[r] ? byId[r].stamp.icon : '·') + '</em>'; }).join('') + '</span>' +
-            '<span class="sa-sign">馆藏</span>'
-          : '<span class="sa-no">No.' + ('0' + (i + 1)).slice(-2) + '</span>' +
-            '<span class="sa-miss">缺<br />' + miss.map(nameOf).join('<br />') + '</span>';
-        return '<button type="button" class="slot' + (ok ? ' got' : ' no') + '" data-poster="' + esc(g.id) + '"' +
-          ' style="' + (ok ? '--bg:' + g.bg + ';' : '') + '">' +
-          '<span class="slot-art' + (ok ? ' art-on' : '') + '">' + art + '</span>' +
-          '<span class="slot-tag"><b>' + esc(g.title) + '</b><i>' +
-            (ok ? g.required.length + ' 枚 · 齐了' : '缺 ' + miss.length + ' / ' + g.required.length) + '</i></span>' +
+      $('rackSlots').innerHTML = PROVS.map(function (p, i) {
+        var bg = SWATCH[hash(p.prov) % SWATCH.length];
+        return '<button type="button" class="slot got" data-prov="' + esc(p.prov) + '" style="--bg:' + bg + ';">' +
+          '<span class="slot-art art-on">' +
+            '<span class="sa-no">No.' + ('0' + (i + 1)).slice(-2) + '</span>' +
+            '<span class="pa-cities">' + p.cities.map(function (c) { return '<em>' + esc(c) + '</em>'; }).join('') + '</span>' +
+            '<span class="sa-sign">' + p.cities.length + ' 城 · ' + p.n + ' 处</span>' +
+          '</span>' +
+          '<span class="slot-tag"><b>' + esc(p.prov) + '</b><i>' + p.cities.length + ' 城 / ' + p.n + ' 处</i></span>' +
           '</button>';
-      }).join('') + (groups.length % 2 ? '<div class="slot-empty"><i>空位</i><span>这一格还空着</span></div>' : '');
-      $('rackCount').textContent = groups.filter(function (g) {
-        return g.required.every(isGot);
-      }).length + ' / ' + groups.length + ' 张已换得';
+      }).join('') +
+        (34 - PROVS.length > 0
+          ? '<div class="slot-empty"><i>待印</i><span>还差 ' + (34 - PROVS.length) + ' 个省</span></div>'
+          : '');
+      $('rackCount').textContent = PROVS.length + ' / 34 省已印';
     }
 
-    var okCount = groups.filter(function (g) { return g.required.every(isGot); }).length;
-    $('backNote').textContent = 'STAMP ' + gotStamps.length + '/' + (allStamps.length || 0) + ' · PRINT ' + okCount + '/' + groups.length;
+    $('backNote').textContent = 'CITY ' + ORDER.length + ' · PROV ' + PROVS.length;
 
     /* --- 详情条 --- */
     var box = $('backDetail');
@@ -526,45 +545,49 @@
     $('stampGrid').addEventListener('click', function (e) {
       var b = e.target.closest('.st');
       if (!b) return;
-      var id = b.getAttribute('data-stamp');
-      var rec = byId[id];
-      var got = isGot(id);
-      if (!rec) return;
+      var c = b.getAttribute('data-city');
+      var ci = INFO[c];
+      if (!ci) return;
+      var spots = ci.spots.slice(0, 8).map(function (s) {
+        return '<div class="need"><em><i class="fas fa-dot-circle"></i></em><b>' + esc(s.name) + '</b>' +
+          '<span>' + esc(dstrFull(s.date)) + '</span></div>';
+      }).join('');
       showDetail('<div class="bd-two">' +
-        '<div class="bd-seal" style="--ink:' + inkOf(id) + '">' + sealSVG(rec.stamp, got, true) + '</div>' +
+        '<div class="bd-seal" style="--ink:' + sealInk(ci.prov) + '">' + citySeal(ci, 999) + '</div>' +
         '<div class="bd-txt">' +
-          '<div class="bd-k">印 · ' + (got ? '已在册' : '还没盖') + '</div>' +
-          '<h3>' + esc(rec.stamp.name) + '</h3>' +
-          '<div class="bd-poi">' + esc(rec.poi.name) + (rec.poi.subtitle ? ' · ' + esc(rec.poi.subtitle) : '') + '</div>' +
-          '<p>' + esc(rec.stamp.desc || '') + '</p>' +
-          '<a class="b-btn b-btn-solid" href="ar-viewer.html?poi=' + esc(rec.poi.id) + '">' +
-            (got ? '再去看一遍' : '去 AR 拾迹') + ' <i class="fas fa-arrow-right"></i></a>' +
+          '<div class="bd-k">城 · ' + esc(shortProv(ci.prov)) + '</div>' +
+          '<h3>' + esc(ci.city) + '</h3>' +
+          '<div class="bd-poi">首访 ' + esc(dstrFull(ci.first)) + ' · 最近 ' + esc(dstrFull(ci.last)) + ' · ' + ci.n + ' 处</div>' +
+          '<div class="need-list">' + spots + (ci.spots.length > 8 ? '<div class="bd-note">还有 ' + (ci.spots.length - 8) + ' 处没列出来</div>' : '') + '</div>' +
+          '<div class="bd-acts">' +
+            '<a class="b-btn b-btn-solid" href="stamps.html"><i class="fas fa-plus"></i> 这城再记一张</a>' +
+            '<a class="b-btn" href="city-guide.html?name=' + encodeURIComponent(ci.city) + '">看这城攻略</a>' +
+          '</div>' +
         '</div></div>');
     });
 
     $('rackSlots').addEventListener('click', function (e) {
       var b = e.target.closest('.slot');
       if (!b) return;
-      var g = null;
-      groups.forEach(function (x) { if (x.id === b.getAttribute('data-poster')) g = x; });
-      if (!g) return;
-      var list = g.required.map(function (r) {
-        return '<div class="need' + (isGot(r) ? '' : ' miss') + '"><em><i class="fas fa-' +
-          (isGot(r) ? 'check' : 'times') + '"></i></em><b>' + esc(nameOf(r)) + '</b>' +
-          '<span>' + (isGot(r) ? '已盖' : '还差这枚') + '</span></div>';
+      var pv = b.getAttribute('data-prov');
+      var p = PMAP[pv];
+      if (!p) return;
+      var rows = p.cities.map(function (c) {
+        var ci = INFO[c];
+        return '<div class="need"><em><i class="fas fa-check"></i></em><b>' + esc(c) + '</b>' +
+          '<span>' + dstr(ci.first) + ' · ' + ci.n + ' 处</span></div>';
       }).join('');
-      var ok = g.required.every(isGot);
       showDetail('<div class="bd-two">' +
-        '<div class="bd-art' + (ok ? ' on' : '') + '"' + (ok ? ' style="background:' + g.bg + ';"' : '') + '>' +
-          (ok ? '<span class="ba-k">馆藏 · 已换得</span><span class="ba-ico">🖼</span>' : '<span class="ba-k">空白 · 未换得</span>') +
+        '<div class="bd-art on" style="background:' + SWATCH[hash(p.prov) % SWATCH.length] + ';">' +
+          '<span class="ba-k">No.</span><span class="pa-cities pa-big">' +
+            p.cities.map(function (c) { return '<em>' + esc(c) + '</em>'; }).join('') + '</span>' +
         '</div>' +
         '<div class="bd-txt">' +
-          '<div class="bd-k">画 · ' + (ok ? '在架上' : '还挂空') + '</div>' +
-          '<h3>' + esc(g.title) + '</h3>' +
-          '<p>' + esc(g.desc || '') + '</p>' +
-          '<div class="need-list">' + list + '</div>' +
-          (ok ? '<div class="bd-note">这一张不需要再做什么了，它已经在册尾。</div>' :
-                '<a class="b-btn b-btn-solid" href="city-guide.html">去盖这几枚 <i class="fas fa-arrow-right"></i></a>') +
+          '<div class="bd-k">省 · ' + p.cities.length + ' 城 / ' + p.n + ' 处</div>' +
+          '<h3>' + esc(p.prov) + '</h3>' +
+          '<div class="bd-poi">第一次踩进这个省：' + esc(dstrFull(p.first)) + '</div>' +
+          '<div class="need-list">' + rows + '</div>' +
+          '<div class="bd-note">这张版画是按你在本省去过的城自动排的，多去一座，它就多一个名字。</div>' +
         '</div></div>');
     });
   })();
@@ -593,7 +616,6 @@
     var pack = {
       app: 'MYL-拾迹集册', v: 2, at: new Date().toISOString(),
       stamps: stamps, wish: load(WISH_KEY, []), notes: NOTES,
-      hunt: gotStamps
     };
     var blob = new Blob([JSON.stringify(pack)], { type: 'application/json' });
     var a = document.createElement('a');

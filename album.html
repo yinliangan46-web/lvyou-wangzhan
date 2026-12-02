@@ -8,7 +8,7 @@
 <meta name="description" content="把打卡照片、日期、里程做成一面票根墙：翻面看照片、按月看这一年、在城市连成的星图上认出自己的路线。" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap" />
-<link rel="stylesheet" href="album.css?v=20261202f" />
+<link rel="stylesheet" href="album.css?v=20261202g" />
 </head>
 <body>
 
@@ -42,7 +42,7 @@
 </nav>
 
 <section class="sec" id="wall">
-  <div class="sec-h"><h2>票根墙</h2><em id="wallCount"></em></div>
+  <div class="sec-h"><h2>票根墙</h2><em id="wallCount"></em><a class="h-act" href="stamps.html"><i class="fas fa-plus"></i> 再记一张</a></div>
   <p class="sec-note">点一张翻面看照片，背面那行字可以直接改。墙上留的空位，是还没去的。</p>
   <div class="ticket-wall" id="ticketWall"></div>
 </section>
@@ -76,12 +76,12 @@
 
 <section class="sec sec-back" id="back">
   <div class="sec-h"><h2>册尾 · 附页</h2><em id="backNote"></em></div>
-  <p class="sec-note">最后两页：左边是盖章台，右边是印品架。章盖在纸上，章集齐了才从架上换得走一张画。点章看缘起，点画看还差谁。</p>
+  <p class="sec-note">最后两页：左边是城章台，去过一座城就自动多一枚章；右边是省版画架，去过的省各占一格。不用解锁，走过就是有。点章看这座城，点画看这个省。</p>
 
   <div class="back-wrap">
     <div class="desk">
       <div class="desk-tab">
-        <span>入境签章</span><i>ENTRY · STAMPS</i>
+        <span>城章台</span><i>CITY · SEALS</i>
       </div>
       <div class="desk-paper">
         <div class="desk-rule"></div>
@@ -95,12 +95,12 @@
 
     <div class="rack">
       <div class="rack-tab">
-        <span>印品架</span><i>PRINT · RACK</i>
+        <span>省版画架</span><i>PROVINCE · PRINTS</i>
       </div>
       <div class="rack-slots" id="rackSlots"></div>
       <div class="rack-foot">
         <span id="rackCount"></span>
-        <b>每格一张，抽出来才看得全</b>
+        <b>每个去过的省，架上一张</b>
       </div>
     </div>
   </div>
@@ -117,8 +117,6 @@
 </footer>
 
 <script src="album-geo.js?v=20261202a"></script>
-<script src="ar-stories.js"></script>
-<script src="hunt-engine.js"></script>
-<script src="album.js?v=20261202f"></script>
+<script src="album.js?v=20261202g"></script>
 </body>
 </html>
