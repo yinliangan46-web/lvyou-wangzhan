@@ -70,7 +70,7 @@
           name: '现场增强',
           items: [
             { n: '720° 全景看景', d: '站内不再摆固定全景房。这里给的是 720 云的全景库入口，点进去自己搜城市或景点名——能看的不止一座，也不用等我们补。', h: 'https://www.720yun.com/', i: 'fa-street-view', c: 'sea', b: '外链', bn: 'sub' },
-            { n: '旅行常用语手册', d: '行中站在柜台前才想起不会说：30 条常用句，中文对英日韩泰，点语言只留你要说的那行。', h: 'phrasebook.html', i: 'fa-language', c: 'green', b: '新', bn: 'new' },
+            { n: '旅行常用语手册', d: '九种语言对照（英日韩泰法西德意葡），每句带罗马音、能直接朗读，按场景分类还能搜，站在柜台前翻两下就够。', h: 'phrases.html', i: 'fa-language', c: 'green' },
             { n: '打卡印记', d: '到一个点盖一个印，攒成一条自己的路线。', h: 'stamps.html', i: 'fa-stamp', c: 'amber' },
             { n: '分享中心', d: '把行程或集册生成为可发的图文卡片。', h: 'share.html', i: 'fa-share-nodes', c: 'ink' }
           ]
