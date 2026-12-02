@@ -44,7 +44,8 @@
     var d = parseDate(r.date);
     return {
       i: i, key: r.key || '', city: r.city || '', spot: r.spot || '',
-      img: r.img || '', date: d, dateStr: r.date || '', geo: GEO[r.city] || null
+      img: (window.MYLPhoto ? MYLPhoto.get(r.key) : (r.img || '')), rawImg: r.img || '',
+      date: d, dateStr: r.date || '', geo: GEO[r.city] || null
     };
   });
   REC.sort(function (a, b) {
@@ -129,7 +130,7 @@
     $('coverSub').textContent = cities.length + ' 城 · ' + Object.keys(provs).length + ' 省';
 
     var withImg = REC.filter(function (r) { return r.img; });
-    if (withImg.length) $('coverBg').style.backgroundImage = 'url("' + withImg[withImg.length - 1].img + '")';
+    if (withImg.length && $('coverBg')) $('coverBg').style.backgroundImage = 'url("' + withImg[withImg.length - 1].img + '")';
 
     var line;
     if (!REC.length) {
@@ -194,7 +195,7 @@
             '</div>' +
           '</div>' +
           '<div class="tk-back">' +
-            '<div class="tk-photo">' + (r.img
+            '<div class="tk-photo" data-pk="' + esc(r.key) + '">' + (r.img
               ? '<img src="' + r.img + '" alt="' + esc(r.spot) + '" loading="lazy" />'
               : '<div class="tk-photo-empty">这张票根没有照片<br />盖章时补一张就完整了</div>') + '</div>' +
             '<div class="tk-note" contenteditable="true" spellcheck="false" data-note="' + esc(nk) + '">' +
@@ -664,7 +665,8 @@
     var incPhotos = confirm('导出包里要不要带照片？\n\n确定 = 带照片（文件几 MB，换手机不会丢图）\n取消 = 不带照片（只有几百 KB）');
     var stamps = raw.map(function (s, i) {
       var o = { key: s.key, city: s.city, spot: s.spot, date: s.date };
-      if (incPhotos && s.img) o.img = s.img;
+      var im = window.MYLPhoto ? (MYLPhoto.get(s.key) || s.img || '') : (s.img || '');
+      if (incPhotos && im) o.img = im;
       return o;
     });
     var pack = {
@@ -696,6 +698,14 @@
         var k = (s.key || '') + '|' + (s.city || '') + '|' + (s.spot || '') + '|' + (s.date || '');
         if (!sig[k]) { cur.push(s); sig[k] = 1; added++; }
       });
+      /* 导入包里的照片不能写回 localStorage（会撑爆 5MB），先塞进照片仓 */
+      var jobs = [];
+      cur.forEach(function (s2) {
+        if (s2.img) {
+          var u = s2.img; delete s2.img;
+          if (window.MYLPhoto) jobs.push(MYLPhoto.put(s2.key, u));
+        }
+      });
       save(STAMP_KEY, cur);
       if (Array.isArray(pack.wish)) {
         var w = load(WISH_KEY, []); if (!Array.isArray(w)) w = [];
@@ -703,8 +713,10 @@
         save(WISH_KEY, w);
       }
       if (pack.notes) { Object.keys(pack.notes).forEach(function (k) { if (!NOTES[k]) NOTES[k] = pack.notes[k]; }); save(NOTE_KEY, NOTES); }
-      alert('导入完成：新增 ' + added + ' 张票根' + (added ? '。' : '（都已存在）。'));
-      location.reload();
+      Promise.all(jobs).then(function () {
+        alert('导入完成：新增 ' + added + ' 张票根' + (added ? '。' : '（都已存在）。'));
+        location.reload();
+      });
     };
     fr.readAsText(f);
   });
@@ -773,5 +785,23 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
     }, 'image/png');
   });
+
+  /* ================= 11. 照片仓就绪后补图 ================= */
+  if (window.MYLPhoto) {
+    MYLPhoto.init().then(function () {
+      var boxes = document.querySelectorAll('[data-pk]');
+      for (var i = 0; i < boxes.length; i++) {
+        var u = MYLPhoto.get(boxes[i].getAttribute('data-pk'));
+        if (!u) continue;
+        var img = boxes[i].querySelector('img');
+        if (img) { img.src = u; }
+        else { boxes[i].innerHTML = '<img src="' + u + '" alt="" loading="lazy" />'; }
+      }
+      var withImg = REC.filter(function (r) { return MYLPhoto.get(r.key); });
+      if (withImg.length && $('coverBg')) {
+        $('coverBg').style.backgroundImage = 'url("' + MYLPhoto.get(withImg[withImg.length - 1].key) + '")';
+      }
+    });
+  }
 
 })();
