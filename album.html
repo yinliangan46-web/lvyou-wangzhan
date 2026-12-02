@@ -2,249 +2,100 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#4f46e5" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1117" />
 <title>拾迹集册 · MYL 旅行印记</title>
+<meta name="description" content="把打卡照片、日期、里程做成一面票根墙：翻面看照片、按月看这一年、在城市连成的星图上认出自己的路线。" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{font-family:'Noto Sans SC',system-ui,sans-serif;background:linear-gradient(180deg,#eef2ff,#f8fafc);color:#1e293b;min-height:100vh}
-a{color:#4f46e5;text-decoration:none}
-button{font-family:inherit}
-
-/* 顶栏 */
-.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(79,70,229,.1);padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
-.topbar .brand{font-weight:700;color:#4f46e5;font-size:17px}
-.topbar .brand i{margin-right:6px}
-.topbar .stats{font-size:13px;color:#64748b}
-.topbar .stats b{color:#4f46e5;font-size:15px}
-
-/* Hero */
-.hero{padding:40px 20px;text-align:center}
-.hero h1{font-size:28px;font-weight:700;color:#1e1b4b;margin-bottom:8px}
-.hero p{color:#64748b;font-size:14px;max-width:500px;margin:0 auto}
-.hero .count-big{font-size:64px;font-weight:700;background:linear-gradient(135deg,#6366f1,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hero .count-sub{font-size:14px;color:#64748b;margin-top:-4px}
-.progress{max-width:320px;margin:20px auto 0;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden}
-.progress-bar{height:100%;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:4px;transition:width .6s ease}
-
-/* 分区标题 */
-.sec-title{padding:20px 24px 10px;font-size:13px;color:#64748b;letter-spacing:.1em;font-weight:500}
-.sec-title b{color:#1e293b;font-size:16px;letter-spacing:0;margin-left:6px}
-
-/* 印记墙 */
-.stamp-wall{padding:0 20px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:720px;margin:0 auto}
-@media(min-width:640px){.stamp-wall{grid-template-columns:repeat(4,1fr);gap:18px}}
-
-.stamp-card{position:relative;aspect-ratio:1;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
-.stamp-card.earned{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 10px 28px rgba(79,70,229,.25)}
-.stamp-card.locked{background:#f1f5f9;color:#cbd5e1;border:1px dashed #cbd5e1}
-.stamp-card:hover{transform:translateY(-3px)}
-.stamp-card.locked:hover{border-color:#94a3b8}
-.stamp-card .emoji{font-size:34px;line-height:1}
-.stamp-card.locked .emoji{opacity:.4}
-.stamp-card .name{margin-top:8px;font-size:12px;font-weight:500;text-align:center;padding:0 6px;line-height:1.3}
-.stamp-card .city{position:absolute;bottom:6px;font-size:10px;opacity:.85}
-.stamp-card .earned-badge{position:absolute;top:8px;right:8px;font-size:11px;opacity:.9}
-
-/* 海报墙 */
-.poster-wall{padding:0 20px 60px;display:flex;flex-direction:column;gap:18px;max-width:720px;margin:0 auto}
-.poster-card{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.06);position:relative}
-.poster-bg{height:160px;background-size:cover;background-position:center;position:relative}
-.poster-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.65))}
-.poster-unlocked .poster-bg::after{background:linear-gradient(180deg,transparent 30%,rgba(79,70,229,.4))}
-.poster-locked .poster-bg::after{background:linear-gradient(180deg,rgba(100,116,139,.5),rgba(30,41,59,.85))}
-.poster-overlay{position:absolute;bottom:12px;left:16px;right:16px;color:#fff;z-index:2}
-.poster-overlay h3{font-size:18px;font-weight:700;margin-bottom:2px}
-.poster-overlay p{font-size:12px;opacity:.9}
-.poster-meta{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f1f5f9}
-.poster-need{font-size:12px;color:#64748b}
-.poster-need b{color:#4f46e5}
-.poster-locked .poster-need b{color:#dc2626}
-.poster-btn{background:#4f46e5;color:#fff;border:none;border-radius:12px;padding:8px 18px;font-size:13px;cursor:pointer}
-.poster-btn:disabled{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
-.poster-locked-badge{position:absolute;top:14px;right:14px;background:rgba(15,23,42,.7);color:#fff;padding:4px 10px;border-radius:14px;font-size:11px;z-index:2}
-.poster-unlocked-badge{position:absolute;top:14px;right:14px;background:rgba(34,197,94,.9);color:#fff;padding:4px 10px;border-radius:14px;font-size:11px;z-index:2}
-
-/* 解锁弹窗 */
-.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
-.modal-backdrop.show{display:flex}
-.modal{background:#fff;border-radius:24px;overflow:hidden;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.modal-poster{height:280px;background-size:cover;background-position:center;position:relative}
-.modal-poster::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(15,23,42,.95))}
-.modal-body{padding:24px;text-align:center}
-.modal-body h2{font-size:22px;color:#1e1b4b;margin-bottom:4px}
-.modal-body p{font-size:14px;color:#64748b;margin-bottom:20px}
-.modal-actions{display:flex;gap:10px;justify-content:center}
-.modal-actions button{border:none;border-radius:12px;padding:10px 20px;font-size:14px;cursor:pointer}
-.modal-close{background:#e2e8f0;color:#475569}
-.modal-download{background:#4f46e5;color:#fff}
-
-/* 空状态 */
-.empty{text-align:center;padding:60px 20px;color:#94a3b8}
-.empty .empty-icon{font-size:48px;margin-bottom:14px}
-.empty h3{color:#475569;margin-bottom:6px;font-size:16px}
-.empty a{display:inline-block;margin-top:14px;background:#4f46e5;color:#fff;padding:10px 22px;border-radius:12px;font-size:13px}
-
-/* 页脚 */
-.foot{text-align:center;padding:30px;color:#94a3b8;font-size:12px}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap" />
+<link rel="stylesheet" href="album.css?v=20261202a" />
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand"><i class="fas fa-scroll"></i>拾迹集册</div>
-    <div class="stats">已收集 <b id="stampCount">0</b> / <span id="stampTotal">0</span> 印记</div>
-    <a href="index.html">首页</a>
-    <a href="tools.html">🧰 工具</a>
+<header class="bar">
+  <div class="brand">拾迹集册<span>MYL · VOL.01</span></div>
+  <div class="bar-acts">
+    <button type="button" id="btnExport" class="b-btn"><i class="fas fa-download"></i> 导出</button>
+    <label class="b-btn"><i class="fas fa-upload"></i> 导入<input type="file" id="fileImport" accept="application/json,.json" /></label>
+    <button type="button" id="btnPrint" class="b-btn"><i class="fas fa-print"></i> 打印</button>
+  </div>
 </header>
 
-<section class="hero">
-    <div class="count-big" id="heroCount">0</div>
-    <div class="count-sub">枚旅行印记</div>
-    <div class="progress"><div class="progress-bar" id="heroBar" style="width:0%"></div></div>
+<section class="cover" id="cover">
+  <div class="cover-bg" id="coverBg"></div>
+  <div class="cover-in">
+    <div class="cover-k">MYL · 拾迹集册</div>
+    <div class="cover-num"><b id="coverNum">0</b><em>处足迹</em></div>
+    <div class="cover-sub" id="coverSub">0 城 · 0 省</div>
+    <p class="cover-line" id="coverLine"></p>
+    <div class="cover-meta" id="coverMeta"></div>
+  </div>
 </section>
 
-<div class="sec-title"><i class="fas fa-stamp"></i> <b>我的印记</b></div>
-<div class="stamp-wall" id="stampWall"></div>
+<nav class="jump" id="jump">
+  <a href="#wall">票根墙</a>
+  <a href="#stars">星图</a>
+  <a href="#year">这一年</a>
+  <a href="#dir">目录</a>
+  <a href="#wish">还没去</a>
+  <a href="#cap">集章</a>
+</nav>
 
-<div class="sec-title"><i class="fas fa-image"></i> <b>纪念海报</b> · 集齐一组印记解锁</div>
-<div class="poster-wall" id="posterWall"></div>
+<section class="sec" id="wall">
+  <div class="sec-h"><h2>票根墙</h2><em id="wallCount"></em></div>
+  <p class="sec-note">点一张翻面看照片，背面那行字可以直接改。墙上留的空位，是还没去的。</p>
+  <div class="ticket-wall" id="ticketWall"></div>
+</section>
 
-<div class="foot">印记保存在你的浏览器 · 建议定期导出备份<br/>想补全景看图，去 <a href="https://www.720yun.com/" target="_blank" rel="noopener">720 云全景</a> 自己搜景点名</div>
+<section class="sec sec-dark" id="stars">
+  <div class="sec-h"><h2>星图</h2><em id="starsNote"></em></div>
+  <p class="sec-note">每个亮点是一个去过的城市，越亮去得越多；细线是按时间连起来的路。</p>
+  <div class="sky" id="sky"></div>
+</section>
 
-<!-- 海报解锁弹窗 -->
-<div class="modal-backdrop" id="posterModal">
-    <div class="modal">
-        <div class="modal-poster" id="posterModalPoster"></div>
-        <div class="modal-body">
-            <h2 id="posterModalTitle">恭喜解锁纪念海报！</h2>
-            <p id="posterModalCaption"></p>
-            <div class="modal-actions">
-                <button class="modal-close" id="posterModalClose">关闭</button>
-                <button class="modal-download" id="posterModalDownload">下载高清图</button>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="sec" id="year">
+  <div class="sec-h"><h2>这一年</h2><em id="yearNote"></em></div>
+  <div class="temp" id="temp"></div>
+  <div class="wrap-card" id="wrapCard"></div>
+  <div class="year-acts">
+    <button type="button" id="btnSaveWrap" class="b-btn b-btn-solid"><i class="fas fa-image"></i> 存成竖图</button>
+    <span class="year-hint">1080×1920，直接发朋友圈</span>
+  </div>
+</section>
 
+<section class="sec sec-alt" id="dir">
+  <div class="sec-h"><h2>目录</h2><em id="dirNote"></em></div>
+  <div class="dir" id="dirBody"></div>
+</section>
+
+<section class="sec" id="wish">
+  <div class="sec-h"><h2>还没去</h2><em id="wishNote"></em></div>
+  <p class="sec-note">在景点页点过“加入心愿单”的，会排在这里。点一下回到那页。</p>
+  <div class="wish" id="wishBody"></div>
+</section>
+
+<section class="sec sec-alt" id="cap">
+  <div class="sec-h"><h2>集章</h2><em id="capNote"></em></div>
+  <p class="sec-note">AR 寻宝解锁的印章，单独放一栏，不占票根墙的位置。</p>
+  <div class="caps" id="capBody"></div>
+</section>
+
+<section class="sec" id="posterSec">
+  <div class="sec-h"><h2>纪念海报</h2><em id="posterNote"></em></div>
+  <div class="posters" id="posterWall"></div>
+</section>
+
+<footer class="foot" id="foot">
+  <div class="seal-wrap">
+    <div class="seal" id="seal"><b id="sealKm">0</b><span>KM</span><i>拾迹集册</i></div>
+  </div>
+  <div class="tops" id="tops"></div>
+  <p class="foot-note">印记存在本机浏览器。清了缓存就没了，所以请用上面的“导出”存一份 JSON。<br />想补全景看图，去 <a href="https://www.720yun.com/" target="_blank" rel="noopener">720 云全景</a> 自己搜景点名。</p>
+</footer>
+
+<script src="album-geo.js?v=20261202a"></script>
 <script src="ar-stories.js"></script>
 <script src="hunt-engine.js"></script>
-<script>
-(function () {
-    'use strict';
-
-    var $ = function (id) { return document.getElementById(id); };
-    // 兼容新接口：HuntStorage 返回数组
-    var stampsArr = (window.HuntStorage && window.HuntStorage.getStamps()) || [];
-    var stamps = {};
-    stampsArr.forEach(function(id){ stamps[id] = { id: id, earnedAt: Date.now() }; });
-
-    var allPois = window.AR_POIS || [];
-    var posterGroups = window.POSTER_GROUPS || [];
-    var allStampIds = (window.HuntStorage && window.HuntStorage.getStamps()) || [];
-    var posters = posterGroups.map(function(g) {
-        var got = g.required.filter(function(r){ return allStampIds.indexOf(r) >= 0; }).length;
-        return {
-            id: g.id, name: g.name, title: g.title, subtitle: g.desc,
-            bg: g.bg, total: g.required.length, got: got,
-            unlocked: got >= g.required.length
-        };
-    });
-    // 已解锁排前面
-    posters.sort(function(a,b){ return (b.unlocked?1:0)-(a.unlocked?1:0) || b.got-a.got; });
-
-    var got = Object.keys(stamps).length;
-    var total = allPois.length;
-    $('stampCount').textContent = got;
-    $('stampTotal').textContent = total;
-    $('heroCount').textContent = got;
-    $('heroBar').style.width = (got / Math.max(1, total) * 100) + '%';
-
-    /* ---------- 印记墙 ---------- */
-    var wall = $('stampWall');
-    if (total === 0) {
-        wall.innerHTML = '<div class="empty"><div class="empty-icon">🗺️</div><h3>暂无印记</h3><p>去景点详情页开启「拾迹寻宝」吧</p><a href="index.html">返回首页</a></div>';
-    } else {
-        wall.innerHTML = allPois.map(function (poi) {
-            var earned = !!stamps[poi.stamp.id];
-            var s = poi.stamp || {};
-            return '<div class="stamp-card ' + (earned ? 'earned' : 'locked') + '" data-poi="' + poi.id + '" data-earned="' + earned + '">' +
-                '<div class="emoji">' + (earned ? (s.icon || '🏅') : '🔒') + '</div>' +
-                '<div class="name">' + escapeHtml(s.name || poi.name) + '</div>' +
-                '<div class="city">' + escapeHtml(poi.name) + '</div>' +
-                (earned ? '<div class="earned-badge">✓</div>' : '') +
-                '</div>';
-        }).join('');
-    }
-
-    wall.addEventListener('click', function (e) {
-        var card = e.target.closest('.stamp-card'); if (!card) return;
-        var poiId = card.getAttribute('data-poi');
-        var earned = card.getAttribute('data-earned') === 'true';
-        var poi = allPois.find(function (p) { return p.id === poiId; });
-        if (!poi) return;
-        if (!earned) {
-            if (confirm('要去「' + poi.name + '」收集这枚印记吗？')) {
-                location.href = 'ar-viewer.html?poi=' + poi.id;
-            }
-        } else {
-            alert('「' + poi.stamp.name + '」印记\n来自「' + poi.name + '」\n已收集 ✓');
-        }
-    });
-
-    /* ---------- 海报墙 ---------- */
-    var pw = $('posterWall');
-    if (posters.length === 0) {
-        pw.innerHTML = '<div class="empty"><div class="empty-icon">🖼️</div><h3>暂无海报组合</h3><p>收集更多印记解锁纪念海报</p></div>';
-    } else {
-        pw.innerHTML = posters.map(function (ps) {
-            return '<div class="poster-card ' + (ps.unlocked ? 'poster-unlocked' : 'poster-locked') + '">' +
-                '<div class="poster-bg" style="background-image:url(\'' + escapeHtml(ps.bg) + '\')">' +
-                    (ps.unlocked ? '<div class="poster-unlocked-badge">已解锁</div>' : '<div class="poster-locked-badge">🔒 ' + ps.got + '/' + ps.total + '</div>') +
-                    '<div class="poster-overlay"><h3>' + escapeHtml(ps.title) + '</h3><p>' + escapeHtml(ps.subtitle) + '</p></div>' +
-                '</div>' +
-                '<div class="poster-meta">' +
-                    '<div class="poster-need">需要 <b>' + ps.total + '</b> 枚印记 · 已集 <b>' + ps.got + '</b></div>' +
-                    '<button class="poster-btn" data-pid="' + ps.id + '" ' + (ps.unlocked ? '' : 'disabled') + '>' + (ps.unlocked ? '查看海报' : '继续收集') + '</button>' +
-                '</div>' +
-                '</div>';
-        }).join('');
-    }
-
-    pw.addEventListener('click', function (e) {
-        var btn = e.target.closest('.poster-btn'); if (!btn) return;
-        var pid = btn.getAttribute('data-pid');
-        var ps = posters.find(function (p) { return p.id === pid; });
-        if (!ps || !ps.unlocked) return;
-        $('posterModalPoster').style.backgroundImage = 'url(' + ps.bg + ')';
-        $('posterModalTitle').textContent = ps.title;
-        $('posterModalCaption').textContent = ps.caption || '';
-        $('posterModal').classList.add('show');
-    });
-
-    $('posterModalClose').addEventListener('click', function () {
-        $('posterModal').classList.remove('show');
-    });
-    $('posterModalDownload').addEventListener('click', function () {
-        var ps = posters.find(function (p) { return $('posterModalTitle').textContent === p.title; });
-        if (!ps) return;
-        var a = document.createElement('a');
-        a.href = ps.bg;
-        a.download = 'myl-poster-' + ps.id + '.jpg';
-        a.target = '_blank';
-        document.body.appendChild(a); a.click(); a.remove();
-    });
-
-    function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, function (c) {
-            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-        });
-    }
-})();
-</script>
-<script src="ai-strip.js?v=20261202b"></script>
-<script src="site-foot.js?v=20261202b"></script>
+<script src="album.js?v=20261202a"></script>
 </body>
 </html>
