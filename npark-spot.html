@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#14342a" />
 <title>看点详情 | MYL 国家公园</title>
-<meta name="description" content="MYL 国家公园看点详情：实拍图、为什么值得去、怎么看才看得懂、现场提示与实景云游。" />
+<meta name="description" content="MYL 国家公园看点详情：实拍图、为什么值得去、怎么看才看得懂、现场任务清单、这个月的光线、同园看点取舍与实景云游。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="city-guide.css?v=20261202b" />
 <link rel="stylesheet" href="npark-spot.css?v=20261202d" />
+<link rel="stylesheet" href="npark-spot-enrich.css?v=20261202a" />
 </head>
 <body>
 
@@ -21,7 +22,8 @@
   </a>
   <div class="cg-links">
     <a id="nsParkLink" href="npark-guide.html">所属公园</a>
-    <a href="#nsWhy">看点</a>
+    <a href="#nsTasks">任务</a>
+    <a href="#nsLight">光线</a>
     <a href="#nsSee">怎么看</a>
     <a href="#nsVr">实景云游</a>
   </div>
@@ -55,9 +57,41 @@
     </div>
   </section>
 
+
+  <section class="ns-sec ns-sec-alt" id="nsLocate">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>02</b> 到这一片怎么进</div>
+      <h2>从哪儿出发，停在哪儿</h2>
+      <div id="nsLocateBody"></div>
+    </div>
+  </section>
+
+  <section class="ns-sec" id="nsTasks">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>03</b> 现场任务清单</div>
+      <h2>现场对照这几条</h2>
+      <div id="nsTasksBody"></div>
+    </div>
+  </section>
+
+  <section class="ns-sec ns-sec-alt" id="nsDecode">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>04</b> 三层解码</div>
+      <h2>一眼看到的 / 细看才有的 / 得有人讲</h2>
+      <div id="nsDecodeBody"></div>
+    </div>
+  </section>
+
+  <section class="ns-sec" id="nsLight">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>05</b> 这个月的光</div>
+      <h2>几点来，光才在你这边</h2>
+      <div id="nsLightBody"></div>
+    </div>
+  </section>
   <section class="ns-sec ns-sec-alt" id="nsSee">
     <div class="ns-wrap">
-      <div class="ns-eyebrow"><b>02</b> 怎么看，才看得懂</div>
+      <div class="ns-eyebrow"><b>06</b> 怎么看，才看得懂</div>
       <h2>站在那儿看什么</h2>
       <p class="ns-body" id="nsSeeText"></p>
     </div>
@@ -65,22 +99,31 @@
 
   <section class="ns-sec" id="nsTip">
     <div class="ns-wrap">
-      <div class="ns-eyebrow"><b>03</b> 现场提示</div>
+      <div class="ns-eyebrow"><b>07</b> 现场提示</div>
       <div class="ns-tip" id="nsTipText"></div>
     </div>
   </section>
 
-  <section class="ns-sec ns-sec-alt" id="nsMore">
+
+  <section class="ns-sec ns-sec-alt" id="nsCmp">
     <div class="ns-wrap">
-      <div class="ns-eyebrow"><b>04</b> 同一座公园</div>
+      <div class="ns-eyebrow"><b>08</b> 同园怎么选</div>
+      <h2>这几个点，时间不够选哪个</h2>
+      <div id="nsCmpBody"></div>
+    </div>
+  </section>
+
+  <section class="ns-sec" id="nsMore">
+    <div class="ns-wrap">
+      <div class="ns-eyebrow"><b>09</b> 同一座公园</div>
       <h2>还有这几个看点</h2>
       <div class="ns-more" id="nsMoreCards"></div>
     </div>
   </section>
 
-  <section class="ns-sec" id="nsVr">
+  <section class="ns-sec ns-sec-alt" id="nsVr">
     <div class="ns-wrap">
-      <div class="ns-eyebrow"><b>05</b> 实景云游</div>
+      <div class="ns-eyebrow"><b>10</b> 实景云游</div>
       <h2>先在里面转一圈</h2>
       <p class="ns-body ns-body-sm">云游区用本看点的实拍画面合成 360° 环视，可直接拖动、开陀螺仪；有真实现场全景素材时自动优先使用。素材来源见画面下方说明。</p>
       <div class="ns-vr-host" id="meMap"></div>
@@ -103,6 +146,7 @@
 <script src="npark-spot-data.js?v=20261202q"></script>
 <script src="vr-guide.js?v=20261202c"></script>
 <script src="npark-spot.js?v=20261202d"></script>
+<script src="npark-spot-enrich.js?v=20261202a"></script>
 <script src="ai-strip.js?v=20261202b"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>
