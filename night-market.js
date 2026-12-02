@@ -60,7 +60,7 @@
             ALL = window.NM_DATA.map(function (x) {
                 return {
                     city: x.c, name: x.n, img: x.i, kind: x.k, prov: x.p,
-                    schematic: /_s\.jpg$/.test(x.i)
+                    schematic: !!x.s
                 };
             });
             ALL.sort(function (a, b) { return a.city.localeCompare(b.city, 'zh'); });
@@ -70,7 +70,7 @@
         var seen = {};
         Object.keys(src).forEach(function (k) {
             var parts = k.split('·');
-            var city = parts[0], name = parts.slice(1).join('·');
+            var city = normCity(parts[0]), name = parts.slice(1).join('·');
             if (!city || !name || !RE.test(name)) return;
             var sig = city + '|' + name;
             if (seen[sig]) return;
