@@ -57,6 +57,15 @@
   body.embed header{display:none}
   body.embed .hero{display:none}
   body.embed .container{padding-top:6px}
+
+  .pack-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  @media print{
+    header,.hero,#formPanel,.progress-wrap,#regenBtn,#resetBtn,#resetBtn,.pack-actions,.tips{display:none!important}
+    body{background:#fff}
+    .panel{box-shadow:none;border:0;padding:0}
+    .item{break-inside:avoid}
+    .cat{break-inside:avoid}
+  }
 </style>
 </head>
 <body>
@@ -78,7 +87,7 @@
     <p>选择旅程类型、天数、季节与同行人，自动生成分类装备清单；勾选进度自动保存在本机，换行装不再凭记忆。</p>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="formPanel">
     <div class="form-grid">
       <div class="field">
         <label>旅程类型</label>
@@ -136,6 +145,10 @@
     </div>
     <button class="btn" id="regenBtn"><i class="fas fa-wand-magic-sparkles"></i> 按当前条件重新生成</button>
     <button class="btn btn-ghost" id="resetBtn"><i class="fas fa-rotate-left"></i> 清空勾选</button>
+    <div class="pack-actions">
+      <button class="btn" id="printPackBtn"><i class="fas fa-print"></i> 打印 / 存 PDF</button>
+      <button class="btn btn-ghost" id="copyPackBtn"><i class="fas fa-copy"></i> 复制文本</button>
+    </div>
   </section>
 
   <section class="panel" id="listPanel"></section>
@@ -148,6 +161,31 @@
 <script>
 var LS_KEY='myl-packing';
 if(/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+
+/* 打印 / 复制 */
+document.getElementById('printPackBtn').onclick=function(){ window.print(); };
+document.getElementById('copyPackBtn').onclick=function(){
+  var out=['智能行李清单'];
+  Array.prototype.forEach.call(document.querySelectorAll('#listPanel .cat'),function(cat){
+    var h=cat.querySelector('h4');
+    var name=h?h.textContent.replace(/\s+/g,' ').trim():'';
+    out.push('', '■ '+name);
+    Array.prototype.forEach.call(cat.querySelectorAll('.item'),function(it){
+      var done=it.classList.contains('done');
+      var lbl=it.querySelector('.lbl');
+      out.push((done?'[x] ':'[ ] ')+(lbl?lbl.textContent.trim():''));
+    });
+  });
+  var txt=out.join('\n');
+  function ok(){ var b=document.getElementById('copyPackBtn'); b.innerHTML='<i class="fas fa-check"></i> 已复制'; setTimeout(function(){ b.innerHTML='<i class="fas fa-copy"></i> 复制文本'; },1500); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,fallback); }
+  else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); ok();}catch(e){ alert('复制失败，可长按清单手动选择'); }
+    ta.remove();
+  }
+};
 
 /* ---------- 清单规则引擎 ---------- */
 var BASE = [
