@@ -27,9 +27,23 @@
     return out;
   }
 
+  var obs = null;
+  var building = false;
+
   function build() {
+    if (building) return;
+    building = true;
+    // 先断开自己，避免我们自己的增删再触发 observer，形成无限递归把页面卡死
+    if (obs) obs.disconnect();
+    try { buildInner(); }
+    finally {
+      building = false;
+      if (obs) obs.observe(box, { childList: true });
+    }
+  }
+
+  function buildInner() {
     var old = box.querySelector('.cd-diff');
-    if (old) old.remove();
     var names = namesInResult();
     if (names.length < 2) return;
 
@@ -85,13 +99,19 @@
       '<p class="cd-note">「只有这里有」按城市标签做集合差集算的；标签少的老城会显得独占项多，不代表更好。</p>' +
       '</div>';
 
+    if (old && old.outerHTML === html) return;
+    if (old) old.remove();
     var card = document.createElement('div');
     card.innerHTML = html;
     var node = card.firstChild;
     box.insertBefore(node, box.firstChild);
   }
 
-  var obs = new MutationObserver(function () { build(); });
+  var timer = null;
+  obs = new MutationObserver(function () {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; build(); }, 60);
+  });
   obs.observe(box, { childList: true });
   if (box.querySelector('table')) build();
 })();
