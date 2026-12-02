@@ -263,14 +263,72 @@
     window.__albumFilterMonth = function (m) { window.__albumFilter(m); };
   })();
 
-  /* ================= 3. 星图 ================= */
+  /* ================= 3. 星图（高德底图 + 点位覆盖，失败回退 SVG） ================= */
   (function () {
-    var host = $('sky');
+    var host = $('sky'), mapHost = $('skyMap');
+
+    var miss = {};
+    REC.forEach(function (r) { if (!r.geo && r.city) miss[r.city] = 1; });
+    var missTxt = Object.keys(miss).length ? ' ｜ ' + Object.keys(miss).join('、') + ' 暂无坐标，未上图' : '';
+
     if (!cities.length) {
-      host.innerHTML = '<p class="sky-hint">还没有带坐标的足迹。打卡会按城市记位置，这里就会亮起来。</p>';
+      if (mapHost) mapHost.hidden = true;
+      if (host) {
+        host.hidden = false;
+        host.innerHTML = '<p class="sky-hint">还没有带坐标的足迹。打卡会按城市记位置，这里就会亮起来。</p>';
+      }
       $('starsNote').textContent = 'EMPTY';
       return;
     }
+
+    /* ---- 有 Leaflet：真底图 ---- */
+    if (mapHost && window.L && window.L.map) {
+      try {
+        var m = L.map(mapHost, { scrollWheelZoom: true, zoomSnap: .5, minZoom: 3 });
+        L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+          subdomains: ['1', '2', '3', '4'], maxZoom: 18, minZoom: 3,
+          attribution: '底图 © 高德地图'
+        }).addTo(m);
+
+        var seq = [];
+        REC.forEach(function (r) { if (r.geo) seq.push([GEO[r.city][1], GEO[r.city][0]]); });
+        if (seq.length > 1) {
+          L.polyline(seq, {
+            color: '#7a8a12', weight: 2, opacity: .75, dashArray: '1 7', lineCap: 'round'
+          }).addTo(m);
+        }
+
+        cities.forEach(function (c) {
+          var g = GEO[c], n = CNT[c];
+          L.circleMarker([g[1], g[0]], {
+            radius: 4.5 + Math.min(7, n * 1.7),
+            color: '#ffffff', weight: 1.6,
+            fillColor: '#b6e51f', fillOpacity: .95
+          }).addTo(m).bindPopup('<b>' + esc(c) + '</b><br />' + n + ' 处 · ' + esc(g[2] || ''), {
+            closeButton: true, autoPan: true
+          });
+        });
+
+        var lls = cities.map(function (c) { return [GEO[c][1], GEO[c][0]]; });
+        if (lls.length === 1) m.setView(lls[0], 7);
+        else m.fitBounds(L.latLngBounds(lls), { padding: [34, 34], maxZoom: 8 });
+
+        var hint = document.createElement('p');
+        hint.className = 'sky-hint';
+        hint.textContent = cities.length + ' 个城市 · 连线 ' + Math.max(0, seq.length - 1) +
+          ' 段 · 直线累加 ' + fmt(km) + ' km（不是实际路程）｜ 点位为城市中心，与底图存在几十米到数百米偏移' + missTxt;
+        mapHost.parentNode.insertBefore(hint, mapHost.nextSibling);
+
+        $('starsNote').textContent = cities.length + ' CITY · AMAP';
+        return;
+      } catch (err) {
+        if (mapHost) { mapHost.hidden = true; mapHost.innerHTML = ''; }
+      }
+    }
+
+    /* ---- 回退：原 SVG 星图 ---- */
+    if (mapHost) mapHost.hidden = true;
+    host.hidden = false;
     var W = 1000, H = 600, PAD = 46;
     function proj(g) {
       return [PAD + (g[0] - 73) / (135 - 73) * (W - PAD * 2),
@@ -296,11 +354,6 @@
         '" fill="#c8ff3d" opacity="' + (0.55 + Math.min(.45, n * .15)).toFixed(2) + '" /></g>';
     }).join('');
 
-    /* 未定位的城市 */
-    var miss = {};
-    REC.forEach(function (r) { if (!r.geo && r.city) miss[r.city] = 1; });
-    var missTxt = Object.keys(miss).length ? ' ｜ ' + Object.keys(miss).join('、') + ' 暂无坐标，未上图' : '';
-
     var labels = cities.slice().sort(function (x, y) { return CNT[y] - CNT[x]; }).slice(0, 8).map(function (c) {
       var p = proj(GEO[c]);
       return '<text x="' + (p[0] + 9).toFixed(1) + '" y="' + (p[1] - 9).toFixed(1) +
@@ -318,8 +371,8 @@
         '<rect width="' + W + '" height="' + H + '" fill="#0c0f14" />' +
         '<g opacity=".12">' + grid + '</g>' + links + dots + labels +
       '</svg>' +
-      '<p class="sky-hint">' + cities.length + ' 个城市 · ' + (order.length - 1) + ' 段连线 · 直线累加 ' +
-      fmt(km) + ' km（不是实际路程，别拿来做报销）' + missTxt + '</p>';
+      '<p class="sky-hint">' + cities.length + ' 个城市 · ' + Math.max(0, order.length - 1) + ' 段连线 · 直线累加 ' +
+      fmt(km) + ' km（底图没加载出来，先用示意点位）' + missTxt + '</p>';
     $('starsNote').textContent = cities.length + ' CITY';
   })();
 

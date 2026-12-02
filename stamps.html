@@ -146,7 +146,30 @@ var showAll=false;
 
 function $(id){return document.getElementById(id);}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}}
-function save(a){localStorage.setItem(KEY,JSON.stringify(a));}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true;}catch(e){return false;}}
+/* 任何尺寸的图都先压到长边 1280 的 JPEG 再存：既去掉 2MB 门槛，也省本机空间 */
+function shrink(file,cb){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var MAX=1280,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+      var sc=Math.min(1,MAX/Math.max(w,h));
+      var cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+      var ctx=cv.getContext('2d');
+      if(!ctx){cb(e.target.result);return;}
+      ctx.fillStyle='#111';ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(img,0,0,cv.width,cv.height);
+      var q=.8,url=cv.toDataURL('image/jpeg',q);
+      while(url.length>620*1024&&q>.42){q-=.1;url=cv.toDataURL('image/jpeg',q);}
+      cb(url);
+    };
+    img.onerror=function(){alert('这张照片读不出来，换一张试试');};
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
 function pad2(n){return ('0'+n).slice(-2);}
 function inputToday(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
@@ -224,19 +247,21 @@ function renderSpots(){
 }
 
 $('fileInput').onchange=function(){
-  var f=this.files[0];
+  var f=this.files[0],self=this;
   if(!f||!pending)return;
-  if(f.size>2*1024*1024){alert('图片请控制在 2MB 以内，便于本机保存');this.value='';return;}
-  var reader=new FileReader();
-  reader.onload=function(e){
+  var p=pending;
+  shrink(f,function(url){
     var a=load();
-    a=a.filter(function(x){return x.key!==pending.key;});
-    a.push({key:pending.key,city:pending.city,spot:pending.spot,img:e.target.result,date:chosenDate()});
-    save(a);pending=null;$('fileInput').value='';
+    a=a.filter(function(x){return x.key!==p.key;});
+    a.push({key:p.key,city:p.city,spot:p.spot,img:url,date:chosenDate()});
+    if(!save(a)){
+      alert('本机相册满了。浏览器给每个站点的空间约 5MB，照片已经压过了；先去册页导出备份，再删两张旧印记就能继续记。');
+      self.value='';pending=null;return;
+    }
+    pending=null;self.value='';
     if($('qSpot')) $('qSpot').value='';
     showAll=false;renderSpots();renderWall();
-  };
-  reader.readAsDataURL(f);
+  });
 };
 
 function renderWall(){
