@@ -22,17 +22,56 @@ async function getKB(env) {
 function ragContext(kb, text) {
   if (!kb || !kb.cities || !text) return '';
   const hit = kb.cities.filter(c => text.indexOf(c.c) >= 0).slice(0, 3);
-  if (!hit.length) return '';
-  let out = '【本站知识库（站点自建数据，优先于你的记忆；票价、开放时间、库存等易变信息不确定时写“以官方公示为准”，不要编造）】\n';
-  hit.forEach(c => {
-    out += '- 城市：' + c.c + (c.k ? '（' + c.k + '）' : '') +
-           '；建议停留：' + (c.d || '待定') +
-           '；标签：' + (c.t || []).join('/') +
-           '；重点点位：' + (c.p || []).join('、') + '\n';
-    const nm = (kb.nights || []).filter(n => n.c === c.c).slice(0, 5);
-    if (nm.length) out += '  夜市/小吃街：' + nm.map(n => n.n).join('、') + '\n';
-  });
+  let out = '';
+  if (hit.length) {
+    out += '【本站知识库（站点自建数据，优先于你的记忆；票价、开放时间、库存等易变信息不确定时写“以官方公示为准”，不要编造）】\n';
+    hit.forEach(c => {
+      out += '- ' + c.c + (c.k ? '（' + c.k + '）' : '') + '｜建议停留 ' + (c.d || '待定');
+      if (c.t && c.t.length) out += '｜' + c.t.join('/');
+      out += '\n';
+      if (c.p && c.p.length) out += '  经典点位：' + c.p.join('、') + '\n';
+      if (c.s && c.s.length) out += '  景点库：' + c.s.slice(0, 24).join('、') + '\n';
+      if (c.f && c.f.length) out += '  本地吃食：' + c.f.slice(0, 18).join('、') + '\n';
+      if (c.n && c.n.length) out += '  夜市小吃街：' + c.n.join('、') + '\n';
+    });
+  }
+  if (kb.parks && kb.parks.length) {
+    const ph = kb.parks.filter(p => text.indexOf(p.n.replace('国家公园', '').replace('公园', '')) >= 0).slice(0, 2);
+    ph.forEach(p => {
+      out += '- 国家公园：' + p.n + '（' + (p.pr || p.k) + '）｜最佳季节 ' + (p.b || '待定') + '｜建议 ' + (p.d || '待定') + '｜' + (p.g || '') + '\n';
+    });
+  }
   return out;
+}
+
+/* ---------- 高德：天气 + POI 坐标（有 AMAP_KEY 才启用，无 key 静默跳过） ---------- */
+const amapCache = {};
+
+async function amapCityHint(env, cityName) {
+  const key = env.AMAP_KEY;
+  if (!key || !cityName) return '';
+  const ck = 'c_' + cityName;
+  if (amapCache[ck] && Date.now() - amapCache[ck].at < 3600 * 1000) return amapCache[ck].v;
+  try {
+    const g = await fetch('https://restapi.amap.com/v3/geocode/geo?address=' + encodeURIComponent(cityName) + '&key=' + key);
+    const gj = await g.json();
+    const geo = (gj.geocodes || [])[0];
+    if (!geo) return '';
+    const adcode = geo.adcode;
+    const w = await fetch('https://restapi.amap.com/v3/weather/weatherInfo?city=' + adcode + '&extensions=all&key=' + key);
+    const wj = await w.json();
+    const cast = (wj.forecasts || [])[0];
+    let v = '';
+    if (cast) {
+      v = '【高德实时天气·' + cast.city + '】';
+      (cast.casts || []).slice(0, 4).forEach(d => {
+        v += d.date + ' ' + d.dayweather + ' ' + d.daytemp + '~' + d.nighttemp + '℃；';
+      });
+      v += '\n';
+    }
+    amapCache[ck] = { at: Date.now(), v: v };
+    return v;
+  } catch (e) { return ''; }
 }
 
 const DEFAULT_UPSTREAM = 'https://api.deepseek.com/chat/completions';
@@ -93,7 +132,12 @@ export default {
       (body.messages || []).forEach(function (m) {
         if (m && m.role === 'user') userText += (typeof m.content === 'string' ? m.content : '');
       });
-      const rag = ragContext(await getKB(env), userText);
+      const kb = await getKB(env);
+      let rag = ragContext(kb, userText);
+      try {
+        const cm = (kb && kb.cities || []).find(function (c) { return userText.indexOf(c.c) >= 0; });
+        if (cm) rag += await amapCityHint(env, cm.c);
+      } catch (e) {}
       if (rag) {
         const sys = (body.messages || []).find(function (m) { return m && m.role === 'system'; });
         if (sys) sys.content = String(sys.content || '') + '\n\n' + rag;
