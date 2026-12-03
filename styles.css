@@ -3150,3 +3150,28 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 .pcard.plong{grid-column:span 2}
 .pcard.pmore .pm-tag{position:static}
 }
+
+/* 一张长方形卡，竖着从中间劈开给两个入口 */
+.pcard.psplit{grid-column:span 2;min-height:248px;padding:0;display:flex;flex-direction:row;align-items:stretch;overflow:hidden}
+.pcard.psplit .sp-side{flex:1 1 50%;display:flex;flex-direction:column;justify-content:space-between;padding:18px 14px 16px;text-decoration:none;color:#1b1a16}
+.pcard.psplit .sp-side+.sp-side{border-left:1px solid #e2dbcb;background:linear-gradient(165deg,#fefcf6,#f4eee0)}
+.pcard.psplit .sp-k{font-size:8.5px;letter-spacing:.24em;color:#b3925c;font-weight:600}
+.pcard.psplit .sp-t{font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.24;font-weight:700}
+.pcard.psplit .sp-n{font-size:10.5px;color:#8f8878}
+.pcard.psplit .sp-side:hover .sp-t{color:#a5763b}
+.pcard.plong4{grid-column:span 4}
+@media(max-width:900px){
+.pcard.psplit{grid-column:span 2;min-height:210px}
+.pcard.psplit .sp-t{font-size:17px}
+.pcard.plong4{grid-column:span 2}
+}
+
+.pcard.pmore.plong4{grid-column:span 4;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:24px}
+.pcard.pmore.plong4 .pm-tag{position:static;flex:0 0 auto}
+.pcard.pmore.plong4 .pm-name{margin:0;font-size:20px;flex:0 0 auto}
+.pcard.pmore.plong4 .pm-sub{margin:0;flex:1;min-width:0}
+.pcard.pmore.plong4 .pm-go{margin:0;flex:0 0 auto}
+@media(max-width:900px){.pcard.pmore.plong4{flex-direction:column;align-items:flex-start;gap:0;padding:20px}
+.pcard.pmore.plong4 .pm-name{margin-top:8px}
+.pcard.pmore.plong4 .pm-sub{margin-top:6px}
+.pcard.pmore.plong4 .pm-go{margin-top:10px}}

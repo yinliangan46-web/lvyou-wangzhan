@@ -75,7 +75,8 @@
 .pdet-note{color:var(--muted);font-size:13px;margin-bottom:12px}
 .pdet-note a{color:var(--primary);text-decoration:none}
 .line-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 32px}
-.line-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:13px 15px;box-shadow:0 2px 12px rgba(20,50,100,.05)}
+.line-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:13px 15px;box-shadow:0 2px 12px rgba(20,50,100,.05);text-decoration:none;color:inherit}
+.line-row:hover{box-shadow:0 4px 18px rgba(20,50,100,.1)}
 .ll-idx{flex:0 0 28px;color:#b9c6da;font-weight:900;font-size:13px;font-variant-numeric:tabular-nums}
 .ll-body{flex:1;min-width:0}
 .ll-name{font-weight:800;font-size:14.5px}

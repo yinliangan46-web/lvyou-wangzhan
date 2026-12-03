@@ -131,18 +131,55 @@ function viewPersonaDetail(key){
   var meta=(window.PERSONA_ROUTES||[]).filter(function(p){return p.k===key;})[0]||{};
   if(!meta.k){ location.hash='#/personas'; return; }
   var rows=lines.map(function(r,i){
-    return '<div class="line-row">'+
+    return '<a class="line-row" href="#/pline/'+key+'/'+i+'">'+
       '<div class="ll-idx">'+(i+1<10?'0':'')+(i+1)+'</div>'+
       '<div class="ll-body"><div class="ll-name">'+r.c+' · '+r.n+'</div>'+
       '<div class="ll-hl">'+r.hl+'</div></div>'+
       '<div class="ll-meta"><b>'+r.d+'</b><span>'+r.b+'</span></div>'+
-    '</div>';
+    '</a>';
   }).join('') || '<div class="line-row"><div class="ll-body">线路整理中</div></div>';
   $('view').innerHTML='<a class="back" href="#/personas"><i class="fas fa-arrow-left"></i> 返回 28 型</a>'+
     '<div class="pdet-head"><div class="pdet-icon">'+(meta.icon||'🧭')+'</div>'+
     '<div><div class="pdet-title">'+meta.title+'</div><div class="pdet-badge">'+(meta.badge||'')+'</div></div></div>'+
     '<div class="pdet-note">这一型适合的 10 条线路，城市与点位取自站内景点库；想看自己是不是这一型，<a href="discover.html#panel-quiz">做 15 题测试 →</a></div>'+
     '<section class="line-list">'+rows+'</section>';
+}
+
+function viewPLine(key, idx){
+  var lines=(window.PERSONA_LINES||{})[key]||[];
+  var r=lines[+idx];
+  var meta=(window.PERSONA_ROUTES||[]).filter(function(p){return p.k===key;})[0]||{};
+  if(!r){ location.hash='#/persona/'+key; return; }
+  var pd=routeData({city:r.c,name:r.n,days:r.d,price:r.b,hl:r.hl,tags:[]});
+  var groups=pd.days;
+  if(!groups.length){
+    var pts=(r.hl||'').split('、').filter(function(x){return x&&x!==r.n;});
+    groups=[{day:'Day 1',theme:r.n,nodes:(pts.length?pts:[r.c]).map(function(p){return {n:p,d:'到地后按顺序走，节点次序可自行调换',t:''};})}];
+  }
+  var nodes=groups.map(function(g){
+    return '<div class="day-group"><div class="day-t">'+g.day+(g.theme?' · '+g.theme:'')+'</div>'+
+      g.nodes.map(function(s){return '<div class="node"><div class="t">'+s.n+tag(s.t)+'</div><div class="d">'+(s.d||'')+'</div></div>';}).join('')+'</div>';
+  }).join('');
+  var foods=pd.foods.map(function(f){return '<div class="node"><div class="t">'+f.n+tag(f.p)+'</div><div class="d">'+(f.d||'')+'</div></div>';}).join('')
+    ||'<div class="node"><div class="d">这条线路的本地吃食清单还在整理，可先参考下方预订入口查门店。</div></div>';
+  var traffic=pd.traffic.map(function(x){return '<div class="node"><div class="d"><i class="fas fa-arrow-right" style="color:var(--primary)"></i> '+x+'</div></div>';}).join('')
+    ||'<div class="node"><div class="d">交通按出发地不同：高铁进城 + 市内地铁/打车，周边点包车更省时间。</div></div>';
+  $('view').innerHTML='<a class="back" href="#/persona/'+key+'"><i class="fas fa-arrow-left"></i> 返回「'+meta.title+'」的 10 条</a>'+
+    '<div class="detail">'+
+      '<div class="detail-cover"><h2>'+r.c+' · '+r.n+'</h2><div class="sub">'+(meta.icon||'')+' '+meta.title+' · '+r.d+' · '+r.b+'</div></div>'+
+      '<div class="section"><h3><i class="fas fa-map-location-dot"></i> 景点节点</h3>'+nodes+'</div>'+
+      '<div class="section"><h3><i class="fas fa-utensils"></i> 美食推荐</h3>'+foods+'</div>'+
+      '<div class="section"><h3><i class="fas fa-plane-departure"></i> 交通安排</h3>'+traffic+
+        '<div class="link-grid" style="margin-top:12px">'+
+          '<a class="link-card" href="'+pd.flight+'" target="_blank" rel="noopener"><b>携程机票</b><span>查询往返航班</span></a>'+
+          '<a class="link-card" href="'+pd.train+'" target="_blank" rel="noopener"><b>12306 火车票</b><span>查询高铁/动车</span></a>'+
+        '</div></div>'+
+      '<div class="section"><h3><i class="fas fa-link"></i> 预订入口</h3><div class="link-grid">'+
+        '<a class="link-card" href="https://you.ctrip.com" target="_blank" rel="noopener"><b>携程景点</b><span>门票与预约查询</span></a>'+
+        '<a class="link-card" href="'+pd.hotelsUrl+'" target="_blank" rel="noopener"><b>携程酒店</b><span>查询住宿价格</span></a>'+
+        '<a class="link-card" href="https://www.12306.cn" target="_blank" rel="noopener"><b>12306</b><span>火车票预订</span></a>'+
+      '</div></div>'+
+    '</div>';
 }
 
 function tabs(active){
@@ -157,6 +194,7 @@ function route(){
   var seg=h.split('/');
   if(seg[0]==='personas'){ viewPersonas(); tabs('personas'); }
   else if(seg[0]==='persona'){ viewPersonaDetail(seg[1]); tabs('personas'); }
+  else if(seg[0]==='pline'){ viewPLine(seg[1],seg[2]); tabs('personas'); }
   else if(seg[0]==='themes'){ viewThemes(); tabs('themes'); }
   else if(seg[0]==='theme'){ viewTheme(seg[1]); tabs('themes'); }
   else if(seg[0]==='route'){ viewRoute(seg[1],seg[2]); tabs('themes'); }
