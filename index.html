@@ -28,6 +28,9 @@
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&family=Poppins:wght@700;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="auth-config.js" defer></script>
+<script src="auth-nav.js" defer></script>
 </head>
 <body>
     <header class="header" id="header">
@@ -64,6 +67,7 @@
                 <a href="#contact">联系我们</a>
             </nav>
             <div class="header-actions">
+                <a class="user-avatar" id="userAvatar" href="account.html" aria-label="登录 / 我的账号"><i class="fas fa-user"></i></a>
                 <a href="#contact" class="btn btn-sm">联系我们</a>
                 <button class="menu-toggle" id="menuToggle" aria-label="菜单">
                     <i class="fas fa-bars"></i>
