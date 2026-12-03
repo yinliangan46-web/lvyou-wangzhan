@@ -2574,17 +2574,42 @@
 
     var PERSONAS = [
         ['A', '极地追光者'], ['B', '碳水刺客'], ['C', '胶片诗人'], ['D', '旅途交际花'],
-        ['AB', '山野饕客'], ['AC', '荒野艺术家'], ['BC', '味蕾诗人'], ['CD', '文艺社交家']
+        ['AB', '山野饕客'], ['AC', '荒野艺术家'], ['BC', '味蕾诗人'], ['CD', '文艺社交家'],
+        ['E', '城市特种兵'], ['F', '慢游放空派'], ['G', '古镇寻幽客'], ['H', '海岛冲浪手'],
+        ['I', '冰雪追雪族'], ['J', '公路漫游者'], ['K', '秘境猎奇党'], ['L', '潮流买手'],
+        ['M', '独行观察员'], ['N', '情侣漫游家'], ['O', '亲子松弛派'], ['P', '温泉养生派'],
+        ['Q', '民宿隐居派'], ['R', '自驾公路派'], ['S', '徒步登山派'], ['T', '博物馆控'],
+        ['U', '咖啡巡礼派'], ['V', '夜游派'], ['W', '买手派'], ['X', '深度人文派']
     ];
     var PERSONA_MATCH = {
-        A: { nature: 5, heritage: 2, museum: 2, street: 1, landmark: 2, food: 2 },
+        A: { nature: 5, heritage: 2, museum: 2, street: 1, landmark: 3, food: 2 },
         B: { nature: 2, heritage: 2, museum: 2, street: 4, landmark: 3, food: 5 },
         C: { nature: 4, heritage: 4, museum: 3, street: 4, landmark: 4, food: 2 },
         D: { nature: 2, heritage: 3, museum: 2, street: 5, landmark: 3, food: 4 },
         AB: { nature: 5, heritage: 2, museum: 1, street: 3, landmark: 2, food: 4 },
         AC: { nature: 5, heritage: 3, museum: 3, street: 2, landmark: 3, food: 2 },
         BC: { nature: 3, heritage: 3, museum: 3, street: 4, landmark: 2, food: 5 },
-        CD: { nature: 2, heritage: 4, museum: 3, street: 5, landmark: 3, food: 3 }
+        CD: { nature: 2, heritage: 4, museum: 3, street: 5, landmark: 3, food: 3 },
+        E: { nature: 2, heritage: 3, museum: 2, street: 5, landmark: 4, food: 3 },
+        F: { nature: 3, heritage: 2, museum: 2, street: 3, landmark: 3, food: 3 },
+        G: { nature: 2, heritage: 5, museum: 3, street: 4, landmark: 2, food: 3 },
+        H: { nature: 5, heritage: 1, museum: 1, street: 2, landmark: 4, food: 3 },
+        I: { nature: 5, heritage: 2, museum: 2, street: 2, landmark: 3, food: 2 },
+        J: { nature: 5, heritage: 3, museum: 2, street: 2, landmark: 4, food: 3 },
+        K: { nature: 5, heritage: 3, museum: 2, street: 2, landmark: 3, food: 3 },
+        L: { nature: 1, heritage: 1, museum: 3, street: 5, landmark: 3, food: 3 },
+        M: { nature: 3, heritage: 3, museum: 3, street: 4, landmark: 3, food: 2 },
+        N: { nature: 3, heritage: 3, museum: 3, street: 4, landmark: 4, food: 4 },
+        O: { nature: 3, heritage: 4, museum: 4, street: 3, landmark: 3, food: 3 },
+        P: { nature: 3, heritage: 2, museum: 2, street: 3, landmark: 3, food: 4 },
+        Q: { nature: 4, heritage: 3, museum: 2, street: 3, landmark: 3, food: 3 },
+        R: { nature: 5, heritage: 3, museum: 2, street: 2, landmark: 4, food: 3 },
+        S: { nature: 5, heritage: 3, museum: 1, street: 2, landmark: 3, food: 2 },
+        T: { nature: 1, heritage: 4, museum: 5, street: 3, landmark: 3, food: 2 },
+        U: { nature: 2, heritage: 2, museum: 3, street: 5, landmark: 3, food: 4 },
+        V: { nature: 2, heritage: 3, museum: 2, street: 5, landmark: 4, food: 4 },
+        W: { nature: 1, heritage: 1, museum: 3, street: 5, landmark: 3, food: 3 },
+        X: { nature: 2, heritage: 5, museum: 4, street: 4, landmark: 3, food: 4 }
     };
     function personaBlock() {
         var saved = '';
