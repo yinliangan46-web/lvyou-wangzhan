@@ -3175,3 +3175,12 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 .pcard.pmore.plong4 .pm-name{margin-top:8px}
 .pcard.pmore.plong4 .pm-sub{margin-top:6px}
 .pcard.pmore.plong4 .pm-go{margin-top:10px}}
+
+/* ===== 首页 AI 定制入口卡 ===== */
+.pcard.pai{grid-column:span 2;min-height:248px;background:linear-gradient(160deg,#111a2c 0%,#1e2d49 100%);color:#eaf1ff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;position:relative;overflow:hidden;text-decoration:none}
+.pcard.pai::before{content:'';position:absolute;inset:0;background:radial-gradient(85% 65% at 88% 8%,rgba(96,140,255,.32),transparent 60%);pointer-events:none}
+.pcard.pai .ai-tag{position:absolute;top:20px;left:22px;font-size:10.5px;letter-spacing:.16em;color:#9fb8ff;border:1px solid rgba(140,170,255,.38);border-radius:99px;padding:3px 9px}
+.pcard.pai .ai-name{margin:0;font-size:23px;line-height:1.24;font-weight:900;letter-spacing:-.01em}
+.pcard.pai .ai-sub{margin-top:8px;font-size:12.5px;color:#a4b4d2;line-height:1.55}
+.pcard.pai .ai-go{margin-top:12px;font-style:normal;font-size:13px;font-weight:800;color:#9dbcff}
+.pcard.pai:hover .ai-go{color:#cfe0ff}

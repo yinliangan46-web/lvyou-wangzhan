@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<title>AI 定制路线 · MYL旅行</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="planner-chat.css?v=20261203c" />
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+    <nav class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="discover.html">✨ 发现 MYL</a>
+      <a href="tools.html">🧰 智能工具</a>
+      <a href="planner-chat.html">按天路书</a>
+      <a href="planner-ai.html">AI 定制</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>AI 定制路线</h1>
+    <p>先说你的情况——几天、和谁去、预算多少、想怎么玩。AI 会边问边排，出完还能继续改。</p>
+  </section>
+
+  <div class="mode-bar" id="modeBar">
+    <span class="mode-now">B · AI 定制</span>
+    <a href="planner-chat.html" class="mode-switch">想快点？用按天路书 →</a>
+  </div>
+
+
+  <section class="smart" id="smartBox">
+    <div class="smart-head"><i class="fas fa-robot"></i> 跟 AI 聊聊你的行程 <span class="new">DeepSeek</span></div>
+    <div class="smart-hint">先说一句想去哪、玩几天，剩下的它会问你。</div>
+    <div class="smart-chips">
+      <span class="chip" data-t="周末两天去重庆，美食优先">🍜 周末两天去重庆，美食优先</span>
+      <span class="chip" data-t="带爸妈去西安玩4天，人文研学，预算充足">🏛️ 带爸妈去西安玩4天，人文研学</span>
+      <span class="chip" data-t="和小伙伴去厦门3天，喜欢拍照，经济省钱">📷 去厦门3天拍照，经济省钱</span>
+    </div>
+    <div class="smart-alt"><a href="javascript:void(0)" id="skipSmart">不想打字？使用分步问答 →</a></div>
+    <div class="llm-row" id="llmRow">
+      <span class="llm-tag"><i class="fas fa-robot"></i> DeepSeek AI 规划</span>
+      <span class="llm-desc">这条路上每句话都由 DeepSeek 接着聊：缺的信息会主动问，改需求直接说，不用重填表。</span>
+    </div>
+  </section>
+
+  <div class="steps" id="steps" style="display:none"></div>
+  <div class="chat" id="chat" style="display:none"></div>
+  <div id="planBox"></div>
+</div>
+
+<div class="composer" id="composer">
+  <div class="container">
+    <div class="smart-input">
+      <input id="smartInput" placeholder="比如「12 月中去哈尔滨 4 天，带爸妈，预算 5000」" autocomplete="off" />
+      <button id="smartGo"><i class="fas fa-paper-plane"></i> 生成</button>
+    </div>
+  </div>
+</div>
+
+<script src="city-data.js"></script>
+<script src="city-foods.js"></script>
+<script src="city-history.js"></script>
+<script src="city-landmarks.js"></script>
+<script src="city-poi-bank.js"></script>
+<script src="province-data-all.js"></script>
+<script src="city-index.js"></script>
+<script src="city-spot-coords.js"></script>
+<script src="city-score-a.js"></script>
+<script src="city-score-b.js"></script>
+<script src="city-score.js"></script>
+<script src="city-augment-1.js"></script>
+<script src="city-augment-2.js"></script>
+<script src="city-augment-3.js"></script>
+<script src="city-augment-4.js"></script>
+<script src="city-augment-5.js"></script>
+<script src="city-augment-6.js"></script>
+<script src="city-augment-7.js"></script>
+<script src="city-augment-8.js"></script>
+<script src="city-augment-9.js"></script>
+<script src="city-augment-10.js"></script>
+<script src="city-augment-11.js"></script>
+<script src="city-augment-12.js"></script>
+<script src="city-augment-13.js"></script>
+<script src="guide-patch.js"></script>
+<script src="city-budget.js"></script>
+<script src="planner-chat.js?v=20261203i"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="auth-config.js" defer></script>
+<script src="trip-sync.js" defer></script>
+<script src="ai-strip.js?v=20261202b"></script>
+<script src="site-foot.js?v=20261202b"></script>
+<script>setPlanMode("ai");</script>
+</body>
+</html>
+

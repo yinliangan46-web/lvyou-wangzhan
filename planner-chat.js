@@ -821,7 +821,7 @@ function setPlanMode(m){
   if(hint) hint.textContent = m==='fast'
     ? '带上城市和天数就行，比如「去成都 3 天」「青岛 4 天，想看海」。'
     : '先说说目的地和大致想法，我缺什么会问你要。';
-  var si=$('smartInput'); if(si){ try{ si.focus(); }catch(e){} }
+  if(m==='fast'){ var si=$('smartInput'); if(si){ try{ si.focus(); }catch(e){} } }
 }
 function initSmart(){
   var input=$('smartInput'), go=$('smartGo');
