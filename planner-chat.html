@@ -7,7 +7,7 @@
 <title>对话路书 · MYL旅行</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="planner-chat.css?v=20261203a" />
+<link rel="stylesheet" href="planner-chat.css?v=20261203b" />
 </head>
 <body>
 <header>
@@ -28,7 +28,34 @@
     <p>回答几个问题，自动生成含行程节点、景点、美食、住宿、交通与预订入口的结构化路书，覆盖站内全部 A 级城市。</p>
   </section>
 
-  <section class="smart" id="smartBox">
+
+  <section class="pick" id="pickBox">
+    <div class="pick-lead">先选一种排法，剩下的交给它 <i class="fas fa-arrow-down"></i></div>
+    <div class="pick-grid">
+      <button class="pick-card pick-a" data-m="fast">
+        <div class="pk-top"><span class="pk-badge">A</span><span class="pk-tag">快</span></div>
+        <div class="pk-name">按天排好的路书</div>
+        <div class="pk-desc">说清城市和天数就行。站内 428 城的点位库直接排出逐日节点、美食带价、交通和预订入口，不追问。</div>
+        <div class="pk-meta"><i class="far fa-clock"></i> 十几秒 · 少打字</div>
+        <div class="pk-go">用这种 →</div>
+      </button>
+      <button class="pick-card pick-b" data-m="ai">
+        <div class="pk-top"><span class="pk-badge">B</span><span class="pk-tag">DeepSeek</span></div>
+        <div class="pk-name">AI 定制路线</div>
+        <div class="pk-desc">先问你玩几天、和谁去、预算多少、偏好什么，再按你的情况重排，出图后还能边聊边改。</div>
+        <div class="pk-meta"><i class="far fa-comments"></i> 一两分钟 · 更贴你</div>
+        <div class="pk-go">用这种 →</div>
+      </button>
+    </div>
+    <div class="pick-foot">两种都能生成完整路书，区别只在「省事」还是「贴合」。</div>
+  </section>
+
+  <div class="mode-bar" id="modeBar" style="display:none">
+    <span class="mode-now" id="modeText"></span>
+    <a href="javascript:void(0)" class="mode-switch" id="modeSwitch">换一种方式</a>
+  </div>
+
+  <section class="smart" id="smartBox" style="display:none">
     <div class="smart-head"><i class="fas fa-wand-magic-sparkles"></i> 一句话生成路书 <span class="new">AI 增强 · 新</span></div>
     <div class="smart-hint">在底部输入框说说你的想法，也可以点下面的例子 ↓</div>
     <div class="smart-chips">
@@ -83,7 +110,7 @@
 <script src="city-augment-13.js"></script>
 <script src="guide-patch.js"></script>
 <script src="city-budget.js"></script>
-<script src="planner-chat.js?v=20261203g"></script>
+<script src="planner-chat.js?v=20261203h"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="auth-config.js" defer></script>
 <script src="trip-sync.js" defer></script>

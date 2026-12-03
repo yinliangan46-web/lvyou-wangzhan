@@ -42,6 +42,7 @@ var QS = [
 ];
 
 var ans={};
+var PLAN_MODE='';
 var qi=0;
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -696,8 +697,19 @@ function smartStart(raw){
     });
     return;
   }
+  /* A「快速路书」模式：不追问，缺的按默认补齐，只在顶部提示一句 */
+  if(PLAN_MODE==='fast'){
+    var assumed=[];
+    if(!ans.days){ans.days='3';assumed.push('3 天');}
+    if(!ans.ppl){ans.ppl='2';assumed.push('2 人');}
+    if(assumed.length&&!ans._fastNote){
+      ans._fastNote=1;
+      $('chat').style.display='block';
+      $('chat').innerHTML+='<div class="bubble bot"><div class="q">先按默认排：'+assumed.join(' / ')+' · 舒适预算 · 综合口味</div><div>哪条不对就直说，比如「改成 5 天」「预算紧一点」「换成美食优先」。</div></div>';
+    }
+  }
   /* 主动提问：目的地已明确、但关键信息缺两项以上，先问清再排路线（页面布局不动，只在对话区多一条气泡） */
-  if(!ans.asked){
+  if(!ans.asked && PLAN_MODE!=='fast'){
     var miss=[];
     if(!ans.days) miss.push('打算玩几天');
     if(!ans.ppl) miss.push('几个人、和谁一起（爸妈/朋友/孩子）');
@@ -740,6 +752,14 @@ function smartStart(raw){
     $('chat').innerHTML+='<div class="bubble bot"><div class="q">你提到的'+curExcursions.map(function(e){return e.name;}).join('、')+'在'+curExcursions.map(function(e){return e.city;}).join('、')+'，我已经为你在路书里安排好跨城一日游 🚄</div></div>';
   }
   var missing=QS.filter(function(q){return !ans[q.key];}).map(function(q){return LABEL[q.key];});
+  if(PLAN_MODE==='fast'){
+    if(!ans.budget){ans.budget='comfort';}
+    if(!ans.pref){ans.pref='sight';}
+    $('chat').innerHTML+='<div class="bubble bot"><div class="q">已识别：'+tags+'</div>'+
+      '快速模式不追问，剩下的按默认补齐，直接排路书…</div>';
+    generate();
+    return;
+  }
   $('chat').innerHTML+='<div class="bubble bot"><div class="q">已识别你的需求：'+tags+'</div>'+
     (missing.length?('还差：'+missing.join('、')+'，我继续问你 👇'):'信息齐全，正在生成路书…')+'</div>';
   qi=QS.findIndex(function(q){return !ans[q.key];});
@@ -788,9 +808,37 @@ function bindTune(){
   go.onclick=doTune;
   input.addEventListener('keydown',function(e){if(e.key==='Enter')doTune();});
 }
+function setPlanMode(m){
+  PLAN_MODE=m;
+  var pick=$('pickBox'); if(pick) pick.style.display='none';
+  var sm=$('smartBox'); if(sm) sm.style.display='block';
+  var bar=$('modeBar'); if(bar) bar.style.display='flex';
+  var mt=$('modeText');
+  if(mt) mt.innerHTML = m==='fast'
+    ? 'A · 快速路书<span style="font-weight:400;color:#8a93a0;font-size:12px">（按站内点位库直接排，不追问）</span>'
+    : 'B · AI 定制<span style="font-weight:400;color:#8a93a0;font-size:12px">（会先问你几句，再排）</span>';
+  var hint=document.querySelector('.smart-hint');
+  if(hint) hint.textContent = m==='fast'
+    ? '带上城市和天数就行，比如「去成都 3 天」「青岛 4 天，想看海」。'
+    : '先说说目的地和大致想法，我缺什么会问你要。';
+  var si=$('smartInput'); if(si){ try{ si.focus(); }catch(e){} }
+}
 function initSmart(){
   var input=$('smartInput'), go=$('smartGo');
   if(!input||!go)return;
+  var sw=$('modeSwitch');
+  if(sw) sw.onclick=function(){
+    var pick=$('pickBox');
+    if(pick) pick.style.display='block';
+    var sm=$('smartBox'); if(sm) sm.style.display='none';
+    var bar=$('modeBar'); if(bar) bar.style.display='none';
+    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.pick-card'),function(el){
+    el.onclick=function(){ setPlanMode(el.dataset.m||'fast'); };
+  });
+  var qm=(location.search.match(/[?&]m=(fast|ai)/)||[])[1];
+  if(qm) setPlanMode(qm);
   go.onclick=function(){smartStart(input.value);};
   input.addEventListener('keydown',function(e){if(e.key==='Enter')smartStart(input.value);});
   Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){
