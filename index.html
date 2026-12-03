@@ -20,14 +20,14 @@
     <link rel="dns-prefetch" href="https://upload.wikimedia.org" />
     <link rel="preload" href="styles.css" as="style" />
     <link rel="preload" href="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80" as="image" fetchpriority="high" />
-    <link rel="stylesheet" href="styles.css?v=20261202c" />
+    <link rel="stylesheet" href="styles.css?v=20261203a" />
     <link rel="stylesheet" href="city-plan.css?v=20261125a" />
     <link rel="stylesheet" href="planner.css?v=20261202b" />
     <link rel="stylesheet" href="service.css?v=20261112a" />
     <link rel="stylesheet" href="search-plus.css?v=20261202b" />
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&family=Poppins:wght@700;900&display=swap" rel="stylesheet" />
 </head>
 <body>
     <header class="header" id="header">
@@ -89,42 +89,35 @@
         <div class="container">
             <div class="plays-head">
                 <div>
-                    <span class="plays-tag">直接玩</span>
-                    <h3>不用注册，点开就能用</h3>
+                    <span class="plays-tag">DIRECT PLAY · 直接玩</span>
+                    <h3>不用注册，点开就用</h3>
                 </div>
                 <a class="plays-more" href="tools.html">全部工具 →</a>
             </div>
-            <div class="plays-track">
-                <a class="play-card hot" href="discover.html#panel-quiz">
-                    <span class="play-k">人格测试 · 15 题</span>
-                    <strong>你是 20 种旅行人格里的哪一种</strong>
-                    <span class="play-go">开始测 →</span>
+            <div class="plays-grid">
+                <a class="pcard pnum" href="discover.html#panel-quiz">
+                    <div class="pnum-top"><span>旅行人格测试</span><span>01</span></div>
+                    <div class="pnum-mid">
+                        <div class="big">15<i>题</i></div>
+                        <span>测出你是 20 种<br />旅行人格里的哪一种</span>
+                    </div>
+                    <div class="pnum-bot">开始测试 →</div>
                 </a>
-                <a class="play-card" href="night-market.html">
-                    <span class="play-k">夜市 · 337 处</span>
-                    <strong>几点去、吃什么、多少钱</strong>
-                    <span class="play-go">挑一座城 →</span>
+                <a class="pcard pimg" href="night-market.html">
+                    <img src="images/nm/nm-01.jpg" alt="夜市" loading="lazy">
+                    <div class="pimg-top"><span>夜市图鉴</span><span>337 处</span></div>
+                    <div class="pimg-bot"><b>几点去、吃什么、<br />花多少钱</b><em>挑一座城 →</em></div>
                 </a>
-                <a class="play-card" href="park-spots.html">
-                    <span class="play-k">看点图鉴 · 75 个</span>
-                    <strong>国家公园里，先看哪几处</strong>
-                    <span class="play-go">看图鉴 →</span>
+                <a class="pcard pimg" href="park-spots.html">
+                    <img src="images/parks/banff.jpg" alt="国家公园" loading="lazy">
+                    <div class="pimg-top"><span>看点图鉴</span><span>75 个</span></div>
+                    <div class="pimg-bot"><b>国家公园里<br />先看哪几处</b><em>看图鉴 →</em></div>
                 </a>
-                <a class="play-card" href="phrases.html">
-                    <span class="play-k">常用语 · 30 句</span>
-                    <strong>出国点菜说不出话时的救命话</strong>
-                    <span class="play-go">听一遍 →</span>
-                </a>
-                <a class="play-card" href="converter.html">
-                    <span class="play-k">换算 · 实时</span>
-                    <strong>换钱、算小费、看懂标价</strong>
-                    <span class="play-go">算一下 →</span>
-                </a>
-                <a class="play-card" href="album.html">
-                    <span class="play-k">拾迹集册 · 24 张票根</span>
-                    <strong>把去过的地方拼成一张长图</strong>
-                    <span class="play-go">看集册 →</span>
-                </a>
+            </div>
+            <div class="plays-strip">
+                <a href="phrases.html"><b>常用语 30 句</b><span>点菜说不出口时</span><i class="go">→</i></a>
+                <a href="converter.html"><b>汇率换算</b><span>换钱、算小费</span><i class="go">→</i></a>
+                <a href="album.html"><b>拾迹集册</b><span>票根拼成长图</span><i class="go">→</i></a>
             </div>
         </div>
     </section>
