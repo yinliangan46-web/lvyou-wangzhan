@@ -3067,8 +3067,8 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 .pimg-bot{margin-top:auto;padding:0 20px 20px}
 .pimg-bot b{display:block;font-family:"Noto Serif SC",serif;font-size:20px;line-height:1.45;color:#fff;font-weight:700}
 .pimg-bot em{display:block;margin-top:9px;font-style:normal;font-size:11px;letter-spacing:.1em;color:#e0c99a}
-.plays-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:18px;border-top:1px solid #ded6c4}
-.plays-strip a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px 16px 0;text-decoration:none;color:#1b1a16;border-bottom:1px solid #e7e0d0}
+.plays-strip{display:flex;flex-wrap:wrap;margin-top:18px;border-top:1px solid #ded6c4}
+.plays-strip a{flex:1 1 168px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px 16px 0;text-decoration:none;color:#1b1a16;border-bottom:1px solid #e7e0d0}
 .plays-strip a+a{padding-left:18px}
 .plays-strip a:hover b{color:#a5763b}
 .plays-strip b{font-size:14px;font-weight:700;transition:color .2s}
@@ -3084,8 +3084,8 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
   .pnum-mid span{font-size:14.5px;margin-top:10px}
   .pimg{height:214px}
   .pimg-bot b{font-size:17px}
-  .plays-strip{grid-template-columns:1fr;border-top:none;margin-top:14px}
-  .plays-strip a{padding:15px 0;border-top:1px solid #e7e0d0;border-bottom:none}
+  .plays-strip{display:block;border-top:none;margin-top:14px}
+  .plays-strip a{display:flex;padding:15px 0;border-top:1px solid #e7e0d0;border-bottom:none}
   .plays-strip a+a{padding-left:0}
 }
 
