@@ -16,7 +16,48 @@ function cleanTheme(t){
   return (t||'').replace(/深度(游玩|游览|体验|游)/g,'当地休闲体验');
 }
 
+
+function fromPlan(city,daysStr,hl,name){
+  var p=(window.PERSONA_PLAN||{})[city];
+  if(!p||!p.s||!p.s.length) return null;
+  var nums=String(daysStr||'').match(/\d+/g)||[];
+  var d=nums.length?(nums.length>1?Math.max.apply(null,nums.map(Number)):parseInt(nums[0],10)):3;
+  d=Math.min(8,Math.max(2,d||3));
+  var spots=p.s.map(function(x){var a=x.split('|');return {n:a[0],t:a[1]||'',d:a[2]||''};});
+  var hits=(hl||'').split(/[、,，·]/).map(function(x){return x.trim();}).filter(function(x){return x&&x.length>1;});
+  var first=[],rest=[];
+  spots.forEach(function(sp){
+    var hit=hits.some(function(k){return sp.n.indexOf(k)>=0||(k.length>1&&k.indexOf(sp.n)>=0);});
+    (hit?first:rest).push(sp);
+  });
+  var list=first.concat(rest);
+  var per=[];for(var j=0;j<d;j++)per.push(1);
+  var total=function(){return per.reduce(function(a,b){return a+b;},0);};
+  var i=1;
+  while(total()<list.length){ if(per[i%d]<2){per[i%d]++;} i++; if(i>1000)break; }
+  var days=[],k=0;
+  var mids=['核心主题','周边延伸','慢走细看','按心情补一天'];
+  for(var dd=0;dd<d;dd++){
+    var nm=(name&&name.length<=10)?name:'';
+    var theme = dd===0?'抵达 · 落脚':(dd===d-1?'收尾 · 返程前再看一处':(nm&&dd===1?nm:mids[(dd-1)%mids.length]));
+    var nodes=list.slice(k,k+per[dd]);k+=per[dd];
+    if(!nodes.length) continue;
+    days.push({day:'Day '+(dd+1),theme:theme,nodes:nodes});
+  }
+  var foods=(p.f||[]).map(function(x){var a=x.split('|');return {n:a[0],p:a[1]||'',d:a[2]||''};});
+  var traffic=[];
+  if(p.a) traffic.push('到达：'+p.a);
+  if(p.t) traffic.push('市内：'+p.t);
+  var c=findCity(city);
+  var flight=(c&&c.airfare&&c.airfare[0])?c.airfare[0].bookingUrl:'https://flights.ctrip.com';
+  var train=(c&&c.trains&&c.trains[0])?c.trains[0].bookingUrl:'https://www.12306.cn';
+  var hotelsUrl=(c&&c.hotels&&c.hotels[0]&&c.hotels[0].bookingUrl)||'https://hotels.ctrip.com';
+  return {days:days,foods:foods,traffic:traffic,flight:flight,train:train,hotelsUrl:hotelsUrl,night:p.n||''};
+}
+
 function routeData(route){
+  var pf=fromPlan(route.city,route.days||route.d,route.hl,route.name);
+  if(pf) return pf;
   var c=findCity(route.city);
   var days=[];
   if(c){
@@ -150,30 +191,24 @@ function viewPLine(key, idx){
   var r=lines[+idx];
   var meta=(window.PERSONA_ROUTES||[]).filter(function(p){return p.k===key;})[0]||{};
   if(!r){ location.hash='#/persona/'+key; return; }
-  var pd=routeData({city:r.c,name:r.n,days:r.d,price:r.b,hl:r.hl,tags:[]});
-  var groups=pd.days;
-  if(!groups.length){
-    var pts=(r.hl||'').split('、').filter(function(x){return x&&x!==r.n;});
-    groups=[{day:'Day 1',theme:r.n,nodes:(pts.length?pts:[r.c]).map(function(p){return {n:p,d:'到地后按顺序走，节点次序可自行调换',t:''};})}];
-  }
-  var nodes=groups.map(function(g){
+  var pd=fromPlan(r.c,r.d,r.hl,r.n)||routeData({city:r.c,name:r.n,days:r.d,hl:r.hl});
+  var nodes=pd.days.map(function(g){
     return '<div class="day-group"><div class="day-t">'+g.day+(g.theme?' · '+g.theme:'')+'</div>'+
       g.nodes.map(function(s){return '<div class="node"><div class="t">'+s.n+tag(s.t)+'</div><div class="d">'+(s.d||'')+'</div></div>';}).join('')+'</div>';
   }).join('');
-  var foods=pd.foods.map(function(f){return '<div class="node"><div class="t">'+f.n+tag(f.p)+'</div><div class="d">'+(f.d||'')+'</div></div>';}).join('')
-    ||'<div class="node"><div class="d">这条线路的本地吃食清单还在整理，可先参考下方预订入口查门店。</div></div>';
-  var traffic=pd.traffic.map(function(x){return '<div class="node"><div class="d"><i class="fas fa-arrow-right" style="color:var(--primary)"></i> '+x+'</div></div>';}).join('')
-    ||'<div class="node"><div class="d">交通按出发地不同：高铁进城 + 市内地铁/打车，周边点包车更省时间。</div></div>';
+  var foods=pd.foods.map(function(f){return '<div class="node"><div class="t">'+f.n+tag(f.p)+'</div><div class="d">'+(f.d||'')+'</div></div>';}).join('');
+  var traffic=pd.traffic.map(function(x){return '<div class="node"><div class="d"><i class="fas fa-arrow-right" style="color:var(--primary)"></i> '+x+'</div></div>';}).join('');
   $('view').innerHTML='<a class="back" href="#/persona/'+key+'"><i class="fas fa-arrow-left"></i> 返回「'+meta.title+'」的 10 条</a>'+
     '<div class="detail">'+
       '<div class="detail-cover"><h2>'+r.c+' · '+r.n+'</h2><div class="sub">'+(meta.icon||'')+' '+meta.title+' · '+r.d+' · '+r.b+'</div></div>'+
-      '<div class="section"><h3><i class="fas fa-map-location-dot"></i> 景点节点</h3>'+nodes+'</div>'+
+      '<div class="section"><h3><i class="fas fa-map-location-dot"></i> 每日景点节点</h3>'+nodes+'</div>'+
       '<div class="section"><h3><i class="fas fa-utensils"></i> 美食推荐</h3>'+foods+'</div>'+
       '<div class="section"><h3><i class="fas fa-plane-departure"></i> 交通安排</h3>'+traffic+
         '<div class="link-grid" style="margin-top:12px">'+
           '<a class="link-card" href="'+pd.flight+'" target="_blank" rel="noopener"><b>携程机票</b><span>查询往返航班</span></a>'+
           '<a class="link-card" href="'+pd.train+'" target="_blank" rel="noopener"><b>12306 火车票</b><span>查询高铁/动车</span></a>'+
         '</div></div>'+
+      (pd.night?'<div class="section"><h3><i class="fas fa-moon"></i> 夜里怎么过</h3><div class="node"><div class="d">'+pd.night+'</div></div></div>':'')+
       '<div class="section"><h3><i class="fas fa-link"></i> 预订入口</h3><div class="link-grid">'+
         '<a class="link-card" href="https://you.ctrip.com" target="_blank" rel="noopener"><b>携程景点</b><span>门票与预约查询</span></a>'+
         '<a class="link-card" href="'+pd.hotelsUrl+'" target="_blank" rel="noopener"><b>携程酒店</b><span>查询住宿价格</span></a>'+
