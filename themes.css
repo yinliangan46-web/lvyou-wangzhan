@@ -50,3 +50,19 @@
   .empty{text-align:center;color:var(--muted);padding:30px}
 
 @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
+
+/* 双视图：按人群 / 按人格 */
+.th-tabs{display:flex;gap:8px;margin:14px 0 4px}
+.th-tabs a{flex:1;text-align:center;padding:11px 12px;border-radius:12px;background:#fff;border:1.5px solid var(--line);color:var(--muted);text-decoration:none;font-size:14px;font-weight:700}
+.th-tabs a.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.persona-note{color:var(--muted);font-size:13px;margin:14px 0 4px}
+.persona-note a{color:var(--primary);text-decoration:none}
+.persona-grid{display:flex;flex-direction:column;gap:10px;margin:12px 0 30px}
+.persona-card{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--text);box-shadow:0 3px 14px rgba(20,50,100,.05)}
+.pc-icon{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:21px}
+.pc-body{flex:1;min-width:0}
+.pc-title{font-weight:900;font-size:15px}
+.pc-badge{color:var(--muted);font-size:12px;margin-top:1px}
+.pc-dest{font-size:13px;margin-top:5px}
+.pc-dest i{color:var(--primary);margin-right:4px}
+.pc-meta{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:3px;flex-wrap:wrap}

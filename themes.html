@@ -7,7 +7,7 @@
 <title>主题线路库 · MYL旅行</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="themes.css" />
+<link rel="stylesheet" href="themes.css?v=20261203a" />
 </head>
 <body>
 <header>
@@ -25,7 +25,11 @@
 <div class="container">
   <section class="hero">
     <h1>主题线路库</h1>
-    <p>不先定城市，按兴趣挑主题：漫步、博物馆、美食、夜景、亲子、摄影、古镇、海岛、文化、购物，跨城市拼线路。点进线路查看节点、美食与交通入口。</p>
+    <p>两种挑法：先按人群与玩法（自驾、亲子、徒步、摄影、花季、冰雪等 14 类），或按旅行人格（28 型各一条代表性线路）。点进线路看节点、美食与交通入口。</p>
+  <div class="th-tabs" id="thTabs">
+    <a href="#/themes" data-k="themes" class="on">按人群与玩法</a>
+    <a href="#/personas" data-k="personas">按人格 · 28 型</a>
+  </div>
   </section>
   <div id="view"></div>
 </div>
@@ -55,7 +59,8 @@
 <script src="city-augment-13.js"></script>
 <script src="guide-patch.js"></script>
 <script src="themes-data.js"></script>
-<script src="themes.js"></script>
+<script src="personas-routes.js"></script>
+<script src="themes.js?v=20261203a"></script>
 <script src="ai-strip.js?v=20261202b"></script>
 <script src="site-foot.js?v=20261202b"></script>
 </body>

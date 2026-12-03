@@ -112,13 +112,35 @@ function viewRoute(tid,idx){
   '</div>';
 }
 
+function viewPersonas(){
+  var list=window.PERSONA_ROUTES||[];
+  $('view').innerHTML='<div class="persona-note">28 种旅行人格，每种给一条能直接照着走的线路；想知道自己是哪一种，<a href="discover.html#panel-quiz">做 15 题测试 →</a></div>'+
+    '<section class="persona-grid">'+list.map(function(p){
+      return '<a class="persona-card" href="discover.html#panel-quiz">'+
+        '<div class="pc-icon">'+(p.icon||'🧭')+'</div>'+
+        '<div class="pc-body"><div class="pc-title">'+p.title+'</div>'+
+        '<div class="pc-badge">'+(p.badge||'')+'</div>'+
+        '<div class="pc-dest"><i class="fas fa-map-marker-alt"></i> '+(p.dest||'线路整理中')+'</div>'+
+        '<div class="pc-meta"><span>'+(p.days||'')+'</span><span>'+(p.ai||'')+'</span></div></div>'+
+      '</a>';
+    }).join('')+'</section>';
+}
+
+function tabs(active){
+  var box=$('thTabs'); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('a'),function(a){
+    a.classList.toggle('on', a.dataset.k===active);
+  });
+}
+
 function route(){
   var h=(location.hash.replace(/^#\//,'')||'themes');
   var seg=h.split('/');
-  if(seg[0]==='themes') viewThemes();
-  else if(seg[0]==='theme') viewTheme(seg[1]);
-  else if(seg[0]==='route') viewRoute(seg[1],seg[2]);
-  else viewThemes();
+  if(seg[0]==='personas'){ viewPersonas(); tabs('personas'); }
+  else if(seg[0]==='themes'){ viewThemes(); tabs('themes'); }
+  else if(seg[0]==='theme'){ viewTheme(seg[1]); tabs('themes'); }
+  else if(seg[0]==='route'){ viewRoute(seg[1],seg[2]); tabs('themes'); }
+  else { viewThemes(); tabs('themes'); }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 window.addEventListener('hashchange',route);
