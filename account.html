@@ -118,9 +118,9 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
             </div>
 
             <div class="field codefield" id="codeField">
-                <label for="code">6 位验证码</label>
+                <label for="code">8 位验证码</label>
                 <div class="inputrow">
-                    <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="邮件里的 6 位数字" autocomplete="one-time-code" />
+                    <input id="code" type="text" inputmode="numeric" maxlength="8" placeholder="邮件里的 8 位数字" autocomplete="one-time-code" />
                 </div>
             </div>
 
@@ -246,7 +246,7 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
     var mail = (emailEl.value || '').trim() || sentTo;
     var code = (codeEl.value || '').replace(/\s/g, '');
     if(badMail(mail)){ hint('先填邮箱。', 'err'); return; }
-    if(!/^\d{6}$/.test(code)){ hint('验证码是 6 位数字。', 'err'); return; }
+    if(!/^\d{6,10}$/.test(code)){ hint('验证码位数不对，看邮件主题里那串数字。', 'err'); return; }
     loginBtn.disabled = true;
     loginBtn.textContent = '验证中…';
     client.auth.verifyOtp({ email: mail, token: code, type: 'email' })
@@ -305,7 +305,7 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
   });
 
   codeEl.addEventListener('input', function(){
-    codeEl.value = codeEl.value.replace(/\D/g,'').slice(0,6);
+    codeEl.value = codeEl.value.replace(/\D/g,'').slice(0,8);
   });
   emailEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendBtn.click(); } });
   codeEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); loginBtn.click(); } });
