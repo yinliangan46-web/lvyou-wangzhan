@@ -3,91 +3,91 @@
 // ============================================================
 const quizQuestions = [
     { q: '早上旅行时，你通常几点醒？', options: [
-        { text: '🌅 7点前，爬起来看日出', score: 'A' },
-        { text: '☕ 9-10点，慢慢起床觅食', score: 'B' },
-        { text: '😴 12点后，睡到自然醒', score: 'C' }
+        { text: '🌅 7点前，爬起来看日出', score: ['A','I'] },
+        { text: '☕ 9-10点，慢慢起床觅食', score: ['B','F'] },
+        { text: '😴 12点后，睡到自然醒', score: ['D','F'] }
     ]},
     { q: '旅行最重要的是什么？', options: [
-        { text: '🏔️ 看到震撼到失语的风景', score: 'A' },
-        { text: '🍜 吃到当地人排队的馆子', score: 'B' },
-        { text: '📸 拍一组能封神的照片', score: 'C' },
-        { text: '👥 认识有趣的旅伴故事', score: 'D' }
+        { text: '🏔️ 看到震撼到失语的风景', score: ['A','AC'] },
+        { text: '🍜 吃到当地人排队的馆子', score: ['B','AB'] },
+        { text: '📸 拍一组能封神的照片', score: ['C','CD'] },
+        { text: '👥 认识有趣的旅伴故事', score: ['D','M'] }
     ]},
     { q: '你更喜欢住哪里？', options: [
-        { text: '🛏️ 青旅多人间，热闹拼饭', score: 'D' },
-        { text: '🏠 设计感民宿，有故事', score: 'C' },
-        { text: '🏨 五星酒店，躺平舒服', score: 'B' }
+        { text: '🛏️ 青旅多人间，热闹拼饭', score: ['D','M'] },
+        { text: '🏠 设计感民宿，有故事', score: ['C','G'] },
+        { text: '🏨 五星酒店，躺平舒服', score: ['F','P'] }
     ]},
     { q: '你能接受的旅行节奏？', options: [
-        { text: '🏃 一天跑5个景点，特种兵', score: 'A' },
-        { text: '🚶 一天2-3个，慢慢逛', score: 'C' },
-        { text: '🛋️ 一天1个，躺平不赶路', score: 'B' }
+        { text: '🏃 一天跑5个景点，特种兵', score: ['E'] },
+        { text: '🚶 一天2-3个，慢慢逛', score: ['F','G'] },
+        { text: '🛋️ 一天1个，躺平不赶路', score: ['F','P'] }
     ]},
     { q: '你最怕遇到什么？', options: [
-        { text: '👨‍👩‍👧‍👦 人挤人，拍不了照', score: 'A' },
-        { text: '🗣️ 语言不通吃不到好吃的', score: 'D' },
-        { text: '🛌 住得差影响心情', score: 'B' },
-        { text: '📵 没网拍不了照发不了圈', score: 'C' }
+        { text: '👨‍👩‍👧‍👦 人挤人，拍不了照', score: ['A','K'] },
+        { text: '🗣️ 语言不通吃不到好吃的', score: ['B','M'] },
+        { text: '🛌 住得差影响心情', score: ['P','F'] },
+        { text: '📵 没网拍不了照发不了圈', score: ['L','C'] }
     ]},
     { q: '旅行回来你最想发什么朋友圈？', options: [
-        { text: '🏔️ 雪山/极光/星空大片', score: 'A' },
-        { text: '🍱 九宫格美食图配文"绝了"', score: 'B' },
-        { text: '🧏 文艺风景+一句短句', score: 'C' },
-        { text: '🥂 和旅伴的合照+故事', score: 'D' }
+        { text: '🏔️ 雪山/极光/星空大片', score: ['A','I'] },
+        { text: '🍱 九宫格美食图配文"绝了"', score: ['B','BC'] },
+        { text: '🧏 文艺风景+一句短句', score: ['C','AC'] },
+        { text: '🥂 和旅伴的合照+故事', score: ['D','N'] }
     ]},
     { q: '你更喜欢哪种旅行方式？', options: [
-        { text: '🏕️ 自驾/徒步，深入荒野', score: 'A' },
-        { text: '🚌 坐公交逛菜市场吃小吃', score: 'B' },
-        { text: '🏛️ 逛博物馆/老街区慢慢走', score: 'C' },
-        { text: '👫 拼团/青旅，有人带', score: 'D' }
+        { text: '🏕️ 自驾/徒步，深入荒野', score: ['J','A'] },
+        { text: '🚌 坐公交逛菜市场吃小吃', score: ['B','G'] },
+        { text: '🏛️ 逛博物馆/老街区慢慢走', score: ['C','O'] },
+        { text: '👫 拼团/青旅，有人带', score: ['D','M'] }
     ]},
     { q: '旅行预算你最愿意花在哪？', options: [
-        { text: '🎫 门票/户外体验/跳伞', score: 'A' },
-        { text: '🍜 吃！吃！吃！', score: 'B' },
-        { text: '🛏️ 住有设计感的酒店/民宿', score: 'C' },
-        { text: '🍹 酒吧/社交活动/拼餐', score: 'D' }
+        { text: '🎫 门票/户外体验/跳伞', score: ['H','J'] },
+        { text: '🍜 吃！吃！吃！', score: ['B','AB'] },
+        { text: '🛏️ 住有设计感的酒店/民宿', score: ['L','P'] },
+        { text: '🍹 酒吧/社交活动/拼餐', score: ['D','H'] }
     ]},
     { q: '你最喜欢的旅行天气？', options: [
-        { text: '❄️ 雪天/极光/极端天气', score: 'A' },
-        { text: '☀️ 晴天，逛街吃小吃', score: 'B' },
-        { text: '🌧️ 阴雨天，拍文艺照', score: 'C' },
-        { text: '🤷 无所谓，关键是和谁', score: 'D' }
+        { text: '❄️ 雪天/极光/极端天气', score: ['I','A'] },
+        { text: '☀️ 晴天，逛街吃小吃', score: ['B','E'] },
+        { text: '🌧️ 阴雨天，拍文艺照', score: ['C','G'] },
+        { text: '🤷 无所谓，关键是和谁', score: ['N','M'] }
     ]},
     { q: '旅途中你最想做的事？', options: [
-        { text: '🌅 看日出/日落/极光', score: 'A' },
-        { text: '🥘 找当地老字号苍蝇馆', score: 'B' },
-        { text: '📚 逛独立书店/咖啡馆', score: 'C' },
-        { text: '🎉 参加当地人的聚会/夜市', score: 'D' }
+        { text: '🌅 看日出/日落/极光', score: ['I','A'] },
+        { text: '🥘 找当地老字号苍蝇馆', score: ['B','BC'] },
+        { text: '📚 逛独立书店/咖啡馆', score: ['C','G'] },
+        { text: '🎉 参加当地人的聚会/夜市', score: ['D','H'] }
     ]},
     { q: '你更喜欢哪种交通方式？', options: [
-        { text: '🚗 自驾/徒步，自由掌控', score: 'A' },
-        { text: '🚇 地铁/公交，穿梭市井', score: 'B' },
-        { text: '🚞 高铁/慢车，看风景', score: 'C' },
-        { text: '🚐 拼车/搭便车，认识人', score: 'D' }
+        { text: '🚗 自驾/徒步，自由掌控', score: ['J','E'] },
+        { text: '🚇 地铁/公交，穿梭市井', score: ['B','G'] },
+        { text: '🚞 高铁/慢车，看风景', score: ['F','J'] },
+        { text: '🚐 拼车/搭便车，认识人', score: ['D','M'] }
     ]},
     { q: '旅行纪念品你会买什么？', options: [
-        { text: '🪨 石头/树叶/自然标本', score: 'A' },
-        { text: '🌶️ 当地调味料/零食伴手礼', score: 'B' },
-        { text: '🖼️ 明信片/文创周边', score: 'C' },
-        { text: '🤝 和旅伴的合影/签名', score: 'D' }
+        { text: '🪨 石头/树叶/自然标本', score: ['A','K'] },
+        { text: '🌶️ 当地调味料/零食伴手礼', score: ['B','L'] },
+        { text: '🖼️ 明信片/文创周边', score: ['C','L'] },
+        { text: '🤝 和旅伴的合影/签名', score: ['D','N'] }
     ]},
     { q: '你更喜欢哪种类型的目的地？', options: [
-        { text: '🏞️ 国家公园/荒野/无人区', score: 'A' },
-        { text: '🍢 美食之都/夜市/小吃街', score: 'B' },
-        { text: '🏘️ 古城/文艺小镇/美术馆', score: 'C' },
-        { text: '🏄 派对城市/冲浪小镇', score: 'D' }
+        { text: '🏞️ 国家公园/荒野/无人区', score: ['A','K'] },
+        { text: '🍢 美食之都/夜市/小吃街', score: ['B','H'] },
+        { text: '🏘️ 古城/文艺小镇/美术馆', score: ['G','C'] },
+        { text: '🏄 派对城市/冲浪小镇', score: ['H','D'] }
     ]},
     { q: '旅行中你最在意什么？', options: [
-        { text: '🏔️ 看到别人没看过的风景', score: 'A' },
-        { text: '🍜 吃到别人不知道的馆子', score: 'B' },
-        { text: '📷 拍到别人拍不到的角度', score: 'C' },
-        { text: '👥 认识别人不认识的朋友', score: 'D' }
+        { text: '🏔️ 看到别人没看过的风景', score: ['A','K'] },
+        { text: '🍜 吃到别人不知道的馆子', score: ['B','AB'] },
+        { text: '📷 拍到别人拍不到的角度', score: ['C','CD'] },
+        { text: '👥 认识别人不认识的朋友', score: ['D','M'] }
     ]},
     { q: '如果只能选一个地方待一周，你选？', options: [
-        { text: '🏔️ 雪山脚下的小木屋', score: 'A' },
-        { text: '🌶️ 美食之都的市中心', score: 'B' },
-        { text: '🌊 海边的文艺小镇', score: 'C' },
-        { text: '🏝️ 有很多青旅的度假岛', score: 'D' }
+        { text: '🏔️ 雪山脚下的小木屋', score: ['I','A'] },
+        { text: '🌶️ 美食之都的市中心', score: ['B','E'] },
+        { text: '🌊 海边的文艺小镇', score: ['H','C'] },
+        { text: '🏝️ 有很多青旅的度假岛', score: ['D','N'] }
     ]}
 ];
 
@@ -803,6 +803,410 @@ const personalityTypes = {
                 tips: '蟳埔村簪花40元含衣服+化妆（拍照绝美，小红书爆款）；泉州牛肉面比厦门便宜一半（15元 vs 30元）；洛阳桥退潮时赶海（小螃蟹+小螺）；厦门到泉州动车票提前买（1小时，¥25）；泉州是世界文化遗产城市，比厦门更有文化底蕴。' }
             }
         ]
+    },
+    'E': {
+        icon: '🚀', title: '城市特种兵', badge: '钢筋水泥打卡机器',
+        desc: '你的旅行表比上班还满：地铁换乘、地标连刷、咖啡边走边喝。一天五个景点不喊累，回来相册里全是定位和打卡照，效率高到朋友以为你是来出差的。',
+        routes: [
+            { dest: '上海 · 都市高密度打卡', days: '3天2晚', img: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '外滩 → 南京路 → 陆家嘴三件套 → 滨江夜景' },
+                { d: 'Day2', t: '武康路梧桐区 → 安福路 → 豫园 → 田子坊' },
+                { d: 'Day3', t: '迪士尼/博物馆 → 返程' }
+              ],
+              ai: { budget: '¥1,800-3,000/人（吃+住+市内交通）', transport: '地铁2/10号线为主，市区步行+换乘', hotel: '人民广场/南京东路附近连锁酒店', bestTime: '3-5月或9-11月，避开梅雨季',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '外滩万国建筑 → 南京路步行街 → 陆家嘴三件套 → 黄浦江滨江夜景' },
+                  { d: 'Day2 全天', t: '武康路梧桐区 → 安福路咖啡街 → 豫园老城厢 → 田子坊' },
+                  { d: 'Day3 上午', t: '迪士尼乐园或城市博物馆 → 返程' }
+                ],
+                attractions: [
+                  { name: '外滩', desc: '万国建筑群，傍晚亮灯最出片', price: '免费', ctripUrl: 'https://you.ctrip.com/sight/shanghai2/494.html' },
+                  { name: '武康路', desc: '梧桐老洋房一条街，适合 citywalk', price: '免费' }
+                ],
+                foods: [
+                  { name: '生煎包', desc: '底脆汤多，早餐或下午茶首选', price: '¥20/两' },
+                  { name: '本帮红烧肉', desc: '浓油赤酱，甜口下饭', price: '¥68/份' }
+                ],
+                hotels: [
+                  { name: '人民广场连锁酒店', desc: '地铁交汇，去哪都快，适合特种兵', price: '¥350/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/shanghai2.html' }
+                ],
+                tips: '地铁是上海出行主力，避开早晚高峰换乘；武康路工作日人少；热门展馆提前在公众号预约；行程排得满，记得留一顿正餐时间。' }
+            }
+        ]
+    },
+    'F': {
+        icon: '🛋️', title: '慢游放空派', badge: '把日子过成假期',
+        desc: '你出门不是为了赶景点，是为了把平时绷着的那根弦松下来。行程表上一天只写一件事，剩下的时间交给江边发呆、咖啡馆看书和临时起意的小路。',
+        routes: [
+            { dest: '阳朔 · 漓江慢住', days: '5天4晚', img: 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达阳朔 → 西街闲逛 → 江边晚餐' },
+                { d: 'Day2', t: '漓江竹筏 → 遇龙河沿岸骑行' },
+                { d: 'Day3', t: '酒店躺平 → 田园散步 → 下午茶' },
+                { d: 'Day4', t: '十里画廊慢走 → 月亮山' },
+                { d: 'Day5', t: '睡到自然醒 → 返程' }
+              ],
+              ai: { budget: '¥1,500-2,500/人', transport: '县城打车+骑行，不赶景点', hotel: '遇龙河沿岸民宿，带院子最好', bestTime: '4-10月，雨季注意天气',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '抵达阳朔 → 西街慢逛 → 漓江边晚餐' },
+                  { d: 'Day2 全天', t: '漓江竹筏漂流 → 遇龙河沿岸骑行' },
+                  { d: 'Day3 全天', t: '民宿休息躺平 → 田园散步 → 河边下午茶' },
+                  { d: 'Day4 上午-下午', t: '十里画廊慢走 → 月亮山观景' },
+                  { d: 'Day5 上午', t: '自然醒 → 返程' }
+                ],
+                attractions: [
+                  { name: '遇龙河', desc: '比漓江更安静，竹筏漂流看田园山水', price: '竹筏¥160/筏', ctripUrl: 'https://you.ctrip.com/sight/yangshuo14/5100.html' },
+                  { name: '十里画廊', desc: '沿公路骑行，喀斯特峰林一路相伴', price: '免费' }
+                ],
+                foods: [
+                  { name: '啤酒鱼', desc: '阳朔招牌，漓江鱼配啤酒焖煮', price: '¥80/份' },
+                  { name: '桂林米粉', desc: '早餐来一碗，锅烧牛肉最香', price: '¥15/碗' }
+                ],
+                hotels: [
+                  { name: '遇龙河田园民宿', desc: '带院子和山景，适合住下慢养', price: '¥300/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/yangshuo14.html' }
+                ],
+                tips: '慢游不用排满，留半天什么都不做；竹筏提前一天订；骑行注意防晒；民宿选遇龙河一带比西街安静。' }
+            }
+        ]
+    },
+    'G': {
+        icon: '🏮', title: '古镇寻幽客', badge: '钻进巷子里找旧时光',
+        desc: '你不爱宽阔的新街区，偏爱被岁月磨旧的石板路。老宅的木门、巷口的茶馆、傍晚亮起的灯笼，这些细节比网红打卡点更让你心动。',
+        routes: [
+            { dest: '乌镇 · 江南古镇寻幽', days: '3天2晚', img: 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '西栅夜景 → 老茶馆 → 摇橹船' },
+                { d: 'Day2', t: '东栅清晨 → 老宅作坊 → 巷弄慢逛' },
+                { d: 'Day3', t: '水乡早餐 → 返程' }
+              ],
+              ai: { budget: '¥1,200-2,000/人', transport: '景区内步行+摇橹船，镇间班车', hotel: '西栅内临水民宿，夜景方便', bestTime: '3-5月或10-11月，春秋最舒服',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '入住西栅 → 老茶馆喝茶 → 摇橹船夜游水乡' },
+                  { d: 'Day2 全天', t: '东栅清晨人少 → 老宅作坊 → 巷弄慢逛' },
+                  { d: 'Day3 上午', t: '水乡早餐 → 返程' }
+                ],
+                attractions: [
+                  { name: '西栅', desc: '夜景灯笼临水，摇橹船穿桥而过', price: '¥150/联票', ctripUrl: 'https://you.ctrip.com/sight/wuzhen14/5200.html' },
+                  { name: '东栅', desc: '原住民生活气息更浓，适合早上逛', price: '含联票' }
+                ],
+                foods: [
+                  { name: '乌镇酱鸭', desc: '江南卤味，咸甜入味', price: '¥50/份' },
+                  { name: '定胜糕', desc: '粉色米糕，软糯带豆沙', price: '¥10/块' }
+                ],
+                hotels: [
+                  { name: '西栅临水民宿', desc: '开窗见河，夜景步行可达', price: '¥400/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/wuzhen14.html' }
+                ],
+                tips: '住西栅内可多次进出；东栅建议早上先去避开团队；摇橹船傍晚排队久；穿好走的鞋，石板路多。' }
+            }
+        ]
+    },
+    'H': {
+        icon: '🌊', title: '海岛冲浪手', badge: '浪尖上的自由派',
+        desc: '你的假期要有海、有风、有晒到发烫的沙滩。白天下海冲浪或浮潜，傍晚坐在岸边等日落，晚上就着海鲜和海风聊天，节奏跟着浪走。',
+        routes: [
+            { dest: '三亚 · 海岛冲浪度假', days: '5天4晚', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达三亚 → 三亚湾日落 → 海鲜晚餐' },
+                { d: 'Day2', t: '亚龙湾沙滩 → 浮潜/游泳' },
+                { d: 'Day3', t: '后海村冲浪体验 → 夜市' },
+                { d: 'Day4', t: '蜈支洲岛一日游' },
+                { d: 'Day5', t: '海边早餐 → 返程' }
+              ],
+              ai: { budget: '¥2,500-4,000/人', transport: '机场打车+景区班车，海岛可租电动车', hotel: '亚龙湾/后海村滨海酒店', bestTime: '10月-次年4月，避开台风季',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '抵达三亚 → 三亚湾椰梦长廊日落 → 海鲜排档晚餐' },
+                  { d: 'Day2 全天', t: '亚龙湾沙滩 → 浮潜游泳 → 海边午休' },
+                  { d: 'Day3 全天', t: '后海村冲浪体验课 → 海边夜市' },
+                  { d: 'Day4 全天', t: '蜈支洲岛一日游（水上项目）' },
+                  { d: 'Day5 上午', t: '海边早餐 → 返程' }
+                ],
+                attractions: [
+                  { name: '亚龙湾', desc: '沙细水清，适合游泳和日光浴', price: '免费（项目另付）', ctripUrl: 'https://you.ctrip.com/sight/sanya14/5300.html' },
+                  { name: '蜈支洲岛', desc: '海水能见度高，水上项目集中', price: '船票+门票¥144', ctripUrl: 'https://you.ctrip.com/sight/sanya14/5301.html' }
+                ],
+                foods: [
+                  { name: '清补凉', desc: '椰奶冰沙配杂粮，解暑必备', price: '¥15/碗' },
+                  { name: '海鲜糟粕醋', desc: '酸辣汤底涮海鲜，当地特色', price: '¥60/人' }
+                ],
+                hotels: [
+                  { name: '亚龙湾滨海酒店', desc: '推窗见海，沙滩步行可达', price: '¥600/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/sanya14.html' }
+                ],
+                tips: '防晒做到位；海鲜先问价再点；冲浪新手选后海村；出海提前看天气和风浪；旺季机票酒店提前订。' }
+            }
+        ]
+    },
+    'I': {
+        icon: '❄️', title: '冰雪追雪族', badge: '为一场雪奔赴远方',
+        desc: '别人怕冷你追雪。你愿意为一片林海雪原、一座冰雕城堡坐很久的车，在零下的空气里看雪花落在肩头，那种通透感是夏天给不了的。',
+        routes: [
+            { dest: '哈尔滨 · 冰雪童话追雪', days: '4天3晚', img: 'https://images.unsplash.com/photo-1516731564534-6f6e6d8e8f63?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '中央大街 → 圣索菲亚教堂 → 马迭尔冰棍' },
+                { d: 'Day2', t: '哈尔滨冰雪大世界 → 冰滑梯夜场' },
+                { d: 'Day3', t: '雪乡穿越/亚布力滑雪' },
+                { d: 'Day4', t: '早市逛吃 → 返程' }
+              ],
+              ai: { budget: '¥2,500-4,000/人', transport: '市区地铁+打车，雪乡/亚布力包车或旅游车', hotel: '中央大街附近酒店，保暖优先', bestTime: '12月-次年2月，冰雪大世界12月底开园',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '中央大街面包石路 → 圣索菲亚教堂 → 马迭尔冰棍夜景' },
+                  { d: 'Day2 全天', t: '哈尔滨冰雪大世界 → 冰滑梯与冰灯夜场' },
+                  { d: 'Day3 全天', t: '雪乡穿越 或 亚布力滑雪场体验' },
+                  { d: 'Day4 上午', t: '道外早市逛吃 → 返程' }
+                ],
+                attractions: [
+                  { name: '哈尔滨冰雪大世界', desc: '巨型冰雕城堡，夜场灯光最壮观', price: '¥328/人', ctripUrl: 'https://you.ctrip.com/sight/harbin14/5400.html', wechatUrl: 'https://mp.weixin.qq.com/s/harbin-ice' },
+                  { name: '圣索菲亚教堂', desc: '拜占庭风格红砖教堂，广场喂鸽子', price: '免费' }
+                ],
+                foods: [
+                  { name: '锅包肉', desc: '酸甜酥脆，东北菜代表', price: '¥48/份' },
+                  { name: '红肠', desc: '蒜香烟熏，可当伴手礼', price: '¥30/根' }
+                ],
+                hotels: [
+                  { name: '中央大街暖炕酒店', desc: '市区核心，供暖好，出行方便', price: '¥350/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/harbin14.html' }
+                ],
+                tips: '羽绒服、帽子、手套、暖宝宝配齐；冰雪大世界晚上更冷；手机注意低温掉电；雪乡住宿提前订；滑雪装备可现场租。' }
+            }
+        ]
+    },
+    'J': {
+        icon: '🚗', title: '公路漫游者', badge: '方向盘上的诗人',
+        desc: '对你来说，路上的风景和目的地一样重要。你喜欢自己掌控车速，在开阔的公路上看云层移动，随时为一个值得停车的观景台靠边，环线才是你要的旅行。',
+        routes: [
+            { dest: '甘南 · 高原公路环线', days: '6天5晚', img: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达兰州 → 取车 → 前往夏河' },
+                { d: 'Day2', t: '拉卜楞寺 → 桑科草原' },
+                { d: 'Day3', t: '扎尕那 → 山谷观景' },
+                { d: 'Day4', t: '郎木寺镇 → 草原公路' },
+                { d: 'Day5', t: '青海湖方向返程 → 沿途湖泊' },
+                { d: 'Day6', t: '还车 → 返程' }
+              ],
+              ai: { budget: '¥3,000-4,500/人（含租车+油费+住宿）', transport: '兰州取还车SUV，环线约1500km，注意高反', hotel: '夏河/郎木寺镇客栈，条件简朴但干净', bestTime: '6-9月草原最绿，10月秋色',
+                timeline: [
+                  { d: 'Day1 下午', t: '抵达兰州 → 取车 → 驱车前往夏河入住' },
+                  { d: 'Day2 全天', t: '拉卜楞寺转经 → 桑科草原公路慢行' },
+                  { d: 'Day3 全天', t: '扎尕那石城 → 山谷观景台' },
+                  { d: 'Day4 全天', t: '郎木寺镇 → 草原与河谷公路' },
+                  { d: 'Day5 全天', t: '沿环线返程 → 沿途湖泊停靠拍照' },
+                  { d: 'Day6 上午', t: '兰州还车 → 返程' }
+                ],
+                attractions: [
+                  { name: '扎尕那', desc: '石城围合的藏寨，晨雾山谷出片', price: '¥80/人', ctripUrl: 'https://you.ctrip.com/sight/gannan14/5500.html' },
+                  { name: '拉卜楞寺', desc: '藏传佛教格鲁派大寺，转经长廊很长', price: '¥40/人' }
+                ],
+                foods: [
+                  { name: '藏式火锅', desc: '牦牛肉配高原蔬菜，暖身', price: '¥80/人' },
+                  { name: '酥油茶', desc: '咸口暖身，初喝可尝试甜口', price: '¥15/壶' }
+                ],
+                hotels: [
+                  { name: '郎木寺镇客栈', desc: '小镇集中，自驾落脚方便', price: '¥250/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/gannan14.html' }
+                ],
+                tips: '高原行程慢开慢行，警惕高反；出发前检查车况与备胎；环线加油站提前规划；防晒防风；住宿条件有限，不要期待大城市标准。' }
+            }
+        ]
+    },
+    'K': {
+        icon: '🗺️', title: '秘境猎奇党', badge: '地图边缘的探险者',
+        desc: '热门景点排队的时候你已经在找下一个小众入口。你偏爱地图边缘、交通不便但值得抵达的地方，愿意为一片未被打扰的海子或雪山多走几小时山路。',
+        routes: [
+            { dest: '稻城亚丁 · 秘境徒步', days: '5天4晚', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达稻城 → 适应海拔 → 休整' },
+                { d: 'Day2', t: '亚丁景区 → 冲古寺 → 珍珠海' },
+                { d: 'Day3', t: '洛绒牛场 → 牛奶海 → 五色海徒步' },
+                { d: 'Day4', t: '村寨慢逛 → 适应下撤' },
+                { d: 'Day5', t: '返程' }
+              ],
+              ai: { budget: '¥3,500-5,000/人', transport: '成都/香格里拉方向班车或包车进沟，景区电瓶车', hotel: '香格里拉镇酒店，海拔较低利于休息', bestTime: '4-5月或9-10月，避开雨季冬季封路',
+                timeline: [
+                  { d: 'Day1 下午', t: '抵达稻城 → 入住休整适应海拔，不剧烈运动' },
+                  { d: 'Day2 全天', t: '亚丁景区 → 冲古寺 → 珍珠海短线徒步' },
+                  { d: 'Day3 全天', t: '洛绒牛场 → 牛奶海 → 五色海长线徒步' },
+                  { d: 'Day4 上午', t: '村寨与河谷慢逛 → 下撤休整' },
+                  { d: 'Day5 上午', t: '返程' }
+                ],
+                attractions: [
+                  { name: '牛奶海', desc: '雪山环抱的蓝绿色海子，长线徒步终点', price: '景区门票¥146+电瓶车¥120', ctripUrl: 'https://you.ctrip.com/sight/daocheng14/5600.html' },
+                  { name: '洛绒牛场', desc: '高山草甸，远眺三神山', price: '含景区票' }
+                ],
+                foods: [
+                  { name: '牦牛肉汤锅', desc: '高原暖身补给，肉实汤浓', price: '¥90/人' },
+                  { name: '青稞饼', desc: '粗粮主食，耐饿适合徒步', price: '¥10/块' }
+                ],
+                hotels: [
+                  { name: '香格里拉镇酒店', desc: '海拔低于景区，睡眠更稳', price: '¥300/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/daocheng14.html' }
+                ],
+                tips: '长线徒步量力而行，高反不适及时下撤；带登山杖、护膝、雨衣；景区内物资贵，自备干粮和水；雨季注意落石与路况。' }
+            }
+        ]
+    },
+    'L': {
+        icon: '🛍️', title: '潮流买手', badge: '都市审美猎手',
+        desc: '你旅行一半在看风景，一半在挑东西。独立买手店、限定款、设计陈列、街区招牌都是你的观察对象，你的行李箱回来时永远比出发时更重。',
+        routes: [
+            { dest: '香港 · 潮流购物设计线', days: '4天3晚', img: 'https://images.unsplash.com/photo-1536599018102-9f803c140fc1?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '尖沙咀海港城 → 维港夜景' },
+                { d: 'Day2', t: '铜锣湾 → 中环街市 → 半山扶梯' },
+                { d: 'Day3', t: '旺角/深水埗潮流小店 → 文创街区' },
+                { d: 'Day4', t: '茶餐厅早茶 → 返程' }
+              ],
+              ai: { budget: '¥2,500-4,000/人（不含购物）', transport: '港铁为主，过江渡轮体验', hotel: '尖沙咀/旺角附近，近地铁', bestTime: '10月-12月天气较干爽，换季折扣季',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '尖沙咀海港城逛街 → 维港星光大道夜景' },
+                  { d: 'Day2 全天', t: '铜锣湾商圈 → 中环街市 → 半山扶梯街拍' },
+                  { d: 'Day3 全天', t: '旺角/深水埗潮流小店 → 文创与印刷街区' },
+                  { d: 'Day4 上午', t: '茶餐厅早茶 → 返程' }
+                ],
+                attractions: [
+                  { name: '中环街市', desc: '旧街市改造的潮流集合空间', price: '免费' },
+                  { name: '维港夜景', desc: '星光大道看港岛灯火与摩天楼', price: '免费' }
+                ],
+                foods: [
+                  { name: '菠萝油', desc: '热酥皮包冰牛油，茶餐厅标配', price: '¥12/个' },
+                  { name: '港式奶茶', desc: '丝滑浓厚，冻饮更经典', price: '¥18/杯' }
+                ],
+                hotels: [
+                  { name: '尖沙咀地铁酒店', desc: '逛街过江都方便', price: '¥500/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/hongkong14.html' }
+                ],
+                tips: '提前办好港澳通行证及签注；港铁按路程计费；大额购物留意退税与保修；小店现金与八达通更方便。' }
+            }
+        ]
+    },
+    'M': {
+        icon: '🚶', title: '独行观察员', badge: '一个人看世界的人',
+        desc: '你享受一个人旅行的节奏：想停就停，想改路线就改。你习惯坐在小馆里看人来人往，用旁观者的眼光记录这座城市，孤独对你来说不是缺点，是视角。',
+        routes: [
+            { dest: '青岛 · 独自散步看海', days: '4天3晚', img: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '栈桥海边散步 → 老城区教堂' },
+                { d: 'Day2', t: '八大关梧桐街巷 → 第二海水浴场' },
+                { d: 'Day3', t: '信号山看红瓦绿树 → 独立咖啡馆' },
+                { d: 'Day4', t: '海边早餐 → 返程' }
+              ],
+              ai: { budget: '¥1,200-2,000/人', transport: '公交+步行，老城片区集中', hotel: '老城区青年旅舍或精品小酒店', bestTime: '5-10月，夏季海边最舒适',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '栈桥海边散步 → 老城教堂广场' },
+                  { d: 'Day2 全天', t: '八大关梧桐街巷慢走 → 第二海水浴场' },
+                  { d: 'Day3 全天', t: '信号山观景台看红瓦绿树 → 独立咖啡馆久坐' },
+                  { d: 'Day4 上午', t: '海边早餐 → 返程' }
+                ],
+                attractions: [
+                  { name: '八大关', desc: '万国建筑与梧桐道，适合一个人 citywalk', price: '免费', ctripUrl: 'https://you.ctrip.com/sight/qingdao14/5700.html' },
+                  { name: '信号山公园', desc: '旋转观景台俯瞰老城红瓦与海湾', price: '¥15/人' }
+                ],
+                foods: [
+                  { name: '海鲜水饺', desc: '鲅鱼馅鲜，一人食分量友好', price: '¥35/份' },
+                  { name: '青岛啤酒配蛤蜊', desc: '夜市标配，清爽下酒', price: '¥40/份' }
+                ],
+                hotels: [
+                  { name: '老城精品青旅', desc: '公共区域容易搭话，独自出行友好', price: '¥150/床', ctripUrl: 'https://hotels.ctrip.com/hotels/qingdao14.html' }
+                ],
+                tips: '独行注意随身物品；老城坡路多穿舒适鞋；海鲜先问价；海边风大备外套；夜归选明亮主路。' }
+            }
+        ]
+    },
+    'N': {
+        icon: '💞', title: '情侣漫游家', badge: '两个人的治愈航线',
+        desc: '你的旅行以两个人舒服为前提：不必塞满行程，重在一起慢慢走。江边并肩、竹筏同坐、傍晚找家小馆子分一份菜，照片里最好看的是两个人同框的松弛感。',
+        routes: [
+            { dest: '桂林 · 双人山水漫游', days: '4天3晚', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达桂林 → 两江四湖夜游' },
+                { d: 'Day2', t: '漓江竹筏 → 阳朔西街晚餐' },
+                { d: 'Day3', t: '遇龙河双人竹筏 → 田园骑行' },
+                { d: 'Day4', t: '晨光山水 → 返程' }
+              ],
+              ai: { budget: '¥1,800-3,000/人', transport: '市区打车+景区车，双人竹筏与骑行', hotel: '阳朔河畔民宿，带景观房', bestTime: '4-10月，山水绿意最足',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '抵达桂林 → 两江四湖夜游看桥影' },
+                  { d: 'Day2 全天', t: '漓江竹筏漂流 → 阳朔西街双人晚餐' },
+                  { d: 'Day3 全天', t: '遇龙河双人竹筏 → 田园骑行' },
+                  { d: 'Day4 上午', t: '河畔晨光 → 返程' }
+                ],
+                attractions: [
+                  { name: '漓江', desc: '山水画卷，竹筏上并肩看峰林', price: '竹筏¥160/筏', ctripUrl: 'https://you.ctrip.com/sight/guilin14/5800.html' },
+                  { name: '遇龙河', desc: '平缓河段，适合双人慢漂', price: '竹筏¥160/筏' }
+                ],
+                foods: [
+                  { name: '桂林米粉', desc: '两人分一碗加双份码', price: '¥15/碗' },
+                  { name: '田螺酿', desc: '广西特色，田螺里塞肉馅', price: '¥40/份' }
+                ],
+                hotels: [
+                  { name: '河畔景观民宿', desc: '双人露台看山景，拍照温馨', price: '¥350/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/guilin14.html' }
+                ],
+                tips: '竹筏提前订双人位；行程留松弛时间；民宿景观房旺季紧张；傍晚河边蚊虫多，备驱蚊。' }
+            }
+        ]
+    },
+    'O': {
+        icon: '👨‍👩‍👧', title: '亲子松弛派', badge: '带娃也能玩得不累',
+        desc: '你出门首要考虑孩子能不能玩得开心、大人能不能歇得下来。行程松、节奏慢、吃住方便、配套友好，那些推车可达、娃有得放电、大人能坐着喝杯东西的地方最合你心意。',
+        routes: [
+            { dest: '珠海 · 亲子海洋度假', days: '4天3晚', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达珠海 → 海滨情侣路散步' },
+                { d: 'Day2', t: '海洋主题乐园全天（亲子项目）' },
+                { d: 'Day3', t: '横琴滨海公园 → 亲子酒店休整' },
+                { d: 'Day4', t: '早茶 → 返程' }
+              ],
+              ai: { budget: '¥2,500-3,500/人（儿童票价另计）', transport: '市区打车+乐园接驳车，全程少换乘', hotel: '乐园周边亲子主题酒店，含早餐与班车', bestTime: '3-5月或9-11月，避开酷暑与节假日高峰',
+                timeline: [
+                  { d: 'Day1 下午', t: '抵达珠海 → 情侣路海滨散步看海' },
+                  { d: 'Day2 全天', t: '海洋主题乐园亲子项目全天游玩' },
+                  { d: 'Day3 上午-下午', t: '横琴滨海公园放电 → 酒店泳池与亲子设施休整' },
+                  { d: 'Day4 上午', t: '粤式早茶 → 返程' }
+                ],
+                attractions: [
+                  { name: '海洋主题乐园', desc: '鲸鲨馆与亲子游乐项目，推车友好', price: '门票约¥395/成人', ctripUrl: 'https://you.ctrip.com/sight/zhuhai14/5900.html', wechatUrl: 'https://mp.weixin.qq.com/s/zhuhai-ocean' },
+                  { name: '情侣路', desc: '滨海步道平缓，适合推婴儿车散步', price: '免费' }
+                ],
+                foods: [
+                  { name: '粤式早茶', desc: '虾饺烧卖，孩子也吃得惯', price: '¥60/人' },
+                  { name: '白灼海鲜', desc: '清淡鲜甜，适合亲子餐桌', price: '¥70/人' }
+                ],
+                hotels: [
+                  { name: '乐园亲子主题酒店', desc: '含班车与亲子房，免去奔波', price: '¥700/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/zhuhai14.html' }
+                ],
+                tips: '乐园提前购票并查演出时间；带推车与备用衣物；亲子酒店早餐高峰错峰；行程不要排第二天满场；常备儿童常用药。' }
+            }
+        ]
+    },
+    'P': {
+        icon: '♨️', title: '温泉养生派', badge: '把行程交给一池热水',
+        desc: '你旅行的终点是放松：泡汤、早睡、慢吃、深呼吸。景点在其次，住得舒服、吃得清淡、身体被暖到才是重点，回程时要比出发时更疲惫感清零。',
+        routes: [
+            { dest: '腾冲 · 温泉康养慢旅', days: '5天4晚', img: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&q=80',
+              itinerary: [
+                { d: 'Day1', t: '抵达腾冲 → 温泉酒店泡汤休整' },
+                { d: 'Day2', t: '和顺古镇慢逛 → 家常菜' },
+                { d: 'Day3', t: '热海温泉群 → 泡汤理疗' },
+                { d: 'Day4', t: '湿地田园散步 → 下午茶' },
+                { d: 'Day5', t: '睡到自然醒 → 返程' }
+              ],
+              ai: { budget: '¥2,000-3,000/人', transport: '县城打车+温泉酒店接驳，慢节奏不赶路', hotel: '带私汤的温泉度假酒店', bestTime: '10月-次年4月，秋冬泡汤最舒服',
+                timeline: [
+                  { d: 'Day1 下午-晚上', t: '抵达腾冲 → 温泉酒店入住 → 泡汤休整' },
+                  { d: 'Day2 全天', t: '和顺古镇慢逛 → 本地家常菜' },
+                  { d: 'Day3 全天', t: '热海温泉群 → 泡汤与理疗' },
+                  { d: 'Day4 上午-下午', t: '湿地田园散步 → 酒店下午茶' },
+                  { d: 'Day5 上午', t: '自然醒 → 返程' }
+                ],
+                attractions: [
+                  { name: '热海温泉', desc: '地热温泉群，多个汤池可选', price: '¥180/人', ctripUrl: 'https://you.ctrip.com/sight/tengchong14/6000.html' },
+                  { name: '和顺古镇', desc: '安静侨乡，老宅与稻田环绕', price: '¥55/人' }
+                ],
+                foods: [
+                  { name: '腾冲土锅子', desc: '炭火慢炖的本地杂锅，暖身', price: '¥70/人' },
+                  { name: '稀豆粉', desc: '豆类磨浆配油条，清淡早餐', price: '¥12/碗' }
+                ],
+                hotels: [
+                  { name: '私汤温泉度假酒店', desc: '房间带独立泡池，休息质量优先', price: '¥500/晚', ctripUrl: 'https://hotels.ctrip.com/hotels/tengchong14.html' }
+                ],
+                tips: '泡汤前后多喝水、避免空腹与酒后入池；一次泡汤别超过20分钟；行程留白；秋冬早晚温差大，备保暖衣物。' }
+            }
+        ]
     }
 };
 
@@ -833,7 +1237,7 @@ function selectOption(score, el) {
     quizLocked = true;
     document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
     el.classList.add('selected');
-    answers[currentQ] = score;
+    answers[currentQ] = Array.isArray(score) ? score : [score];
     setTimeout(() => {
         currentQ++;
         quizLocked = false;
@@ -844,13 +1248,12 @@ function showResult() {
     document.getElementById('quizPlaying').style.display = 'none';
     const resultEl = document.getElementById('quizResult');
     resultEl.style.display = 'block';
-    const counts = {A:0,B:0,C:0,D:0};
-    answers.forEach(a => counts[a]++);
-    const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
-    let typeKey;
-    if (sorted[0][1] >= sorted[1][1] + 3) typeKey = sorted[0][0];
-    else typeKey = sorted[0][0] + sorted[1][0];
-    const r = personalityTypes[typeKey] || personalityTypes[sorted[0][0]];
+    const scores = {};
+    answers.forEach(a => (Array.isArray(a) ? a : [a]).forEach(k => { scores[k] = (scores[k] || 0) + 1; }));
+    const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    const fallbackKey = Object.keys(personalityTypes)[0];
+    const typeKey = sorted[0] ? sorted[0][0] : fallbackKey;
+    const r = personalityTypes[typeKey] || personalityTypes[fallbackKey];
     let html = `<div class="quiz-result"><div class="quiz-result-icon">${r.icon}</div><h2 class="quiz-result-title">${r.title}</h2><div class="quiz-result-badge">${r.badge}</div><p class="quiz-result-desc">${r.desc}</p><div style="text-align:left;margin:24px 0"><h4 style="font-size:1.1rem;margin-bottom:16px;text-align:center">🎯 为你定制的专属线路</h4>`;
     r.routes.forEach((rt, i) => {
         const aiIdx = aiGuideStore.length;
@@ -900,37 +1303,10 @@ const bucketList = [
     { name: '南极', lat: -82.00, lng: 0.00, icon: '🐧', route: '15天邮轮，乌斯怀亚出发→德雷克海峡→南极半岛→企鹅栖息地' }
 ];
 
-/* WGS84 → GCJ-02 火星坐标转换：高德瓦片使用 GCJ-02，不转换标记会偏移约 500 米 */
-function __wgs2gcj(lat, lng) {
-    const a = 6378245.0, ee = 0.00669342162296594323;
-    const tLat = (x, y) => {
-        let r = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
-        r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
-        r += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
-        r += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
-        return r;
-    };
-    const tLng = (x, y) => {
-        let r = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
-        r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
-        r += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
-        r += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
-        return r;
-    };
-    let dLat = tLat(lng - 105.0, lat - 35.0), dLng = tLng(lng - 105.0, lat - 35.0);
-    const radLat = lat / 180.0 * Math.PI;
-    let magic = Math.sin(radLat);
-    magic = 1 - ee * magic * magic;
-    const sqrtMagic = Math.sqrt(magic);
-    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
-    dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
-    return [lat + dLat, lng + dLng];
-}
-
 function initBucketMap() {
     bucketMapInitialized = true;
     bucketMap = L.map('bucketMap').setView([30, 10], 2);
-    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', { subdomains: ['1','2','3','4'], attribution: '© 高德地图' }).addTo(bucketMap);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(bucketMap);
     renderBucketMarkers();
     updateBucketStats();
 }
@@ -944,8 +1320,7 @@ function renderBucketMarkers() {
             html: `<div style="font-size:24px;cursor:pointer;${hasPhoto ? '' : 'opacity:.5'}">${place.icon}</div>`,
             className: 'bucket-marker', iconSize: [24, 24]
         });
-        const g = __wgs2gcj(place.lat, place.lng);
-        const marker = L.marker(g, { icon }).addTo(bucketMap);
+        const marker = L.marker([place.lat, place.lng], { icon }).addTo(bucketMap);
         const photo = hasPhoto || (typeof mylImgUrl === 'function' ? mylImgUrl(place.name, 'sight') : 'images/city-fallback.jpg');
         marker.bindPopup(`<div style="text-align:center;min-width:190px"><div style="font-size:26px;margin-bottom:4px">${place.icon}</div><div style="font-weight:700;margin-bottom:6px">${place.name}</div><img src="${photo}" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px" alt="${place.name}" onerror="this.onerror=null;this.src='images/city-fallback.jpg'" />${hasPhoto ? '<div style="font-size:.72rem;color:#22c55e;margin-bottom:6px">✓ 你已打卡</div>' : ''}<div style="font-size:.78rem;color:#64748b;margin-bottom:8px;text-align:left;background:#f8fafc;padding:8px;border-radius:6px">🗺️ ${place.route}</div><button onclick="openUpload(${idx})" style="background:${hasPhoto ? '#22c55e' : '#ef4444'};color:#fff;border:none;padding:6px 16px;border-radius:20px;cursor:pointer;font-size:.85rem;">${hasPhoto ? '✓ 已打卡 · 换照片' : '上传照片打卡'}</button></div>`);
     });
@@ -2568,6 +2943,24 @@ const MATCH_ROUTE_ALIAS = {
 let packSeq = 0;
 const __packGeo = {};
 
+/* 线路封面：优先本地城市实拍，保证每条线路都有对得上的图 */
+const MYL_CITY_COVER = {
+    '上海': 'images/cities/shanghai.jpg', '北京': 'images/cities/beijing.jpg',
+    '重庆': 'images/cities/chongqing.jpg', '敦煌': 'images/cities/dunhuang.jpg',
+    '大理': 'images/cities/dali.jpg', '成都': 'images/poi/chengdu.jpg',
+    '杭州': 'images/poi/hangzhou.jpg', '青岛': 'images/poi/qingdao.jpg',
+    '哈尔滨': 'images/cities/haerbin.jpg', '桂林': 'images/cities/guilin.jpg',
+    '西安': 'images/cities/xian.jpg', '厦门': 'images/cities/xiamen.jpg',
+    '长沙': 'images/cities/changsha.jpg', '昆明': 'images/cities/kunming.jpg',
+    '丽江': 'images/cities/lijiang.jpg', '三亚': 'images/cities/sanya.jpg',
+    '苏州': 'images/cities/suzhou.jpg'
+};
+function mylCityCover(city) {
+    if (MYL_CITY_COVER[city]) return MYL_CITY_COVER[city];
+    var hit = (typeof mylImgUrl === 'function') ? mylImgUrl(city, 'sight', city) : '';
+    return hit || 'images/city-fallback.jpg';
+}
+
 function renderPack(city, opts) {
     opts = opts || {};
     const p = ROUTE_LIBRARY[city];
@@ -2622,7 +3015,7 @@ function renderPack(city, opts) {
     const stopCount = p.attrs.length;
     return `<div class="pack-card" id="pack_${seq}">
         <div class="pack-head" onclick="togglePack(${seq})">
-            <img class="pack-cover" src="${mylImgUrl(city + ' 城市风景', 'sight', city)}" alt="${city}" loading="lazy" onerror="this.onerror=null;this.src='images/city-fallback.jpg'" />
+            <img class="pack-cover" src="${mylCityCover(city)}" alt="${city}" loading="lazy" onerror="this.onerror=null;this.src='images/city-fallback.jpg'" />
             <div class="pack-head-info">
                 <div class="pack-city">${opts.label || city}</div>
                 <div class="pack-theme">${p.theme}</div>
@@ -2668,8 +3061,8 @@ function initPackMap(seq) {
     const geo = __packGeo[seq];
     if (!el || !geo || typeof L === 'undefined' || el.dataset.inited) return;
     el.dataset.inited = '1';
-    const map = L.map(el, { zoomControl: false, scrollWheelZoom: false }).setView(__wgs2gcj(geo.center[0], geo.center[1]), 11);
-    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', { subdomains: ['1','2','3','4'], attribution: '© 高德地图' }).addTo(map);
+    const map = L.map(el, { zoomControl: false, scrollWheelZoom: false }).setView(geo.center, 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
     const latlngs = [];
     geo.stops.forEach((s, i) => {
         const icon = L.divIcon({
@@ -2677,9 +3070,8 @@ function initPackMap(seq) {
             html: `<span>${i + 1}</span>`,
             iconSize: [26, 26], iconAnchor: [13, 13]
         });
-        const gs = __wgs2gcj(s[0], s[1]);
-        L.marker(gs, { icon }).addTo(map).bindPopup(s[2]);
-        latlngs.push(gs);
+        L.marker([s[0], s[1]], { icon }).addTo(map).bindPopup(s[2]);
+        latlngs.push([s[0], s[1]]);
     });
     if (latlngs.length > 1) {
         L.polyline(latlngs, { color: '#8b5cf6', weight: 3, opacity: .7, dashArray: '6 6' }).addTo(map);

@@ -121,3 +121,28 @@ function showResult() {
     html += `</div><button class="btn" onclick="startQuiz()">重新测试</button><a href="index.html#china" class="btn btn-outline" style="margin-left:8px">看看更多目的地</a></div>`;
     resultEl.innerHTML = html;
 }
+
+/* ---- 细分 28 型：按选项语义给 Q–X 补倾向键（不改变原题与原有计分） ---- */
+(function(){
+  var RULES = [
+    [/日出|爬山|徒步|徒步|走一整天|登/, 'S'],
+    [/睡到自然醒|民宿|院子|住得舒服|发呆一下午/, 'Q'],
+    [/自驾|开车|公路|环线|租车/, 'R'],
+    [/博物馆|展厅|文物|讲解|历史/, 'T'],
+    [/咖啡|坐下来|小店|街头坐下/, 'U'],
+    [/夜景|宵夜|酒吧|灯光|夜里/, 'V'],
+    [/购物|买|商场|伴手礼|逛街/, 'W'],
+    [/古镇|老城|巷子|手艺|菜市场|本地人/, 'X']
+  ];
+  quizQuestions.forEach(function(q){
+    q.options.forEach(function(o){
+      var txt = String(o.text || '');
+      for (var i = 0; i < RULES.length; i++){
+        if (RULES[i][0].test(txt)) {
+          if (o.score.indexOf(RULES[i][1]) < 0) o.score.push(RULES[i][1]);
+          break;
+        }
+      }
+    });
+  });
+})();
