@@ -3098,3 +3098,12 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 .user-avatar span{font-family:Poppins,"Noto Sans SC",sans-serif;font-weight:700;font-size:13px;color:#14140f}
 .header.scrolled .user-avatar{color:#14140f;background:rgba(20,20,15,.06);border-color:rgba(20,20,15,.22)}
 @media(max-width:640px){.user-avatar{width:32px;height:32px;flex-basis:32px}}
+
+/* 工具箱卡（六格中最后一格） */
+.pcard.pmore{background:linear-gradient(160deg,#1c1b16 0%,#2a2820 100%);color:#f4efe2;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px;text-decoration:none;position:relative;overflow:hidden}
+.pcard.pmore::before{content:'';position:absolute;inset:0;background:radial-gradient(90% 70% at 85% 10%,rgba(200,169,106,.28),transparent 62%);pointer-events:none}
+.pm-tag{position:absolute;top:20px;left:20px;font-size:9.5px;letter-spacing:.3em;color:#c8a96a}
+.pm-name{font-family:"Noto Serif SC",serif;font-size:23px;line-height:1.32;font-weight:700;margin-top:auto;position:relative}
+.pm-sub{font-size:11.5px;color:#b7b0a0;margin-top:8px;position:relative}
+.pm-go{font-size:12px;color:#c8a96a;margin-top:14px;letter-spacing:.04em;position:relative}
+.pcard.pmore:hover .pm-go{color:#e2c793}

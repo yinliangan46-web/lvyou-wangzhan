@@ -98,3 +98,13 @@ table.dt th:not(:first-child),table.dt td:not(:first-child){text-align:right}
 .budget-sub b{display:block;margin-bottom:6px;font-size:13px}
 .budget-detail-col{display:grid;gap:14px;margin-top:10px}
 @media(min-width:640px){.budget-detail-col{grid-template-columns:1fr 1fr}}
+
+/* ===== 底部输入条（对话式） ===== */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.composer{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(20,50,100,.07);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.composer .container{max-width:880px}
+.composer .smart-input{display:flex;gap:8px}
+.composer .smart-input input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;font-family:inherit;outline:none;background:#fff}
+.composer .smart-input input:focus{border-color:var(--primary)}
+.composer .smart-input button{border:none;border-radius:12px;padding:0 18px;background:var(--primary);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.smart-hint{color:var(--muted);font-size:13px;margin-bottom:4px}

@@ -7,7 +7,7 @@
 <title>对话路书 · MYL旅行</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="planner-chat.css" />
+<link rel="stylesheet" href="planner-chat.css?v=20261203a" />
 </head>
 <body>
 <header>
@@ -30,10 +30,7 @@
 
   <section class="smart" id="smartBox">
     <div class="smart-head"><i class="fas fa-wand-magic-sparkles"></i> 一句话生成路书 <span class="new">AI 增强 · 新</span></div>
-    <div class="smart-input">
-      <input id="smartInput" placeholder="试试：12月带爸妈去成都4天，预算5000，不吃太辣" autocomplete="off" />
-      <button id="smartGo"><i class="fas fa-paper-plane"></i> 生成</button>
-    </div>
+    <div class="smart-hint">在底部输入框说说你的想法，也可以点下面的例子 ↓</div>
     <div class="smart-chips">
       <span class="chip" data-t="周末两天去重庆，美食优先">🍜 周末两天去重庆，美食优先</span>
       <span class="chip" data-t="带爸妈去西安玩4天，人文研学，预算充足">🏛️ 带爸妈去西安玩4天，人文研学</span>
@@ -49,6 +46,15 @@
   <div class="steps" id="steps" style="display:none"></div>
   <div class="chat" id="chat" style="display:none"></div>
   <div id="planBox"></div>
+</div>
+
+<div class="composer" id="composer">
+  <div class="container">
+    <div class="smart-input">
+      <input id="smartInput" placeholder="说清去哪、几天、几个人，我来排路线" autocomplete="off" />
+      <button id="smartGo"><i class="fas fa-paper-plane"></i> 生成</button>
+    </div>
+  </div>
 </div>
 
 <script src="city-data.js"></script>
@@ -77,7 +83,7 @@
 <script src="city-augment-13.js"></script>
 <script src="guide-patch.js"></script>
 <script src="city-budget.js"></script>
-<script src="planner-chat.js?v=20261203f"></script>
+<script src="planner-chat.js?v=20261203g"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="auth-config.js" defer></script>
 <script src="trip-sync.js" defer></script>

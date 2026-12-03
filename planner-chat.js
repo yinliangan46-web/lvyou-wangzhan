@@ -710,9 +710,9 @@ function smartStart(raw){
       $('chat').innerHTML+='<div class="bubble me">'+esc(text)+'</div>'
         +'<div class="bubble bot"><div class="q">先确认几件事，我好把'+esc(iv.city)+'的路线排准</div><div>'
         +'① '+esc(miss[0])+'<br>② '+esc(miss[1])+(miss[2]?'<br>③ '+esc(miss[2]):'')
-        +'<br><span style="color:#8a7f6a;font-size:13px">在上面的输入框一句话回我就行，例如「4天，两个人，预算4000，12月中旬」。</span></div></div>';
+        +'<br><span style="color:#8a7f6a;font-size:13px">在底部的输入框回我就行，例如「4天，两个人，预算4000，12月中旬」。</span></div></div>';
       var si=$('smartInput');
-      if(si){ setTimeout(function(){ try{ si.focus(); si.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }, 300); }
+      if(si){ setTimeout(function(){ try{ si.focus(); }catch(e){} }, 300); }
       return;
     }
   }
