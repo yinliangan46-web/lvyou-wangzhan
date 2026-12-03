@@ -64,7 +64,8 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
 /* 已登录状态 */
 .panel.authview{display:none}
 .panel.authview.on{display:flex}
-.avator{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#f7f5ef;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;margin-bottom:22px}
+.avator{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#f7f5ef;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;margin-bottom:22px;overflow:hidden}
+.avator img{width:100%;height:100%;object-fit:cover;display:block}
 .who{font-size:12px;letter-spacing:.1em;color:var(--muted)}
 .mail{font-family:var(--serif);font-size:22px;margin-top:10px;word-break:break-all}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
@@ -135,6 +136,10 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
             <div class="avator" id="ava">M</div>
             <div class="who">已登录</div>
             <div class="mail" id="whoMail"></div>
+            <button class="btn ghost" id="avaBtn" type="button" style="margin-top:22px;height:40px;font-size:13px">
+                <i class="fas fa-camera"></i> 更换头像
+            </button>
+            <input type="file" id="avaFile" accept="image/*" style="display:none" />
             <div class="tiles">
                 <a href="album.html"><b>我的集册</b><span>票根与长图</span></a>
                 <a href="stamps.html"><b>打卡</b><span>记一笔</span></a>
@@ -181,7 +186,13 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
     panelDone.classList.add('on');
     var mail = session && session.user ? session.user.email : '';
     document.getElementById('whoMail').textContent = mail || '';
-    document.getElementById('ava').textContent = (mail || 'M').charAt(0).toUpperCase();
+    var ava = document.getElementById('ava');
+    var md = (session && session.user && session.user.user_metadata) || {};
+    if(md.avatar_url){
+      ava.innerHTML = '<img src="' + md.avatar_url + '" alt="头像">';
+    } else {
+      ava.textContent = (md.nickname || mail || 'M').charAt(0).toUpperCase();
+    }
   }
 
   function countdown(){
@@ -250,6 +261,40 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
         }
         showDone(res.data && res.data.session);
       });
+  });
+
+  var avaBtn = document.getElementById('avaBtn'), avaFile = document.getElementById('avaFile');
+  avaBtn.addEventListener('click', function(){ avaFile.click(); });
+  avaFile.addEventListener('change', function(){
+    var f = avaFile.files && avaFile.files[0];
+    if(!f) return;
+    if(!ready()) return;
+    if(f.size > 5*1024*1024){ hint('图片超过 5MB，换一张小点的。', 'err'); return; }
+    avaBtn.disabled = true;
+    avaBtn.innerHTML = '上传中…';
+    client.auth.getUser().then(function(r){
+      var u = r.data && r.data.user;
+      if(!u){ hint('登录状态失效，刷新页面重新登录。', 'err'); avaBtn.disabled=false; avaBtn.innerHTML='更换头像'; return; }
+      var path = u.id + '/avatar.jpg';
+      return client.storage.from('avatars').upload(path, f, { upsert: true, contentType: f.type || 'image/jpeg', cacheControl: '3600' })
+        .then(function(up){
+          if(up.error) throw up.error;
+          var pub = client.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+          var url = pub + '?t=' + Date.now();
+          return client.from('profiles').upsert({ id: u.id, email: u.email, avatar_url: url })
+            .then(function(){ return client.auth.updateUser({ data: { avatar_url: url } }); })
+            .then(function(){
+              document.getElementById('ava').innerHTML = '<img src="' + url + '" alt="头像">';
+              hint('头像已更新，回到首页导航也能看到。', 'ok');
+            });
+        });
+    }).catch(function(e){
+      hint('上传失败：' + ((e && e.message) || e) + '（确认 avatars 桶已建成并勾选 Public）', 'err');
+    }).then(function(){
+      avaBtn.disabled = false;
+      avaBtn.innerHTML = '<i class="fas fa-camera"></i> 更换头像';
+      avaFile.value = '';
+    });
   });
 
   document.getElementById('outBtn').addEventListener('click', function(){
