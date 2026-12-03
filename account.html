@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>登录 / 注册 · MYL 旅行</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&family=Poppins:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#14140f; --paper:#fbfaf7; --line:#e8e2d5; --gold:#c8a96a;
+  --muted:#8b8477;
+  --sans:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+  --serif:"Noto Serif SC",Georgia,serif;
+}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+.topbar{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,4vw);z-index:9;background:linear-gradient(180deg,rgba(251,250,247,.94),rgba(251,250,247,0))}
+.logo{display:flex;align-items:center;gap:9px;font-family:Poppins;font-weight:700;letter-spacing:.14em;font-size:13px;color:var(--ink);text-decoration:none}
+.logo i{color:var(--gold);font-size:15px}
+.topbar a.back{font-size:12.5px;color:var(--muted);text-decoration:none;letter-spacing:.06em}
+.topbar a.back:hover{color:var(--ink)}
+
+.wrap{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr;padding-top:0}
+.visual{position:relative;overflow:hidden;background:#111}
+.visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.visual::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,8,.55) 0%,rgba(10,10,8,.18) 40%,rgba(10,10,8,.86) 100%)}
+.visual-txt{position:absolute;left:max(28px,4vw);right:max(28px,4vw);bottom:max(40px,7vh);z-index:2;color:#fff}
+.visual-txt em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.34em;color:var(--gold);margin-bottom:16px}
+.visual-txt h2{font-family:var(--serif);font-size:34px;line-height:1.34;font-weight:700;letter-spacing:-.01em}
+.visual-txt p{margin-top:14px;font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.72);max-width:30em}
+
+.panel{display:flex;align-items:center;justify-content:center;padding:96px 6vw 64px}
+.card{width:100%;max-width:392px}
+.eyebrow{font-size:10px;letter-spacing:.3em;color:var(--gold);font-weight:600}
+h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;font-weight:700}
+.sub{font-size:13px;line-height:1.8;color:var(--muted);margin-bottom:38px}
+
+.field{margin-bottom:8px}
+.field label{display:block;font-size:11px;letter-spacing:.16em;color:var(--muted);margin-bottom:9px}
+.inputrow{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;transition:border-color .2s}
+.inputrow:focus-within{border-color:var(--ink)}
+.inputrow input{flex:1;border:0;outline:0;background:transparent;font-family:var(--sans);font-size:15.5px;color:var(--ink);padding:4px 0}
+.inputrow input::placeholder{color:#c3bcae}
+.inputrow button{border:0;background:none;font-family:var(--sans);font-size:12.5px;color:var(--gold);letter-spacing:.05em;cursor:pointer;white-space:nowrap;padding:4px 0}
+.inputrow button:disabled{color:#c9c2b4;cursor:default}
+.codefield{margin-top:26px;display:none}
+.codefield.on{display:block}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:32px;border:0;border-radius:4px;background:var(--ink);color:#f7f5ef;font-family:var(--sans);font-size:14.5px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:opacity .2s,transform .1s}
+.btn:hover{opacity:.9}
+.btn:active{transform:scale(.99)}
+.btn:disabled{background:#d8d2c4;color:#fff;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+
+.hint{min-height:22px;margin-top:16px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.hint.err{color:#b4452f}
+.hint.ok{color:#2f6b4f}
+.legal{margin-top:30px;font-size:11px;line-height:1.9;color:#a49c8c}
+.legal a{color:#8b8477}
+
+/* 已登录状态 */
+.panel.authview{display:none}
+.panel.authview.on{display:flex}
+.avator{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#f7f5ef;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;margin-bottom:22px}
+.who{font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.mail{font-family:var(--serif);font-size:22px;margin-top:10px;word-break:break-all}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.tiles a{border:1px solid var(--line);border-radius:4px;padding:16px 14px;text-decoration:none;color:var(--ink);background:#fff}
+.tiles a b{display:block;font-size:13.5px}
+.tiles a span{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+
+@media(max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .visual{height:200px}
+  .visual-txt{left:22px;right:22px;bottom:22px}
+  .visual-txt h2{font-size:19px;line-height:1.5}
+  .visual-txt p{display:none}
+  .visual-txt em{margin-bottom:8px;font-size:9.5px}
+  .panel{padding:34px 22px 56px}
+  h1{font-size:24px}
+  .sub{margin-bottom:26px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <a class="logo" href="index.html"><i class="fas fa-compass"></i>MYL TRAVEL</a>
+    <a class="back" href="index.html">← 回到首页</a>
+</header>
+
+<div class="wrap">
+    <div class="visual">
+        <img src="images/parks/grand-canyon.jpg" alt="大峡谷" />
+        <div class="visual-txt">
+            <em>MYL ACCOUNT</em>
+            <h2>走过的路<br />才叫旅行</h2>
+            <p>登录后，收藏的景点、写好的行程、打过的卡都会跟着你走，换设备也不丢。</p>
+        </div>
+    </div>
+
+    <div class="panel" id="panelLogin">
+        <div class="card">
+            <div class="eyebrow">LOGIN / SIGN UP</div>
+            <h1>邮箱验证码登录</h1>
+            <p class="sub">第一次输入邮箱会自动创建账号，不需要密码。</p>
+
+            <div class="field">
+                <label for="email">邮箱地址</label>
+                <div class="inputrow">
+                    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+                    <button id="sendBtn" type="button">获取验证码</button>
+                </div>
+            </div>
+
+            <div class="field codefield" id="codeField">
+                <label for="code">6 位验证码</label>
+                <div class="inputrow">
+                    <input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="邮件里的 6 位数字" autocomplete="one-time-code" />
+                </div>
+            </div>
+
+            <button class="btn" id="loginBtn" type="button">登录</button>
+            <div class="hint" id="hint"></div>
+
+            <p class="legal">登录即表示同意本站仅使用该邮箱识别你的账号，不发营销邮件。验证码由邮箱送达，若没收到请检查垃圾箱。</p>
+        </div>
+    </div>
+
+    <div class="panel authview" id="panelDone">
+        <div class="card">
+            <div class="avator" id="ava">M</div>
+            <div class="who">已登录</div>
+            <div class="mail" id="whoMail"></div>
+            <div class="tiles">
+                <a href="album.html"><b>我的集册</b><span>票根与长图</span></a>
+                <a href="stamps.html"><b>打卡</b><span>记一笔</span></a>
+                <a href="planner-chat.html"><b>AI 行程</b><span>规划一次</span></a>
+                <a href="discover.html"><b>旅行人格</b><span>15 题</span></a>
+            </div>
+            <button class="btn ghost" id="outBtn" type="button" style="margin-top:28px">退出登录</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-config.js"></script>
+<script>
+(function(){
+  var CFG = window.AUTH_CONFIG || {};
+  var emailEl = document.getElementById('email');
+  var sendBtn = document.getElementById('sendBtn');
+  var codeField = document.getElementById('codeField');
+  var codeEl = document.getElementById('code');
+  var loginBtn = document.getElementById('loginBtn');
+  var hintEl = document.getElementById('hint');
+  var panelLogin = document.getElementById('panelLogin');
+  var panelDone = document.getElementById('panelDone');
+
+  var client = null, timer = null, left = 0, sentTo = '';
+
+  function hint(msg, type){
+    hintEl.className = 'hint' + (type ? ' ' + type : '');
+    hintEl.innerHTML = msg || '';
+  }
+
+  function ready(){
+    if(!CFG.url || !CFG.key){
+      hint('邮箱服务还没接上：打开 <b>auth-config.js</b>，把 Supabase 的 Project URL 和 anon key 填进去，保存后就生效。', 'err');
+      return false;
+    }
+    if(!client) client = supabase.createClient(CFG.url, CFG.key);
+    return true;
+  }
+
+  function showDone(session){
+    panelLogin.style.display = 'none';
+    panelDone.classList.add('on');
+    var mail = session && session.user ? session.user.email : '';
+    document.getElementById('whoMail').textContent = mail || '';
+    document.getElementById('ava').textContent = (mail || 'M').charAt(0).toUpperCase();
+  }
+
+  function countdown(){
+    left = 60;
+    sendBtn.disabled = true;
+    sendBtn.textContent = left + 's';
+    clearInterval(timer);
+    timer = setInterval(function(){
+      left--;
+      if(left <= 0){
+        clearInterval(timer);
+        sendBtn.disabled = false;
+        sendBtn.textContent = '重新发送';
+      } else {
+        sendBtn.textContent = left + 's';
+      }
+    }, 1000);
+  }
+
+  function badMail(m){ return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m); }
+
+  sendBtn.addEventListener('click', function(){
+    if(!ready()) return;
+    var mail = (emailEl.value || '').trim();
+    if(badMail(mail)){ hint('邮箱格式不对，检查一下再发。', 'err'); emailEl.focus(); return; }
+    sendBtn.disabled = true;
+    sendBtn.textContent = '发送中…';
+    hint('正在发送…');
+    client.auth.signInWithOtp({
+      email: mail,
+      options: { shouldCreateUser: true }
+    }).then(function(res){
+      if(res.error){
+        sendBtn.disabled = false;
+        sendBtn.textContent = '获取验证码';
+        var m = res.error.message || '';
+        if(/rate|too many/i.test(m)) hint('发送太频繁，等几分钟再试。Supabase 免费额度有每小时上限。', 'err');
+        else hint('发送失败：' + m, 'err');
+        return;
+      }
+      sentTo = mail;
+      codeField.classList.add('on');
+      codeEl.focus();
+      countdown();
+      hint('验证码已发到 <b>' + mail + '</b>，10 分钟内有效，记得看垃圾箱。', 'ok');
+    });
+  });
+
+  loginBtn.addEventListener('click', function(){
+    if(!ready()) return;
+    var mail = (emailEl.value || '').trim() || sentTo;
+    var code = (codeEl.value || '').replace(/\s/g, '');
+    if(badMail(mail)){ hint('先填邮箱。', 'err'); return; }
+    if(!/^\d{6}$/.test(code)){ hint('验证码是 6 位数字。', 'err'); return; }
+    loginBtn.disabled = true;
+    loginBtn.textContent = '验证中…';
+    client.auth.verifyOtp({ email: mail, token: code, type: 'email' })
+      .then(function(res){
+        loginBtn.disabled = false;
+        loginBtn.textContent = '登录';
+        if(res.error){
+          var m = res.error.message || '';
+          if(/expired|invalid/i.test(m)) hint('验证码不对或已过期，重新获取一次。', 'err');
+          else hint('登录失败：' + m, 'err');
+          return;
+        }
+        showDone(res.data && res.data.session);
+      });
+  });
+
+  document.getElementById('outBtn').addEventListener('click', function(){
+    if(client) client.auth.signOut();
+    panelDone.classList.remove('on');
+    panelLogin.style.display = '';
+    hint('已退出。');
+  });
+
+  codeEl.addEventListener('input', function(){
+    codeEl.value = codeEl.value.replace(/\D/g,'').slice(0,6);
+  });
+  emailEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendBtn.click(); } });
+  codeEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); loginBtn.click(); } });
+
+  /* 已有会话直接进入已登录态 */
+  if(CFG.url && CFG.key && window.supabase){
+    client = supabase.createClient(CFG.url, CFG.key);
+    client.auth.getSession().then(function(r){
+      if(r.data && r.data.session) showDone(r.data.session);
+    });
+  }
+})();
+</script>
+</body>
+</html>
