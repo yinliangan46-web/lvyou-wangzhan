@@ -626,13 +626,17 @@ function detectPref(t){
   if(/休闲|躺|慢游|放松|度假|泡酒店|发呆|不赶/.test(t))return 'relax';
   return null;
 }
+function detectWhen(t){
+  return /\d+\s*月|\d{1,2}\s*[月\-\/\.]\s*\d{1,2}|\d{1,2}\s*号|春节|过年|寒假|暑假|清明|五一|十一|国庆|元旦|周末|下周|下月|月底|月初|这周|本周|下周|儿童节|情人节/.test(t);
+}
 function parseIntent(t){
   return {
     city:matchCity(t),
     days:detectDays(t),
     ppl:detectPpl(t),
     budget:detectBudget(t),
-    pref:detectPref(t)
+    pref:detectPref(t),
+    when:detectWhen(t)
   };
 }
 /* ---- 跨城景点识别：用户提到邻城景点（如去大理却提玉龙雪山）时自动安排跨城 ---- */
@@ -692,6 +696,25 @@ function smartStart(raw){
     });
     return;
   }
+  /* 主动提问：目的地已明确、但关键信息缺两项以上，先问清再排路线（页面布局不动，只在对话区多一条气泡） */
+  if(!ans.asked){
+    var miss=[];
+    if(!ans.days) miss.push('打算玩几天');
+    if(!ans.ppl) miss.push('几个人、和谁一起（爸妈/朋友/孩子）');
+    if(!ans.budget) miss.push('大概的预算（含不含大交通都能说）');
+    if(!ans.when&&!ans.date&&!ans.month) miss.push('哪个月或哪天出发');
+    if(miss.length>=2){
+      ans.asked=true;
+      ans.city=iv.city;
+      $('chat').style.display='block';
+      $('chat').innerHTML+='<div class="bubble me">'+esc(text)+'</div>'
+        +'<div class="bubble bot"><div class="q">先确认几件事，我好把'+esc(iv.city)+'的路线排准</div><div>'
+        +'① '+esc(miss[0])+'<br>② '+esc(miss[1])+(miss[2]?'<br>③ '+esc(miss[2]):'')
+        +'<br><span style="color:#8a7f6a;font-size:13px">直接在下面一句话回我就行，例如「4天，两个人，预算4000，12月中旬」。</span></div></div>';
+      return;
+    }
+  }
+
   var got=['city','days','ppl','budget','pref'].filter(function(k){return ans[k];});
   if(!got.length){
     $('chat').style.display='block';
