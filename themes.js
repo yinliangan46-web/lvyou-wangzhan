@@ -116,14 +116,33 @@ function viewPersonas(){
   var list=window.PERSONA_ROUTES||[];
   $('view').innerHTML='<div class="persona-note">28 种旅行人格，每种给一条能直接照着走的线路；想知道自己是哪一种，<a href="discover.html#panel-quiz">做 15 题测试 →</a></div>'+
     '<section class="persona-grid">'+list.map(function(p){
-      return '<a class="persona-card" href="discover.html#panel-quiz">'+
+      return '<a class="persona-card" href="#/persona/'+p.k+'">'+
         '<div class="pc-icon">'+(p.icon||'🧭')+'</div>'+
         '<div class="pc-body"><div class="pc-title">'+p.title+'</div>'+
         '<div class="pc-badge">'+(p.badge||'')+'</div>'+
         '<div class="pc-dest"><i class="fas fa-map-marker-alt"></i> '+(p.dest||'线路整理中')+'</div>'+
-        '<div class="pc-meta"><span>'+(p.days||'')+'</span><span>'+(p.ai||'')+'</span></div></div>'+
+        '<div class="pc-meta"><span>10 条线路</span><span>点开看 →</span></div></div>'+
       '</a>';
     }).join('')+'</section>';
+}
+
+function viewPersonaDetail(key){
+  var lines=(window.PERSONA_LINES||{})[key]||[];
+  var meta=(window.PERSONA_ROUTES||[]).filter(function(p){return p.k===key;})[0]||{};
+  if(!meta.k){ location.hash='#/personas'; return; }
+  var rows=lines.map(function(r,i){
+    return '<div class="line-row">'+
+      '<div class="ll-idx">'+(i+1<10?'0':'')+(i+1)+'</div>'+
+      '<div class="ll-body"><div class="ll-name">'+r.c+' · '+r.n+'</div>'+
+      '<div class="ll-hl">'+r.hl+'</div></div>'+
+      '<div class="ll-meta"><b>'+r.d+'</b><span>'+r.b+'</span></div>'+
+    '</div>';
+  }).join('') || '<div class="line-row"><div class="ll-body">线路整理中</div></div>';
+  $('view').innerHTML='<a class="back" href="#/personas"><i class="fas fa-arrow-left"></i> 返回 28 型</a>'+
+    '<div class="pdet-head"><div class="pdet-icon">'+(meta.icon||'🧭')+'</div>'+
+    '<div><div class="pdet-title">'+meta.title+'</div><div class="pdet-badge">'+(meta.badge||'')+'</div></div></div>'+
+    '<div class="pdet-note">这一型适合的 10 条线路，城市与点位取自站内景点库；想看自己是不是这一型，<a href="discover.html#panel-quiz">做 15 题测试 →</a></div>'+
+    '<section class="line-list">'+rows+'</section>';
 }
 
 function tabs(active){
@@ -137,6 +156,7 @@ function route(){
   var h=(location.hash.replace(/^#\//,'')||'themes');
   var seg=h.split('/');
   if(seg[0]==='personas'){ viewPersonas(); tabs('personas'); }
+  else if(seg[0]==='persona'){ viewPersonaDetail(seg[1]); tabs('personas'); }
   else if(seg[0]==='themes'){ viewThemes(); tabs('themes'); }
   else if(seg[0]==='theme'){ viewTheme(seg[1]); tabs('themes'); }
   else if(seg[0]==='route'){ viewRoute(seg[1],seg[2]); tabs('themes'); }

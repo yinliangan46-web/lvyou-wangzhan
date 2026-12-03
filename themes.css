@@ -66,3 +66,20 @@
 .pc-dest{font-size:13px;margin-top:5px}
 .pc-dest i{color:var(--primary);margin-right:4px}
 .pc-meta{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:3px;flex-wrap:wrap}
+
+/* 人格详情：10 条线路 */
+.pdet-head{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
+.pdet-icon{width:56px;height:56px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:26px}
+.pdet-title{font-size:20px;font-weight:900}
+.pdet-badge{color:var(--muted);font-size:12.5px;margin-top:2px}
+.pdet-note{color:var(--muted);font-size:13px;margin-bottom:12px}
+.pdet-note a{color:var(--primary);text-decoration:none}
+.line-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 32px}
+.line-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:13px 15px;box-shadow:0 2px 12px rgba(20,50,100,.05)}
+.ll-idx{flex:0 0 28px;color:#b9c6da;font-weight:900;font-size:13px;font-variant-numeric:tabular-nums}
+.ll-body{flex:1;min-width:0}
+.ll-name{font-weight:800;font-size:14.5px}
+.ll-hl{color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ll-meta{text-align:right;flex:0 0 auto}
+.ll-meta b{display:block;font-size:13px;color:var(--primary)}
+.ll-meta span{font-size:11.5px;color:var(--muted)}
