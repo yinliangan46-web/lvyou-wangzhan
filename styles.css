@@ -3132,3 +3132,21 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 .pcard.pmore .pm-sub{margin-top:6px}
 .pcard.pmore .pm-go{margin-top:10px}
 }
+
+/* 第二行：两个正方入口 + 工作室竖卡；第三行两张宽图卡 */
+.pcard.psq{grid-column:span 2;min-height:0;aspect-ratio:1;padding:20px 18px 18px;justify-content:space-between;gap:8px}
+.pcard.psq .sq-t{font-size:23px}
+.pcard.psq .sq-n{font-size:11.5px}
+.pcard.pmore{grid-column:span 2;min-height:0;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;padding:20px}
+.pcard.pmore .pm-tag{position:absolute;top:20px;left:20px}
+.pcard.pmore .pm-name{margin:0;padding-top:0;font-size:21px;margin-top:auto}
+.pcard.pmore .pm-sub{margin-top:7px}
+.pcard.pmore .pm-go{margin-top:12px}
+.pcard.plong{grid-column:span 3}
+@media(max-width:900px){
+.pcard.psq{grid-column:span 1;padding:13px 12px}
+.pcard.psq .sq-t{font-size:15px}
+.pcard.psq .sq-n{font-size:9.5px}
+.pcard.plong{grid-column:span 2}
+.pcard.pmore .pm-tag{position:static}
+}
