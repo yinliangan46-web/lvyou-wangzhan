@@ -88,7 +88,7 @@ function ask(){
 function cleanTheme(t){return (t||'').replace(/深度(游玩|游览|体验|游)/g,'当地休闲体验');}
 
 function planData(name){
-  var c=MYL.getCity(name);
+  var c=MYL.getCity(name)||{};
   var d=DB[name];
   var isA=c&&c.tier==='A';
   var spots, foods, hotels, traffic, dayGroups=[];
@@ -417,7 +417,7 @@ function renderBudget(name, c, data, reqDays, ppl){
 
 /* ============ 站点 AI 代理（后台 DeepSeek，Key 不出后端，无需访客填 Key） ============ */
 var lastRaw='';
-var FREE_SYS='你是 MYL 旅行网站的 AI 旅行顾问，中文、友好、简洁。可以回答：目的地推荐与对比、行程节奏建议、景点玩法、季节天气与穿搭、交通/住宿/美食/预算、签证出入境、行前准备，以及本站收录城市、景点、美食、预订入口相关问题。当用户表达出要做行程规划（提到城市、天数、人数、预算、带谁出行等），若「出发时间或季节」「几天」「几个人与同行关系」「预算」这四项里缺两项及以上，先不要给方案，用一段话把缺的问清（最多三问、一次问完），信息齐了再出按天的要点。信息只缺一项时可直接给，边给边补。门票价格、开放时间、周几闭馆、余票、班次、名额，一律不许编造：能从本站知识库取到的照写，取不到就写“以景区官方公示为准”。若用户明确要一份按天排列的结构化路书，先给要点，并提示可在下方一句话生成完整路书。';
+var FREE_SYS='你是 MYL 旅行网站的 AI 旅行顾问，中文、友好、简洁。可以回答：目的地推荐与对比、行程节奏建议、景点玩法、季节天气与穿搭、交通/住宿/美食/预算、签证出入境、行前准备，以及本站收录城市、景点、美食、预订入口相关问题。当用户表达出要做行程规划（提到城市、天数、人数、预算、带谁出行等），若「出发时间或季节」「几天」「几个人与同行关系」「预算」这四项里缺两项及以上，先不要给方案，用一段话把缺的问清（最多三问、一次问完），信息齐了再出按天的要点。信息只缺一项时可直接给，边给边补。门票价格、开放时间、周几闭馆、余票、班次、名额，一律不许编造：能从本站知识库取到的照写，取不到就写“以景区官方公示为准”。 本站未收录的目的地，你也可以基于自身旅行知识给推荐和按天要点，景点必须真实知名、不要挂名泛化凑数，并在开头注明“本站未收录该目的地，供参考，出行前请再核对”。若用户明确要一份按天排列的结构化路书，先给要点，并提示可在下方一句话生成完整路书。';
 function freeChat(raw, cb){
   siteChat([{role:'system',content:FREE_SYS},{role:'user',content:String(raw||'')}], cb);
 }
@@ -457,11 +457,12 @@ function llmGenerate(name,c,pd,reqDays,cb,fromTune,tuneText,rawText){
     预算档:({budget:'经济',comfort:'舒适',luxury:'品质'})[ans.budget]||'舒适',
     偏好:({food:'美食',sight:'景观',culture:'人文',relax:'休闲'})[ans.pref]||'综合',
     跨城景点:curExcursions.map(function(e){return e.city+'·'+e.name;}),
+    站内是否收录:c?'是':'否',
     站内景点库:pd.spots.slice(0,20).map(function(s){return s.n+(s.d?'：'+s.d:'');}),
     站内美食库:pd.foods.slice(0,8).map(function(f){return f.n;}),
     站内酒店库:pd.hotels.slice(0,4).map(function(h){return h.a+(h.p?'（'+h.p+'）':'');})
   };
-  var sys='你是一名专业旅行规划师，根据用户需求结合站内景点/美食/酒店库生成贴近真实的中文路书。严格输出纯 JSON（不要 markdown 代码块、不要任何解释文字），格式：{"days":[{"label":"Day 1 · 主题","nodes":[{"n":"节点名","d":"一句话说明","t":"门票或时长"}]}],"foods":[{"n":"","d":"","p":""}],"hotels":[{"a":"","l":"","p":""}],"traffic":["交通方式：说明"]}. 要求：1) days 数量必须正好等于指定天数；2) 若给出跨城景点，每个安排一整天跨城行程并写清往返交通；3) 内容贴近真实地理与门票常识；4) 全部中文；5) 忠实用户原话：天数、人数、同行关系、明确提到的景点（含其他城市的跨城景点）不得遗漏、不得擅自改成默认值；6) 用户提到的景点若不在站内库，仍按原话列入，并在说明里标注其所属城市；7) 每日景点数量要合理均衡：城市可排景点充足时（如3天以内的热门城市），每天安排2-3个景点，不要出现整天只有1个景点的安排；只有当天数较长、站内景点不够排满时，才允许某天1个景点或自由活动；跨城一日游当天除外；8) 站内库仅作参考，若库内该城景点不足以排满每天2个，可凭常识补充该城市真实存在、确有其地的知名古迹/博物馆/名山/古镇/景区/街区，不要编造虚构景点；门票价格、开放时间不确定时对应字段留空或写“以景区公示为准”，不要瞎写数字，也不要写“周一闭馆”这类没把握的规定。';
+  var sys='你是一名专业旅行规划师，根据用户需求结合站内景点/美食/酒店库生成贴近真实的中文路书。严格输出纯 JSON（不要 markdown 代码块、不要任何解释文字），格式：{"days":[{"label":"Day 1 · 主题","nodes":[{"n":"节点名","d":"一句话说明","t":"门票或时长"}]}],"foods":[{"n":"","d":"","p":""}],"hotels":[{"a":"","l":"","p":""}],"traffic":["交通方式：说明"]}. 要求：1) days 数量必须正好等于指定天数；2) 若给出跨城景点，每个安排一整天跨城行程并写清往返交通；3) 内容贴近真实地理与门票常识；4) 全部中文；5) 忠实用户原话：天数、人数、同行关系、明确提到的景点（含其他城市的跨城景点）不得遗漏、不得擅自改成默认值；6) 用户提到的景点若不在站内库，仍按原话列入，并在说明里标注其所属城市；7) 每日景点数量要合理均衡：城市可排景点充足时（如3天以内的热门城市），每天安排2-3个景点，不要出现整天只有1个景点的安排；只有当天数较长、站内景点不够排满时，才允许某天1个景点或自由活动；跨城一日游当天除外；8) 站内库仅作参考。若该城不在站内库，可凭常识补充真实、确有其地的知名古迹/名山/古镇/景区/街区；禁止用“城市名+博物馆/古镇/古城/公园/步行街/纪念馆”这类挂名泛化名称凑数，也不要编不存在的景点；没把握就少列，把当天写成自由活动或慢逛，不要硬凑节点。门票价格、开放时间不确定时对应字段留空或写“以景区公示为准”，不要瞎写数字，也不要写“周一闭馆”这类没把握的规定。9) 若该城不在站内库，在 days 第一条节点说明里或开头注明“本站未收录该目的地，供参考，出行前请再核对”。';
   var user='请生成行程 JSON，需求：'+JSON.stringify(ctx);
   if(rawText)user+='\n\n用户原话：“'+rawText+'”（以原话为准：天数、人数、同行人、跨城景点与 ctx 解析不符时，按原话纠正）。';
   if(fromTune)user+='\n\n用户调整要求：'+tuneText+'（在原行程基础上修改后输出完整 JSON）';
@@ -513,6 +514,7 @@ function renderPlan(name,c,pd,data,reqDays,src,err){
   var traffic=data.traffic.map(function(t){return '<div class="node"><div class="d"><i class="fas fa-arrow-right" style="color:var(--primary)"></i> '+t+'</div></div>';}).join('');
   if(!traffic){traffic='<div class="node"><div class="d">该城交通方案整理中，可点下方机票与火车票入口查询班次。</div></div>';}
   var excNote=curExcursions.length?(' · 顺路跨城：'+curExcursions.map(function(e){return e.city+'·'+e.name;}).join('、')):'';
+  var unlistedNote=(!c)?' · ⚠️ 本站未收录该目的地，供参考，出行前请再核对':'';
   var srcNote=src==='llm'
     ? ' · DeepSeek 生成'
     : (' · MYL 规划引擎'+(err?('（AI 兜底：'+esc(String(err).slice(0,50))+'）'):''));
@@ -541,7 +543,7 @@ function renderPlan(name,c,pd,data,reqDays,src,err){
   var shareUrl='share.html?mode=plan&title='+encodeURIComponent(shareTitle)+'&t='+encodeURIComponent(shareToken);
   $('planBox').innerHTML=
   '<div class="plan">'+
-    '<div class="plan-cover"><h2>'+name+' · '+reqDays+'天'+ppl+'人路书</h2><div class="sub">'+bname+'档 · 偏好：'+prefLabel+' · '+(c.country||'中国')+excNote+srcNote+'</div></div>'+
+    '<div class="plan-cover"><h2>'+name+' · '+reqDays+'天'+ppl+'人路书</h2><div class="sub">'+bname+'档 · 偏好：'+prefLabel+' · '+(c.country||'中国')+excNote+srcNote+unlistedNote+'</div></div>'+
     '<div class="section"><h3><i class="fas fa-plane-departure"></i> 交通安排</h3>'+traffic+
       '<div class="link-grid" style="margin-top:12px">'+
         '<a class="link-card" href="'+pd.flight+'" target="_blank" rel="noopener"><b>携程机票</b><span>查询往返航班</span></a>'+
@@ -577,6 +579,16 @@ function matchCity(text){
     if(n.length>=2 && text.indexOf(n)>=0 && (!best||n.length>best.length)) best=n;
   });
   return best;
+}
+/* 库内匹配不到时，从原话里兜底抽一个县/市/区/镇地名，交给 AI 用通用知识规划 */
+function extractPlace(text){
+  if(!text) return null;
+  /* 只认带行政区划后缀的地名；无后缀的生僻县名交给 DeepSeek 在对话中识别，前端不硬拆中文 */
+  var m=String(text).match(/([一-龥]{2,5}?(?:县|市|区|旗|镇|盟))/);
+  if(!m) return null;
+  var n=m[1];
+  if(/^(市区|城市|省会|市场|市内|本市|全国|全省|地区)$/.test(n)) return null;
+  return n;
 }
 function detectDays(t){
   var m=t.match(/(\d+)\s*[天日]/);
@@ -632,7 +644,7 @@ function detectWhen(t){
 }
 function parseIntent(t){
   return {
-    city:matchCity(t),
+    city:matchCity(t)||extractPlace(t),
     days:detectDays(t),
     ppl:detectPpl(t),
     budget:detectBudget(t),
