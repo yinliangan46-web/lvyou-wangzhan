@@ -2757,6 +2757,7 @@
             '用户指定了某城市下辖区/片区（如“XX区”“XX县”“XX路”“XX街”）时，围绕该片区内真实点位安排，不要拿主城其他片区的经典大景点凑数；辖区名、街巷名不要当成另一座外地城市或跨城景点，也不要据此安排往返机票/高铁。',
             '生成行程前先自检需求要素：目的地、天数是必备项，人群/偏好/预算是可选项。缺少目的地或天数时，先用一两句反问用户想去哪里、玩几天（必要时问同行人或偏好），不要直接编造行程；要素齐全后再给完整方案。',
             '承接上文时优先沿用前面聊到的目的地、景点和天数；用户只说“排一下/就按这个来”这类承接话时，不要重新反问已经说过的信息，直接据此出方案。',
+            '用户要求修改已有行程时，先对照“当前行程现状”，只调整用户指出的那几天或那几个点，保留其余安排，不要整趟推翻重排。',
             '站点目录里没有的小众城市或县域，你可以基于自身通用旅行知识直接回答与规划，景点用真实知名地，并在回复里注明“本站未收录该目的地，供参考，出行前请再核对”；不要编造票价、开放时间、班次。'
         ].join('\n');
     }
@@ -2855,6 +2856,17 @@
         }
         if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
         return hist.slice(-6);
+
+    /* 当前已排行程的现状摘要，供模型在多轮修改时掌握现状（避免不了解现有安排就凭空重排） */
+    function planContextText() {
+        var p = state.plan;
+        if (!p || !p.daysList || !p.daysList.length) return '';
+        var lines = [(p.cities || []).join(' → ') + '，共' + p.days + '天，' + p.people + '人'];
+        p.daysList.forEach(function (d) {
+            lines.push('D' + d.dayNo + '（' + d.city + '）：' + (d.pois || []).join('、'));
+        });
+        return lines.join('；');
+    }
     }
 
     function callAI(userText, historyMsgs, toolExtra) {
@@ -2973,7 +2985,10 @@
 
         if (useAi) {
             try {
-                var res = await callAI(text, buildHistory());
+                var history = buildHistory();
+                var planCtx = planContextText();
+                if (planCtx) history = history.concat([{ role: 'system', content: '当前行程现状：' + planCtx }]);
+                var res = await callAI(text, history);
                 // L3 工具调用闭环：模型返回 toolCalls 时先执行本地工具，结果回灌后二次生成最终方案（一轮闭环，不再递归）
                 var tcRaw = res && (res.toolCalls || res.tool_calls || res.toolcalls);
                 var toolCalls = Array.isArray(tcRaw) ? tcRaw.slice(0, 4) : [];
@@ -2981,7 +2996,7 @@
                     var observations = toolCalls.map(function (tc) {
                         return '【工具 ' + tc.tool + '】参数：' + JSON.stringify(tc.args || {}) + '；结果：' + runToolCall(tc);
                     });
-                    var second = await callAI(text, buildHistory(), [
+                    var second = await callAI(text, history, [
                         { role: 'assistant', content: JSON.stringify({ toolCalls: toolCalls }) },
                         { role: 'tool', content: observations.join('\n') }
                     ]);
