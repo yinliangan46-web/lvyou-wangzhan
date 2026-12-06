@@ -939,3 +939,9 @@
 .pl-quick { font-size: .74rem; color: #475569; background: #f5f8fd; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 11px; cursor: pointer; }
 .pl-quick-on { color: #2563eb; background: #eaf1fe; border-color: #c7dbfb; }
 .pl-fix-btn { font-size: .72rem; color: #2563eb; background: #eaf1fe; border: 1px solid #c7dbfb; border-radius: 999px; padding: 2px 10px; margin-left: 6px; cursor: pointer; }
+
+/* AI 回复 Markdown 排版 */
+.pl-msg .bubble b { color: #1e293b; }
+.pl-msg .bubble .pl-md-li { position: relative; padding-left: 14px; margin: 3px 0; }
+.pl-msg .bubble .pl-md-li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: #2563eb; }
+.pl-msg .bubble .pl-md-li + .pl-md-li { margin-top: 2px; }

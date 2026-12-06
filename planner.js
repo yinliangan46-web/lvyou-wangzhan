@@ -3186,9 +3186,22 @@
         }
     }
 
-    // 模型回复只保留安全的换行与加粗，其余转义
+    // 模型回复：先转义保安全，再把常见 Markdown（加粗、列表、标题）转成整洁 HTML
     function sanitizeAi(s) {
-        return esc(s).replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/&lt;b&gt;/gi, '<b>').replace(/&lt;\/b&gt;/gi, '</b>');
+        var t = esc(s);
+        t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+        t = t.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+        t = t.replace(/&lt;b&gt;/gi, '<b>').replace(/&lt;\/b&gt;/gi, '</b>');
+        var lines = t.split(/\n+/);
+        var html = lines.map(function (line) {
+            var l = line.trim();
+            if (!l) return '';
+            if (/^[-*·]\s+/.test(l)) {
+                return '<div class="pl-md-li">' + l.replace(/^[-*·]\s+/, '') + '</div>';
+            }
+            return '<div>' + l.replace(/^#{1,4}\s*/, '') + '</div>';
+        }).join('');
+        return html;
     }
 
     /* ==================== 渲染全集 ==================== */
