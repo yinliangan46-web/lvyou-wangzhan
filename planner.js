@@ -2911,7 +2911,9 @@
                     reply = full.reply;
                     aiCards = full.cards;
                 } else if (!reply) {
-                    reply = '已按你的要求更新行程。';
+                    reply = needClarify
+                        ? '你想去哪里玩、计划玩几天？告诉我目的地（城市/片区/环线）和天数，必要时说说同行人或偏好，我再给你排方案。'
+                        : '已按你的要求更新行程。';
                 }
                 if (!keepAi && !aiCards && Array.isArray(res && res.cards)) aiCards = res.cards.slice(0, 8);
                 // 片区/自由问答：下方本地规则路书（经典点时间轴/地图/美食卡）全部不挂，只保留 AI 文字建议
@@ -2935,6 +2937,12 @@
                     renderAll();
                     saveLocal();
                     pushMsg('ai', 'AI 服务暂时没连上，稍后再问一次吧。' + hint, null, null, null);
+                } else if (needsClarification(text)) {
+                    // 规划请求缺目的地/天数：不套空路书，先澄清
+                    state.plan = null;
+                    renderAll();
+                    saveLocal();
+                    pushMsg('ai', '你想去哪里玩、计划玩几天？告诉我目的地（城市/片区/环线）和天数，我再给你排方案。' + hint, null, null, null);
                 } else {
                     var fb = localReply(text);
                     var ch = applyActions(fb.actions);
