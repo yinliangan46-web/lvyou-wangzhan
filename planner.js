@@ -1258,6 +1258,7 @@
             '<div class="pl-map-wrap"><div id="plMap" class="pl-map"></div><div class="pl-map-legend" id="plMapLegend"></div></div>' +
             '<div class="pl-days" id="plDaysList">' + plan.daysList.map(renderDay).join('') + '</div>' +
             servicesHtml() +
+            quickPrefsHtml() +
             '<div class="pl-cost">' +
             '<div class="pl-cost-title"><i class="fas fa-receipt" style="color:#2563eb;margin-right:6px"></i>费用估算（' + plan.people + ' 人 / 全程）</div>' +
             '<div class="pl-cost-grid">' +
@@ -1283,6 +1284,23 @@
 
     function costCell(label, v) {
         return '<div class="pl-cost-cell">' + esc(label) + '<b>¥' + num(v) + '</b></div>';
+    }
+
+    /* 结果卡内可点选的偏好 chips：住宿档次 / 城际交通 / 节奏，点击直接改方案 */
+    function quickPrefsHtml() {
+        var groups = [
+            { label: '住宿', opts: [['budget', '经济'], ['comfort', '舒适'], ['luxury', '高档']], cur: state.hotelTier || 'comfort', act: function (v) { return { type: 'setHotelTier', tier: v }; } },
+            { label: '交通', opts: [['auto', '自驾'], ['train', '高铁'], ['flight', '飞机']], cur: state.transport || 'auto', act: function (v) { return { type: 'setTransport', value: v }; } },
+            { label: '节奏', opts: [['relaxed', '轻松'], ['normal', '标准'], ['packed', '紧凑']], cur: state.pace || 'normal', act: function (v) { return { type: 'setPace', pace: v }; } }
+        ];
+        var rows = groups.map(function (g) {
+            var chips = g.opts.map(function (o) {
+                var on = g.cur === o[0] ? ' pl-quick-on' : '';
+                return '<button class="pl-quick' + on + '" data-quick="' + encodeURIComponent(JSON.stringify(g.act(o[0]))) + '">' + o[1] + '</button>';
+            }).join('');
+            return '<span class="pl-quick-group"><i>' + g.label + '</i>' + chips + '</span>';
+        }).join('');
+        return '<div class="pl-quick-bar">' + rows + '</div>';
     }
 
     function servicesHtml() {
@@ -1435,6 +1453,16 @@
     }
 
     /* ==================== 结果操作 ==================== */
+    /* 点选偏好 / 采纳自检建议：执行动作后重排并刷新结果卡 */
+    function applyQuickAction(act) {
+        if (!act) return '';
+        var note = applyActions([act]);
+        renderAll();
+        if (state.plan) renderResult();
+        saveLocal();
+        return note;
+    }
+
     function bindResultActions() {
         var copy = $('plCopyBtn');
         if (copy) copy.onclick = copyPlanText;
@@ -1444,6 +1472,18 @@
         if (regen) regen.onclick = function () { regenerate(); toast('已按当前偏好重新生成'); };
         var amap = $('plAmapBtn');
         if (amap) amap.href = amapUrl();
+        var card = $('plResultCard');
+        if (card && !card.dataset.quickBound) {
+            card.dataset.quickBound = '1';
+            card.addEventListener('click', function (e) {
+                var q = e.target.closest('[data-quick]');
+                if (!q) return;
+                try {
+                    var act = JSON.parse(decodeURIComponent(q.getAttribute('data-quick')));
+                    applyQuickAction(act);
+                } catch (err) { }
+            });
+        }
     }
 
     function amapUrl() {
@@ -2420,11 +2460,11 @@
         var cap = capPerDay();
         plan.daysList.forEach(function (d) {
             if ((d.pois || []).length > cap) {
-                issues.push({ level: 'warn', text: d.city + '当天排了 ' + d.pois.length + ' 个景点，节奏偏赶，可加天数或减点。' });
+                issues.push({ level: 'warn', text: d.city + '当天排了 ' + d.pois.length + ' 个景点，节奏偏赶，可加天数或减点。', fix: [{ type: 'setPace', pace: 'relaxed' }] });
             }
         });
         if (state.budget > 0 && plan.totals && plan.totals.total > state.budget) {
-            issues.push({ level: 'warn', text: '人均预估 ¥' + num(plan.totals.total) + ' 已超预算 ¥' + num(state.budget) + '，可降住宿档次或减少景点。' });
+            issues.push({ level: 'warn', text: '人均预估 ¥' + num(plan.totals.total) + ' 已超预算 ¥' + num(state.budget) + '，可降住宿档次或减少景点。', fix: [{ type: 'setHotelTier', tier: 'budget' }] });
         }
         return issues;
     }
@@ -3058,7 +3098,10 @@
                 var checkIssues = (plan && !keepAi) ? selfCheck(plan) : [];
                 if (checkIssues.length) {
                     var checkHtml = '<div class="pl-selfcheck">' + checkIssues.map(function (it) {
-                        return '<div class="pl-selfcheck-' + it.level + '">· ' + esc(it.text) + '</div>';
+                        var fixBtn = it.fix && it.fix.length
+                            ? ' <button class="pl-fix-btn" data-fix="' + encodeURIComponent(JSON.stringify(it.fix)) + '">采纳建议</button>'
+                            : '';
+                        return '<div class="pl-selfcheck-' + it.level + '">· ' + esc(it.text) + fixBtn + '</div>';
                     }).join('') + '</div>';
                     reply = reply + checkHtml;
                 }
@@ -3611,6 +3654,17 @@
         mount();
         agentQuickChips();
         prefillFromUrl();
+        if (!document.__plFixBound) {
+            document.__plFixBound = true;
+            document.addEventListener('click', function (e) {
+                var f = e.target.closest('[data-fix]');
+                if (!f) return;
+                var acts;
+                try { acts = JSON.parse(decodeURIComponent(f.getAttribute('data-fix'))); } catch (err) { return; }
+                var notes = acts.map(function (a) { return applyQuickAction(a); }).filter(Boolean).join('；');
+                toast(notes || '已按建议调整');
+            });
+        }
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
