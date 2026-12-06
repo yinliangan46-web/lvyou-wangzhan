@@ -184,7 +184,9 @@ ul {
 
 .nav {
     display: flex;
-    gap: 18px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 14px;
     align-items: center;
 }
 
@@ -197,7 +199,7 @@ ul {
 
 .nav a {
     color: rgba(255, 255, 255, 0.85);
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-weight: 500;
     transition: var(--transition);
     position: relative;

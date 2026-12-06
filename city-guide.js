@@ -465,9 +465,18 @@
         return 'https://tse1-mm.cn.bing.net/th?q=' + encodeURIComponent(name + ' ' + subject + suffix) +
             '&w=960&h=640&c=7&rs=1&p=0&dpr=1.5&pid=1.7';
     }
+    /* 本地已核验实拍优先：命中不再依赖外网图搜，避免图搜被拦时整列变灰箱 */
+    function localSpotImg(subject, kind) {
+        if (typeof window.mylPOIImg !== 'function') return '';
+        var img = window.mylPOIImg(subject, kind === 'food' ? 'food' : 'spot', name);
+        if (img && !/fallback/.test(img)) return img;
+        return '';
+    }
     function photoImg(subject, kind, alt) {
         var fallback = kind === 'food' ? 'images/food-fallback.jpg' : 'images/city-fallback.jpg';
-        return '<img src="' + esc(photoImage(subject, kind)) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" data-fallback="' + fallback + '">';
+        var local = localSpotImg(subject, kind);
+        var src = local || photoImage(subject, kind);
+        return '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" data-fallback="' + fallback + '">';
     }
     function photoSubjectKey(subject) {
         var raw = String(subject || '').toLowerCase()
@@ -501,6 +510,8 @@
         if (routePhotoPool.length < 3) addRoutePhoto(subject);
     });
     function heroImage() {
+        var card = (window.CITY_CARD_IMG || {})[name];
+        if (card) return card;
         var raw = (detail && detail.img) || (cityRec && cityRec.img) || '';
         if (raw && !/text_to_image/.test(raw) && !WRONG_IMG_NAME[name]) return raw;
         var k = String(qKey || (cityRec && cityRec.key) || '');
