@@ -1737,7 +1737,7 @@
             var cat = CATALOG[city];
             if (!cat) return;
             cat.items.forEach(function (it) {
-                if (text.indexOf(it.name) >= 0 && (!best || it.name.length > best.name.length)) best = it;
+                if (poiHitInText(text, it.name) && (!best || it.name.length > best.name.length)) best = it;
             });
         });
         return best;
@@ -1802,7 +1802,7 @@
         var matches = [];
         Object.keys(CATALOG).forEach(function (city) {
             (CATALOG[city].items || []).forEach(function (it) {
-                if (findTextHit(text, it.name)) matches.push({ poi: it.name, city: city, len: it.name.length });
+                if (poiHitInText(text, it.name)) matches.push({ poi: it.name, city: city, len: it.name.length });
             });
         });
         // 长名称优先（"玉龙雪山冰川公园" 优先于 "玉龙雪山" 优先于 "雪山"）
@@ -2320,6 +2320,18 @@
         return { reply: reply, actions: actions };
     }
 
+    /* 景点命中判断：精确命中后，名字紧跟 区/县/市/镇/路/街/巷 的，视为本地辖区或街巷，不算外地景点（如“鼓楼区”不匹配大同鼓楼） */
+    function poiHitInText(text, name) {
+        text = String(text || '').toLowerCase(); name = String(name || '').toLowerCase();
+        var idx = text.indexOf(name);
+        if (idx >= 0) {
+            var after = text.charAt(idx + name.length);
+            if (/[区县市镇路街巷]/.test(after)) return false;
+            return true;
+        }
+        var core = name.replace(/景区|风景区|公园|遗址|博物馆|纪念馆|广场|步行街|古村|古镇$/g, '');
+        return core.length >= 2 && text.indexOf(core) >= 0;
+    }
     function findTextHit(text, name) {
         text = text.toLowerCase(); name = String(name).toLowerCase();
         if (text.indexOf(name) >= 0) return true;
@@ -2652,7 +2664,9 @@
             '{"reply":"给用户看的中文回复，可用<br>换行","actions":[],"cards":[{"type":"flight|train|hotel|food","title":"标题","meta":"说明","price":"¥xxx","link":"https://...","linkText":"携程查价"}]}',
             'actions 可选：addCity{city}、removeCity{city}、addPoi{city,poi}、removePoi{city,poi}、replacePoi{city,poi}、setDays{days}、setPace{pace:relaxed|normal|packed}、setHotelTier{tier:budget|comfort|luxury}、setTransport{value:auto|train|flight}、setBudget{amount}、startCity{city}、movePoiTo{city,poi,day}、addByPref{pref:nature|history|food|family|photo}、dropPaid、refreshPois、loadLoop{id}、clear。',
             '需要用户可以点选航班/高铁/酒店/美食时，用 cards 返回 2-6 张卡，链接使用携程搜索页。',
-            '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答直接回答，不要硬塞 action。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。'
+            '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答直接回答，不要硬塞 action。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。',
+            '用户指定了某城市下辖区/片区（如“XX区”“XX县”“XX路”“XX街”）时，围绕该片区内真实点位安排，不要拿主城其他片区的经典大景点凑数；辖区名、街巷名不要当成另一座外地城市或跨城景点，也不要据此安排往返机票/高铁。',
+            '站点目录里没有的小众城市或县域，你可以基于自身通用旅行知识直接回答与规划，景点用真实知名地，并在回复里注明“本站未收录该目的地，供参考，出行前请再核对”；不要编造票价、开放时间、班次。'
         ].join('\n');
     }
 
@@ -2820,12 +2834,15 @@
                 var plan = buildPlan();
                 var fbLocal = null;
                 if (!plan || !state.cities.length || aligned) {
-                    fbLocal = localReply(text);
-                    if (fbLocal.actions && fbLocal.actions.length) {
-                        var chLocal = applyActions(fbLocal.actions);
-                        if (chLocal) changedAi = changedAi ? changedAi + '；' + chLocal : chLocal;
+                    /* 本地目录识别不出任何城市（未收录的小众目的地/县域）时，不用内置引擎凑假路书，保留 AI 的文字建议 */
+                    if (state.cities.length) {
+                        fbLocal = localReply(text);
+                        if (fbLocal.actions && fbLocal.actions.length) {
+                            var chLocal = applyActions(fbLocal.actions);
+                            if (chLocal) changedAi = changedAi ? changedAi + '；' + chLocal : chLocal;
+                        }
+                        plan = buildPlan();
                     }
-                    plan = buildPlan();
                 }
 
                 /* 关键修复：AI 的 actions 通常准确（有 prompt 约束），但 reply 文字容易瞎编。
