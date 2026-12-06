@@ -429,6 +429,7 @@
         budget: 0,          // 人均预算上限，0 = 不限
         loop: null,         // 当前环线 {id,name}
         baseCity: null,     // 旅居大本营城市（中途外出当日往返，不换酒店）
+        district: null,     // 用户指定的城市下辖区/片区（如栖霞区）
         dayTrips: [],       // 中途外出 [{city, poi}]，大本营之外的单点往返
         plan: null,
         msgs: [],
@@ -655,7 +656,7 @@
         // 严格遵循客户勾选：已勾选的景点全部进入行程/地图，未勾选一律不自动补入；
         // 仅当一城一个都没勾选时，才按偏好兜底一批，避免出现空行程。
         cities.forEach(function (c) {
-            if (!picks[c].length) {
+            if (!picks[c].length && !state.district) {
                 var need = preAlloc[c] * capPerDay();
                 picks[c] = autoPickCity(c, Math.min(Math.max(2, need), CATALOG[c].items.length));
             }
@@ -698,7 +699,9 @@
             var have = picks[c];
             var rest = CATALOG[c].items.filter(function (i) { return have.indexOf(i.name) < 0; });
             rest.sort(function (a, b) { return (prefScore(b) * 10 - b.idx) - (prefScore(a) * 10 - a.idx); });
-            while (have.length < need && rest.length) have.push(rest.shift().name);
+            if (!state.district) {
+                while (have.length < need && rest.length) have.push(rest.shift().name);
+            }
         });
 
         var daysList = [];
@@ -1772,6 +1775,20 @@
         return null;
     }
 
+    var KNOWN_DISTRICTS = ['玄武区','秦淮区','建邺区','鼓楼区','栖霞区','雨花台区','江宁区','浦口区','六合区','溧水区','高淳区',
+        '朝阳区','海淀区','东城区','西城区','丰台区','石景山区','通州区','浦东新区','黄浦区','徐汇区','长宁区','静安区','普陀区'];
+    function detectDistrict(text) {
+        if (!text) return null;
+        for (var di = 0; di < KNOWN_DISTRICTS.length; di++) {
+            if (text.indexOf(KNOWN_DISTRICTS[di]) >= 0) return KNOWN_DISTRICTS[di];
+        }
+        var ms = String(text).match(/[一-龥]{2}(?:区|县)/g);
+        if (!ms || !ms.length) return null;
+        var d = ms[ms.length - 1];
+        if (/^(市区|城区|郊区|地区|新区|园区)$/.test(d)) return null;
+        return d;
+    }
+
     function dayNoFrom(text) {
         var m = text.match(/第\s*([一二三四五六七八九十\d]+)\s*天/);
         if (!m) return 0;
@@ -1826,7 +1843,7 @@
             if (cities.indexOf(p.city) < 0 && cities.length < 4) cities.push(p.city);
         });
         var days = extractDays(text);
-        return { cities: cities.slice(0, 4), days: days, pois: pois };
+        return { cities: cities.slice(0, 4), days: days, pois: pois, district: detectDistrict(text) };
     }
 
     /* 识别「旅居大本营 + 中途外出单点往返」语义：
@@ -1867,6 +1884,7 @@
                 }
             });
             if (intent.days) state.days = clamp(intent.days, 1, 20);
+            state.district = null;
             return true;
         }
 
@@ -1894,6 +1912,7 @@
             if (!state.picks[c].length && CATALOG[c]) state.picks[c] = autoPickCity(c, 4);
         });
         if (intent.days) state.days = clamp(intent.days, 1, 20);
+        state.district = intent.district || null;
         return true;
     }
 
@@ -2657,6 +2676,7 @@
             '只要和旅行相关的问题都主动、详细地回答：目的地推荐与对比、几日游路线规划、景点玩法、季节天气与穿搭、签证出入境、交通（飞机/高铁/包车/自驾/市内）、美食餐厅、住宿档次与地段、预算花费、行程节奏优化、避坑提醒、亲子/情侣/独行/银发等不同人群建议、行前准备。不要把问题轻易推回给用户，先给出你的建议。',
             '当前行程 JSON：' + JSON.stringify(compact || {}),
             '偏好：住宿=' + (state.hotelTier || 'comfort') + '，城际偏好=' + (state.transport || 'auto') + '，人均预算=' + (state.budget || '不限'),
+            '用户指定片区：' + (state.district || '无') + '；若为具体区/县，行程优先围绕该片区内真实点位安排，不要排主城其他片区的经典大景点。',
             '可加入的候选景点（按城市）：' + JSON.stringify(candidates),
             '可选城市（全国及全球主要城市）：' + Object.keys(CATALOG).join('、'),
             '现成环线：' + (window.LOOP_ROUTES || []).map(function (l) { return l.id + '=' + l.name; }).join('；'),
@@ -2848,10 +2868,12 @@
                 /* 关键修复：AI 的 actions 通常准确（有 prompt 约束），但 reply 文字容易瞎编。
                    只要本地基于真实 state 建成了行程，就改用本地 buildPlan + summarizePlan
                    重新渲染 100% 准确的完整回复，不管 AI 之前有没有编城市名 */
+                var hasDistrict = !!state.district;
                 var useLocalRerender = !!changedAi || !!plan;
                 var aiCards = null;
 
-                if (plan) {
+                /* 指定了片区时，本地目录没有该片区档案，不用规则引擎的主城经典点覆盖 AI 回复，保留 DeepSeek 给的本区建议 */
+                if (plan && !hasDistrict) {
                     var full = summarizePlan(plan, text);
                     reply = full.reply;
                     aiCards = full.cards;
