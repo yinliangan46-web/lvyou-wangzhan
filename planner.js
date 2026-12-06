@@ -1860,7 +1860,8 @@
 
     function needsClarification(text) {
         if (!classifyRequest(text).plan) return false;
-        if (cityListInText(text).length) return false;
+        var _start = startCityInText(text);
+        if (cityListInText(text).some(function (c) { return c !== _start; })) return false;
         if (detectDistrict(text)) return false;
         var loops = window.LOOP_ROUTES || [];
         for (var li = 0; li < loops.length; li++) {
@@ -1881,6 +1882,12 @@
         if (s.indexOf('十') === 0) return 10 + (map[s[1]] || 0);
         if (s.length === 3 && s[1] === '十') return (map[s[0]] || 0) * 10 + (map[s[2]] || 0);
         return 0;
+    }
+
+    /* 识别「从 X 出发 / 自 X 出发 / 由 X 出发」里的出发地：它不是目的地，不能当城市排进行程 */
+    function startCityInText(text) {
+        var m = String(text || '').match(/(?:从|自|由)\s*([\u4e00-\u9fa5A-Za-z]{2,8})\s*出发/);
+        return m ? m[1] : '';
     }
 
     function cityListInText(text) {
@@ -1918,7 +1925,8 @@
     /* 从原话抽取确定性意图：目的地城市 / 天数 / 跨城景点。
        不依赖 AI 返回，用来在大模型漏给动作、城市名对不上时强制对齐到原话。 */
     function parseIntent(text) {
-        var cities = cityListInText(text);
+        var start = startCityInText(text);
+        var cities = cityListInText(text).filter(function (c) { return c !== start; });
         var pois = findAllPoisInText(text);
         // 跨城景点所属城市一并纳入目的地（如"大理 + 玉龙雪山"→大理 + 丽江）
         pois.forEach(function (p) {
@@ -1933,7 +1941,8 @@
        另一座城市（如"玉龙雪山"→丽江）。此时丽江不是独立行程段，而是从大理
        当日往返的一日外出；多城串联（原话直接说"大理 丽江"）不触发本模式。 */
     function detectBaseTrip(text) {
-        var main = cityListInText(text);
+        var start = startCityInText(text);
+        var main = cityListInText(text).filter(function (c) { return c !== start; });
         var pois = findAllPoisInText(text);
         var out = pois.filter(function (p) { return main.indexOf(p.city) < 0; });
         if (main.length === 1 && out.length >= 1) {
@@ -3087,7 +3096,14 @@
                 // 成功路径不保留任何异常/超时警告条（防止历史串入或模型误带）
                 reply = String(reply || '').replace(/<div[^>]*>⚠️[^<]*<\/div>\s*/g, '');
                 var hasDistrict = !!state.district;
-                var keepAi = hasDistrict || freeForm || needClarify;
+                // 承接补充轮：本轮只补出发地/人数/住宿等要素，没点新目的地，且上文已聊过目的地，
+                // 此时保留 AI 对上下文的理解，不用本地规则拿出发地凑一趟错路书覆盖。
+                var _intent = parseIntent(text);
+                var loops = window.LOOP_ROUTES || [];
+                var noNewDest = !_intent.cities.length && !detectDistrict(text) &&
+                    !loops.some(function (l) { return text.indexOf(l.name) >= 0 || text.indexOf(l.id) >= 0; });
+                var followupSupplement = noNewDest && historyHasDestination();
+                var keepAi = hasDistrict || freeForm || needClarify || followupSupplement;
                 var useLocalRerender = !!changedAi || !!plan;
                 var aiCards = null;
 
