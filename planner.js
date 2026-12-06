@@ -2943,11 +2943,14 @@
                 // CORS 代理转发后，浏览器不再收到原始响应的 Content-Type
                 // 保留 headers（包括 Authorization），corsproxy.io 会原样转发
             }
+            var ctrl = ('AbortController' in window) ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
             var opts = {
                 method: 'POST',
                 headers: headers,
                 credentials: 'omit',
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
+                signal: ctrl ? ctrl.signal : undefined
             };
             return fetch(fetchUrl, opts).then(function (r) {
                 if (!r.ok) {
@@ -2978,7 +2981,7 @@
                 if (start < 0 || end < 0) return { reply: content };
                 try { return JSON.parse(content.slice(start, end + 1)); }
                 catch (e) { return { reply: content }; }
-            });
+            }).finally(function () { if (timer) clearTimeout(timer); });
         }
 
         if (isSite) {
@@ -3125,18 +3128,20 @@
             } catch (e) {
                 state.msgs.pop();
                 var hint = '<div style="margin-top:6px;font-size:.74rem;color:#f59e0b">⚠️ ' + esc(formatCallError(e)) + '</div>';
+                var rawMsg = (e && (e.message || String(e))) || '';
+                var diag = rawMsg ? '<div style="margin-top:4px;font-size:.68rem;color:#cbd5e1">诊断信息：' + esc(rawMsg.slice(0, 120)) + '</div>' : '';
                 if (!classifyRequest(text).plan) {
                     // 自由问答类：AI 不可用时不套本地路书，只给提示
                     state.plan = null;
                     renderAll();
                     saveLocal();
-                    pushMsg('ai', 'AI 服务暂时没连上，稍后再问一次吧。' + hint, null, null, null);
+                    pushMsg('ai', 'AI 服务暂时没连上，稍后再问一次吧。' + hint + diag, null, null, null);
                 } else if (needsClarification(text)) {
                     // 规划请求缺目的地/天数：不套空路书，先澄清
                     state.plan = null;
                     renderAll();
                     saveLocal();
-                    pushMsg('ai', '你想去哪里玩、计划玩几天？告诉我目的地（城市/片区/环线）和天数，我再给你排方案。' + hint, null, null, null);
+                    pushMsg('ai', '你想去哪里玩、计划玩几天？告诉我目的地（城市/片区/环线）和天数，我再给你排方案。' + hint + diag, null, null, null);
                 } else {
                     var fb = localReply(text);
                     var ch = applyActions(fb.actions);
@@ -3148,7 +3153,7 @@
                     saveLocal();
                     var snapFb = planSnapshot(state.plan);
                     pushMsg('ai', (fb.reply || '已按你的要求更新行程。') +
-                        (ch ? '<div style="margin-top:6px;font-size:.76rem;color:#94a3b8">已执行：' + esc(ch) + '</div>' : '') + hint, null, fb.cards, snapFb);
+                        (ch ? '<div style="margin-top:6px;font-size:.76rem;color:#94a3b8">已执行：' + esc(ch) + '</div>' : '') + hint + diag, null, fb.cards, snapFb);
                 }
             } finally {
                 state.busy = false;
