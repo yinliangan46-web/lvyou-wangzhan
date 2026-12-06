@@ -692,6 +692,7 @@
         "岳麓山": "images/poi/72a6dee0a9.jpg",
         "太平老街": "images/poi/9d9f0ec703.jpg",
         "湖南博物院": "images/poi/eba7a433f9.jpg",
+        "湖南省博物馆": "images/poi/eba7a433f9.jpg",
         "超级文和友": "images/poi/7ffdcb43cf.jpg",
         "故宫博物院": "images/poi/ac81b099a9.jpg",
         "南京博物院": "images/poi/3041e2b55cf5.jpg",

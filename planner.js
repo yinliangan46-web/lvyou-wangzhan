@@ -438,7 +438,8 @@
         siteAiState: 'unknown',   // unknown | ready | noKey | offline
         map: null,
         msgMaps: [],
-        busy: false
+        busy: false,
+        userSetDays: false     // 用户本轮是否明确指定了天数；指定后不再自动放宽天数
     };
 
     /* ==================== 行程引擎 ==================== */
@@ -666,7 +667,7 @@
         var totalSel = cities.reduce(function (s, c) { return s + picks[c].length; }, 0);
         var minDays = Math.ceil(totalSel / capPerDay());
         var autoExtended = false;
-        if (minDays > nDays) {
+        if (!state.userSetDays && minDays > nDays) {
             nDays = clamp(minDays, 1, 20);
             state.days = nDays;
             autoExtended = true;
@@ -1974,7 +1975,8 @@
                     state.picks[baseTrip.baseCity].push(p.poi);
                 }
             });
-            if (intent.days) state.days = clamp(intent.days, 1, 20);
+            if (intent.days) { state.days = clamp(intent.days, 1, 20); state.userSetDays = true; }
+            else state.userSetDays = false;
             state.district = null;
             return true;
         }
@@ -1989,6 +1991,7 @@
             state.cities = intent.cities.slice();
             state.picks = {};
             state.loop = null;
+            state.userSetDays = false;
             state.cities.forEach(function (c) { state.picks[c] = []; });
         }
         intent.pois.forEach(function (p) {
@@ -1999,10 +2002,12 @@
             if (!state.picks[p.city]) state.picks[p.city] = [];
             if (state.picks[p.city].indexOf(p.poi) < 0) state.picks[p.city].push(p.poi);
         });
+        if (intent.days) { state.days = clamp(intent.days, 1, 20); state.userSetDays = true; }
+        else state.userSetDays = false;
+        var autoN = Math.min(4, Math.max(2, state.days * capPerDay()));
         state.cities.forEach(function (c) {
-            if (!state.picks[c].length && CATALOG[c]) state.picks[c] = autoPickCity(c, 4);
+            if (!state.picks[c].length && CATALOG[c]) state.picks[c] = autoPickCity(c, autoN);
         });
-        if (intent.days) state.days = clamp(intent.days, 1, 20);
         state.district = intent.district || null;
         return true;
     }
@@ -2635,6 +2640,7 @@
                     break;
                 case 'setDays':
                     state.days = clamp(+a.days || state.days, 1, 20);
+                    state.userSetDays = true;
                     notes.push('天数调整为 ' + state.days + ' 天');
                     break;
                 case 'setPace':
