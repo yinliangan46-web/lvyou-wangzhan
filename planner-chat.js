@@ -451,6 +451,20 @@ function siteChat(messages, cb){
   }
   attempt();
 }
+/* 兼容模型换用近义字段名：把“每日行程/行程安排/活动/景点/备注”等别名归一到 days/nodes 结构，避免误判解析失败而回退内置引擎 */
+function normalizeLLM(j){
+  if(!j) return j;
+  if(!j.days){ j.days=j['每日行程']||j['行程']||j.itinerary||[]; }
+  (j.days||[]).forEach(function(g){
+    if(!g.nodes){ g.nodes=g['行程安排']||g['活动列表']||g.pins||[]; }
+    (g.nodes||[]).forEach(function(n){
+      if(!n.n) n.n=n['景点']||n['活动']||n.name||'';
+      if(!n.d) n.d=n['备注']||n['活动']||n.desc||'';
+      if(!n.t) n.t=n['建议游玩时长']||n['门票']||'';
+    });
+  });
+  return j;
+}
 function llmGenerate(name,c,pd,reqDays,cb,fromTune,tuneText,rawText){
   var ctx={
     城市:name, 国家:c.country||'中国', 天数:reqDays, 人数:ans.ppl||2,
@@ -472,7 +486,7 @@ function llmGenerate(name,c,pd,reqDays,cb,fromTune,tuneText,rawText){
     try{
       var t2=text.trim().replace(/^```(json)?\s*/i,'').replace(/```\s*$/,'').trim();
       var m=t2.match(/\{[\s\S]*\}/);
-      var j=JSON.parse(m?m[0]:t2);
+      var j=normalizeLLM(JSON.parse(m?m[0]:t2));
       if(!j.days||!j.days.length)throw new Error('days 为空');
       j.days=j.days.slice(0,reqDays);
       while(j.days.length<reqDays)j.days.push({label:'Day X · 自由深度', nodes:[{n:'自由活动', d:'慢节奏补充一天，逛吃为主。', t:''}]});
@@ -501,8 +515,19 @@ function generate(fromTune, tuneText){
   $('planBox').innerHTML='<div class="plan"><div class="plan-cover"><h2>🤖 '+esc(name)+' · '+reqDays+'天路书生成中…</h2><div class="sub">DeepSeek 规划中，通常 5-15 秒</div></div></div>';
   $('planBox').scrollIntoView({behavior:'smooth'});
   llmGenerate(name,c,pd,reqDays,function(ok,data,err){
-    if(ok)renderPlan(name,c,pd,data,reqDays,'llm');
-    else renderPlan(name,c,pd,ruleData(pd,name,reqDays),reqDays,'rule',err);
+    if(ok){ renderPlan(name,c,pd,data,reqDays,'llm'); return; }
+    /* 片区/未收录目的地：内置规则引擎没有可用素材，禁止拿主城经典点位凑假路书；转 AI 文字建议并提示重试 */
+    var needAI = !!(ans.district) || !(pd.spots&&pd.spots.length);
+    if(!needAI){
+      renderPlan(name,c,pd,ruleData(pd,name,reqDays),reqDays,'rule',err);
+      return;
+    }
+    $('planBox').innerHTML='<div class="plan"><div class="plan-cover"><h2>AI 行程服务暂时没连上</h2><div class="sub">'+esc(String(err||'网络或代理超时'))+'<br>本站没有用内置景点给你凑数，稍等片刻可点「重新生成」。</div></div></div>';
+    var pend=appendBotLoading();
+    freeChat(lastRaw,function(e2,reply){
+      if(e2||!reply){ pend.innerHTML='<div class="q">AI 暂时不可用</div><div>请稍后在输入框重新发一次你的需求。</div>'; return; }
+      pend.innerHTML='<div class="q">旅行顾问 · 文字建议</div><div>'+esc(reply).replace(/&lt;br&gt;/g,'<br>').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>')+'</div>';
+    });
   },fromTune,tuneText,fromTune?tuneText:lastRaw);
 }
 
