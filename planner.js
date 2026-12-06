@@ -1789,6 +1789,16 @@
         return d;
     }
 
+    /* 意图分流：plan=要生成/修改行程（走本地多路书校验）；qa=问答/文案/推荐/讲解（直接由 AI 自由回答，不套路书卡片） */
+    function classifyRequest(text) {
+        var t = String(text || '');
+        var planRe = /(\d+\s*(天|日|晚|夜)|[一二两三四五六七八九十]+\s*(天|日|晚|夜)|行程|路线|线路|环线|自由行|跟团|自驾|航班|高铁|订酒店|住宿安排|交通安排|怎么玩|玩几天|旅游方案|出行方案|定制行程|排个|安排一|规划一下|计划一|生成行程|串几个城)/;
+        var qaRe = /朋友圈|文案|配文|怎么写|发什么|说说|笔记|介绍一下|讲解|值得去吗|好玩吗|好吃吗|怎么去|注意事项|避坑|天气|穿搭|穿什么|门票|开放时间|哪个好|区别|为什么|是什么|历史背景|科普|怎么办|推荐|有什么|必去|值得买|特产|纪念品|感想|感言|攻略怎么|如何写/;
+        if (planRe.test(t)) return { plan: true };
+        if (qaRe.test(t)) return { plan: false };
+        return { plan: true };
+    }
+
     function dayNoFrom(text) {
         var m = text.match(/第\s*([一二三四五六七八九十\d]+)\s*天/);
         if (!m) return 0;
@@ -2684,7 +2694,7 @@
             '{"reply":"给用户看的中文回复，可用<br>换行","actions":[],"cards":[{"type":"flight|train|hotel|food","title":"标题","meta":"说明","price":"¥xxx","link":"https://...","linkText":"携程查价"}]}',
             'actions 可选：addCity{city}、removeCity{city}、addPoi{city,poi}、removePoi{city,poi}、replacePoi{city,poi}、setDays{days}、setPace{pace:relaxed|normal|packed}、setHotelTier{tier:budget|comfort|luxury}、setTransport{value:auto|train|flight}、setBudget{amount}、startCity{city}、movePoiTo{city,poi,day}、addByPref{pref:nature|history|food|family|photo}、dropPaid、refreshPois、loadLoop{id}、clear。',
             '需要用户可以点选航班/高铁/酒店/美食时，用 cards 返回 2-6 张卡，链接使用携程搜索页。',
-            '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答直接回答，不要硬塞 action。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。',
+            '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答、文案/感想撰写、推荐与讲解类问题直接用文字回答，不要返回 actions，也不要返回 cards。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。',
             '用户指定了某城市下辖区/片区（如“XX区”“XX县”“XX路”“XX街”）时，围绕该片区内真实点位安排，不要拿主城其他片区的经典大景点凑数；辖区名、街巷名不要当成另一座外地城市或跨城景点，也不要据此安排往返机票/高铁。',
             '站点目录里没有的小众城市或县域，你可以基于自身通用旅行知识直接回答与规划，景点用真实知名地，并在回复里注明“本站未收录该目的地，供参考，出行前请再核对”；不要编造票价、开放时间、班次。'
         ].join('\n');
@@ -2844,24 +2854,32 @@
                 var reply = (res && res.reply) ? sanitizeAi(res.reply) : '';
                 var acts = Array.isArray(res && res.actions) ? res.actions.slice(0, 8) : [];
                 var changedAi = applyActions(acts);
-                // 原话明确点名了新目的地 / 天数 / 跨城景点时，强制对齐到原话，
-                // 避免 AI 漏给城市动作后沿用了上一趟残留的城市。
-                var aligned = reconcileWithIntent(text);
+                // 意图分流：问答/文案/推荐/讲解类（freeForm）直接由 AI 自由回答，不走本地行程引擎；
+                // 只有要生成/修改行程时，才对齐原话、排本地多路书并做准确性校验。
+                var reqClass = classifyRequest(text);
+                var freeForm = !reqClass.plan;
 
-                // 兜底：AI 没给出可落地的 actions（漏给、城市/景点名对不上）时，
-                // 用本地自然语言引擎从原话里提取城市 / 天数 / 景点，确保行程能真正排出来，
-                // 这样消息里的线路节点清单和地图才会出现。
-                var plan = buildPlan();
+                var aligned = false;
+                var plan = null;
                 var fbLocal = null;
-                if (!plan || !state.cities.length || aligned) {
-                    /* 本地目录识别不出任何城市（未收录的小众目的地/县域）时，不用内置引擎凑假路书，保留 AI 的文字建议 */
-                    if (state.cities.length) {
-                        fbLocal = localReply(text);
-                        if (fbLocal.actions && fbLocal.actions.length) {
-                            var chLocal = applyActions(fbLocal.actions);
-                            if (chLocal) changedAi = changedAi ? changedAi + '；' + chLocal : chLocal;
+                if (!freeForm) {
+                    // 原话明确点名了新目的地 / 天数 / 跨城景点时，强制对齐到原话，
+                    // 避免 AI 漏给城市动作后沿用了上一趟残留的城市。
+                    aligned = reconcileWithIntent(text);
+
+                    // 兜底：AI 没给出可落地的 actions（漏给、城市/景点名对不上）时，
+                    // 用本地自然语言引擎从原话里提取城市 / 天数 / 景点，确保行程能真正排出来。
+                    plan = buildPlan();
+                    if (!plan || !state.cities.length || aligned) {
+                        /* 本地目录识别不出任何城市（未收录的小众目的地/县域）时，不用内置引擎凑假路书，保留 AI 的文字建议 */
+                        if (state.cities.length) {
+                            fbLocal = localReply(text);
+                            if (fbLocal.actions && fbLocal.actions.length) {
+                                var chLocal = applyActions(fbLocal.actions);
+                                if (chLocal) changedAi = changedAi ? changedAi + '；' + chLocal : chLocal;
+                            }
+                            plan = buildPlan();
                         }
-                        plan = buildPlan();
                     }
                 }
 
@@ -2869,20 +2887,21 @@
                    只要本地基于真实 state 建成了行程，就改用本地 buildPlan + summarizePlan
                    重新渲染 100% 准确的完整回复，不管 AI 之前有没有编城市名 */
                 var hasDistrict = !!state.district;
+                var keepAi = hasDistrict || freeForm;
                 var useLocalRerender = !!changedAi || !!plan;
                 var aiCards = null;
 
-                /* 指定了片区时，本地目录没有该片区档案，不用规则引擎的主城经典点覆盖 AI 回复，保留 DeepSeek 给的本区建议 */
-                if (plan && !hasDistrict) {
+                /* 片区问答或自由问答：不用规则引擎的主城经典点覆盖 AI 回复，保留 DeepSeek 给的文字建议 */
+                if (plan && !keepAi) {
                     var full = summarizePlan(plan, text);
                     reply = full.reply;
                     aiCards = full.cards;
                 } else if (!reply) {
                     reply = '已按你的要求更新行程。';
                 }
-                if (!hasDistrict && !aiCards && Array.isArray(res && res.cards)) aiCards = res.cards.slice(0, 8);
-                // 指定片区时：本地目录无该区档案，下方本地规则路书（主城经典点时间轴/地图/美食卡）全部不挂，只保留 AI 本区文字建议
-                if (hasDistrict) {
+                if (!keepAi && !aiCards && Array.isArray(res && res.cards)) aiCards = res.cards.slice(0, 8);
+                // 片区/自由问答：下方本地规则路书（经典点时间轴/地图/美食卡）全部不挂，只保留 AI 文字建议
+                if (keepAi) {
                     state.plan = null;
                     aiCards = null;
                 } else {
@@ -2895,24 +2914,40 @@
                 pushMsg('ai', reply + (changedAi && !useLocalRerender ? '<div style="margin-top:6px;font-size:.76rem;color:#94a3b8">已执行：' + esc(changedAi) + '</div>' : ''), null, aiCards, snap);
             } catch (e) {
                 state.msgs.pop();
-                var fb = localReply(text);
-                var ch = applyActions(fb.actions);
-                reconcileWithIntent(text);
                 var hint = '<div style="margin-top:6px;font-size:.74rem;color:#f59e0b">⚠️ ' + esc(formatCallError(e)) + '</div>';
-                // AI 挂了走 localReply，一样要重渲染
-                state.plan = buildPlan();
-                renderAll();
-                if (state.plan) renderResult();
-                saveLocal();
-                var snapFb = planSnapshot(state.plan);
-                pushMsg('ai', (fb.reply || '已按你的要求更新行程。') +
-                    (ch ? '<div style="margin-top:6px;font-size:.76rem;color:#94a3b8">已执行：' + esc(ch) + '</div>' : '') + hint, null, fb.cards, snapFb);
+                if (!classifyRequest(text).plan) {
+                    // 自由问答类：AI 不可用时不套本地路书，只给提示
+                    state.plan = null;
+                    renderAll();
+                    saveLocal();
+                    pushMsg('ai', 'AI 服务暂时没连上，稍后再问一次吧。' + hint, null, null, null);
+                } else {
+                    var fb = localReply(text);
+                    var ch = applyActions(fb.actions);
+                    reconcileWithIntent(text);
+                    // AI 挂了走 localReply，一样要重渲染
+                    state.plan = buildPlan();
+                    renderAll();
+                    if (state.plan) renderResult();
+                    saveLocal();
+                    var snapFb = planSnapshot(state.plan);
+                    pushMsg('ai', (fb.reply || '已按你的要求更新行程。') +
+                        (ch ? '<div style="margin-top:6px;font-size:.76rem;color:#94a3b8">已执行：' + esc(ch) + '</div>' : '') + hint, null, fb.cards, snapFb);
+                }
             } finally {
                 state.busy = false;
             }
         } else {
             setTimeout(function () {
                 state.msgs.pop();
+                if (!classifyRequest(text).plan) {
+                    state.plan = null;
+                    renderAll();
+                    saveLocal();
+                    pushMsg('ai', '当前未接入 AI 服务，问答/文案类问题暂无法回答；接入后可直接提问。', null, null, null);
+                    state.busy = false;
+                    return;
+                }
                 var fb = localReply(text);
                 var changed = applyActions(fb.actions);
                 reconcileWithIntent(text);
