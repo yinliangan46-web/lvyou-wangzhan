@@ -2736,6 +2736,7 @@
             '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答、文案/感想撰写、推荐与讲解类问题直接用文字回答，不要返回 actions，也不要返回 cards。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。',
             '用户指定了某城市下辖区/片区（如“XX区”“XX县”“XX路”“XX街”）时，围绕该片区内真实点位安排，不要拿主城其他片区的经典大景点凑数；辖区名、街巷名不要当成另一座外地城市或跨城景点，也不要据此安排往返机票/高铁。',
             '生成行程前先自检需求要素：目的地、天数是必备项，人群/偏好/预算是可选项。缺少目的地或天数时，先用一两句反问用户想去哪里、玩几天（必要时问同行人或偏好），不要直接编造行程；要素齐全后再给完整方案。',
+            '承接上文时优先沿用前面聊到的目的地、景点和天数；用户只说“排一下/就按这个来”这类承接话时，不要重新反问已经说过的信息，直接据此出方案。',
             '站点目录里没有的小众城市或县域，你可以基于自身通用旅行知识直接回答与规划，景点用真实知名地，并在回复里注明“本站未收录该目的地，供参考，出行前请再核对”；不要编造票价、开放时间、班次。'
         ].join('\n');
     }
@@ -2816,7 +2817,27 @@
         try { return tool.run(tc.args || {}); } catch (e) { return '工具执行失败：' + e.message; }
     }
 
-    function callAI(userText, extraMsgs) {
+    function stripTags(html) {
+        return String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    /* 取最近几轮对话作为上下文，供模型承接上文话题（如上文提过目的地，用户回“排一下”时不再反问去哪） */
+    function buildHistory() {
+        var hist = [];
+        var msgs = state.msgs || [];
+        for (var i = 0; i < msgs.length; i++) {
+            var m = msgs[i];
+            if (!m || m.typing) continue;
+            var txt = stripTags(m.text);
+            if (!txt) continue;
+            if (m.role === 'user') hist.push({ role: 'user', content: txt });
+            else if (m.role === 'ai') hist.push({ role: 'assistant', content: txt });
+        }
+        if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
+        return hist.slice(-6);
+    }
+
+    function callAI(userText, historyMsgs, toolExtra) {
         var cfg = state.aiCfg || {};
         var extNoKey = cfg.provider && cfg.provider !== 'site' && cfg.provider !== 'builtin' && !String(cfg.key || '').trim();
         if (extNoKey) cfg = { provider: 'site', endpoint: SITE_API, model: 'auto', key: '' }; // 无 Key 的外部旧配置，回退站点代理
@@ -2832,9 +2853,10 @@
             provider: isSite ? 'auto' : undefined,
             temperature: 0.3,
             messages: [
-                { role: 'system', content: buildSystemPrompt() },
+                { role: 'system', content: buildSystemPrompt() }
+            ].concat(historyMsgs || []).concat([
                 { role: 'user', content: userText }
-            ].concat(extraMsgs || [])
+            ]).concat(toolExtra || [])
         };
 
         /* 真正发请求：一次直连 + CORS 失败时自动代理重试（仅对非 site 外部 API） */
@@ -2931,7 +2953,7 @@
 
         if (useAi) {
             try {
-                var res = await callAI(text);
+                var res = await callAI(text, buildHistory());
                 // L3 工具调用闭环：模型返回 toolCalls 时先执行本地工具，结果回灌后二次生成最终方案（一轮闭环，不再递归）
                 var tcRaw = res && (res.toolCalls || res.tool_calls || res.toolcalls);
                 var toolCalls = Array.isArray(tcRaw) ? tcRaw.slice(0, 4) : [];
@@ -2939,7 +2961,7 @@
                     var observations = toolCalls.map(function (tc) {
                         return '【工具 ' + tc.tool + '】参数：' + JSON.stringify(tc.args || {}) + '；结果：' + runToolCall(tc);
                     });
-                    var second = await callAI(text, [
+                    var second = await callAI(text, buildHistory(), [
                         { role: 'assistant', content: JSON.stringify({ toolCalls: toolCalls }) },
                         { role: 'tool', content: observations.join('\n') }
                     ]);
