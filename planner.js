@@ -2383,6 +2383,32 @@
 
     /* 把完整 plan 渲染成一段给用户看的文字 + 携程卡片
        text: 用户原始问题，用来挑回答里要不要写酒店/交通/门票 */
+    /* 第三阶：交付前自检——点位真实性、每日节奏、预算超支，返回问题项供提示 */
+    function selfCheck(plan) {
+        var issues = [];
+        if (!plan || !plan.daysList || !plan.daysList.length) {
+            issues.push({ level: 'warn', text: '行程还没安排景点，可以先选城市或搜景点勾选。' });
+            return issues;
+        }
+        plan.daysList.forEach(function (d) {
+            var cat = CATALOG[d.city];
+            (d.pois || []).forEach(function (p) {
+                var inLib = cat && cat.items.some(function (it) { return it.name === p.name; });
+                if (!inLib) issues.push({ level: 'info', text: '「' + p.name + '」不在站点景点库，出行前请再核对开放信息。' });
+            });
+        });
+        var cap = capPerDay();
+        plan.daysList.forEach(function (d) {
+            if ((d.pois || []).length > cap) {
+                issues.push({ level: 'warn', text: d.city + '当天排了 ' + d.pois.length + ' 个景点，节奏偏赶，可加天数或减点。' });
+            }
+        });
+        if (state.budget > 0 && plan.totals && plan.totals.total > state.budget) {
+            issues.push({ level: 'warn', text: '人均预估 ¥' + num(plan.totals.total) + ' 已超预算 ¥' + num(state.budget) + '，可降住宿档次或减少景点。' });
+        }
+        return issues;
+    }
+
     function summarizePlan(plan, text) {
         var wantsHotel = /酒店|住|住宿|民宿/.test(text);
         var wantsTransport = /交通|怎么去|高铁|飞机|自驾|汽车/.test(text);
@@ -2970,6 +2996,14 @@
                     reply = needClarify
                         ? '你想去哪里玩、计划玩几天？告诉我目的地（城市/片区/环线）和天数，必要时说说同行人或偏好，我再给你排方案。'
                         : '已按你的要求更新行程。';
+                }
+                // 第三阶：交付前自检，问题项明确列出并给调整建议（仅规划路书场景）
+                var checkIssues = (plan && !keepAi) ? selfCheck(plan) : [];
+                if (checkIssues.length) {
+                    var checkHtml = '<div class="pl-selfcheck">' + checkIssues.map(function (it) {
+                        return '<div class="pl-selfcheck-' + it.level + '">· ' + esc(it.text) + '</div>';
+                    }).join('') + '</div>';
+                    reply = reply + checkHtml;
                 }
                 if (!keepAi && !aiCards && Array.isArray(res && res.cards)) aiCards = res.cards.slice(0, 8);
                 // 片区/自由问答：下方本地规则路书（经典点时间轴/地图/美食卡）全部不挂，只保留 AI 文字建议

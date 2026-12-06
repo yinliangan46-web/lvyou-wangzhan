@@ -926,3 +926,8 @@
   .po-track { overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .po-day { min-width: 96px; }
 }
+
+/* 第三阶：交付自检提示条 */
+.pl-selfcheck { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f6f8fc; font-size: .82rem; line-height: 1.7; }
+.pl-selfcheck-info { color: #64748b; }
+.pl-selfcheck-warn { color: #b45309; }
