@@ -2014,7 +2014,9 @@
         var catCities = Object.keys(CATALOG);
         var poiSel = findPoiInText(text, selected);
         var poiAny = poiSel || findPoiInText(text, catCities);
+        var startCity = startCityInText(text);
         var city = findCityInText(text);
+        if (city === startCity) city = null;
         var nDay = dayNoFrom(text);
 
         /* ---- 问候 / 闲聊 ---- */
@@ -2365,7 +2367,7 @@
         if (!actions.length && !reply) {
             // —— 复合自由查询（带地点 + 天数 + 规划/路线/酒店/交通意图）
             //  例："大理旅居七天，期间要去玉龙雪山，你给我规划详细的路线以及酒店交通"
-            var citiesIn = cityListInText(text);
+            var citiesIn = cityListInText(text).filter(function (c) { return c !== startCity; });
             // 天数：同时匹配"5天"/"5日"/"五日"/"七天"/"十晚"（中文+阿拉伯）
             var dayNum = extractDays(text);
             var wantFullPlan = /规划|规划一下|规划一下路线|帮我规划|安排|行程|路线|攻略|怎么玩/.test(text) ||
@@ -3102,7 +3104,8 @@
                 var loops = window.LOOP_ROUTES || [];
                 var noNewDest = !_intent.cities.length && !detectDistrict(text) &&
                     !loops.some(function (l) { return text.indexOf(l.name) >= 0 || text.indexOf(l.id) >= 0; });
-                var followupSupplement = noNewDest && historyHasDestination();
+                var mentionsPoi = findAllPoisInText(text).length > 0;
+                var followupSupplement = noNewDest && !needClarify && (historyHasDestination() || mentionsPoi);
                 var keepAi = hasDistrict || freeForm || needClarify || followupSupplement;
                 var useLocalRerender = !!changedAi || !!plan;
                 var aiCards = null;
