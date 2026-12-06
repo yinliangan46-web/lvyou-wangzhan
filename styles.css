@@ -3203,19 +3203,7 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 .sp2-img .sp2-go{color:#f0d9a8}
 @media(max-width:420px){.sp2-t{font-size:17px}.sp2-side{padding:16px 13px}.sp2-n{font-size:11px}}
 
-/* ===== 首页动态化：Hero 轮播 / 卡片入场 / 悬停缩放（20261206u） ===== */
-/* Hero 背景层：交叉淡入淡出 */
-.hero-bg-layer {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    opacity: 0;
-    transition: opacity 1.4s ease;
-    will-change: opacity;
-}
-.hero-bg-layer.active { opacity: 1; }
-
+/* ===== 首页动态化：卡片入场 / 悬停缩放（20261206u） ===== */
 /* 未覆盖卡片的滚动入场（dest-card 已有独立 observer，不在此列） */
 .reveal {
     opacity: 0;
@@ -3242,7 +3230,6 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
 
 /* 尊重系统「减少动态效果」偏好：关闭动画与轮播 */
 @media (prefers-reduced-motion: reduce) {
-    .hero-bg, .hero-bg-layer { animation: none !important; transition: none !important; }
     .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     .dest-card, .feature-card, .tour-card { opacity: 1 !important; transform: none !important; }
     *, *::before, *::after {
