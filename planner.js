@@ -1800,6 +1800,24 @@
     }
 
     /* L3 自主规划：规划请求若连目的地都没给（城市/片区/环线都没命中），不硬排，先主动追问澄清 */
+    /* 拼接历史对话文本，用于判断上文是否已经聊过目的地（承接话“排一下”不再重复反问） */
+    function historyContextText() {
+        return (state.msgs || []).filter(function (m) { return m && !m.typing && m.text; })
+            .map(function (m) { return stripTags(m.text); }).join(' ');
+    }
+
+    function historyHasDestination() {
+        var t = historyContextText();
+        if (!t) return false;
+        if (cityListInText(t).length) return true;
+        if (detectDistrict(t)) return true;
+        var loops = window.LOOP_ROUTES || [];
+        for (var li = 0; li < loops.length; li++) {
+            if (t.indexOf(loops[li].name) >= 0 || t.indexOf(loops[li].id) >= 0) return true;
+        }
+        return false;
+    }
+
     function needsClarification(text) {
         if (!classifyRequest(text).plan) return false;
         if (cityListInText(text).length) return false;
@@ -1808,6 +1826,8 @@
         for (var li = 0; li < loops.length; li++) {
             if (text.indexOf(loops[li].name) >= 0 || text.indexOf(loops[li].id) >= 0) return false;
         }
+        // 上文已经聊过目的地/片区/环线，本轮是承接，不视为缺要素
+        if (historyHasDestination()) return false;
         return true;
     }
 
