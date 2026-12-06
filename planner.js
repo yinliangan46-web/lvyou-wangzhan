@@ -2896,6 +2896,7 @@
         }
         if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
         return hist.slice(-6);
+    }
 
     /* 当前已排行程的现状摘要，供模型在多轮修改时掌握现状（避免不了解现有安排就凭空重排） */
     function planContextText() {
@@ -2906,7 +2907,6 @@
             lines.push('D' + d.dayNo + '（' + d.city + '）：' + (d.pois || []).join('、'));
         });
         return lines.join('；');
-    }
     }
 
     function callAI(userText, historyMsgs, toolExtra) {
@@ -3079,6 +3079,8 @@
                 /* 关键修复：AI 的 actions 通常准确（有 prompt 约束），但 reply 文字容易瞎编。
                    只要本地基于真实 state 建成了行程，就改用本地 buildPlan + summarizePlan
                    重新渲染 100% 准确的完整回复，不管 AI 之前有没有编城市名 */
+                // 成功路径不保留任何异常/超时警告条（防止历史串入或模型误带）
+                reply = String(reply || '').replace(/<div[^>]*>⚠️[^<]*<\/div>\s*/g, '');
                 var hasDistrict = !!state.district;
                 var keepAi = hasDistrict || freeForm || needClarify;
                 var useLocalRerender = !!changedAi || !!plan;
