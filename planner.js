@@ -2966,16 +2966,18 @@
                     });
                 }
                 return r.text().then(function (t) {
-                    // corsproxy.io 会用 text/plain 包裹 JSON，这里处理一下
+                    // corsproxy.io 会用 text/plain 包裹 JSON，这里处理一下；解析失败按纯文本回复兜底
                     try { return JSON.parse(t); }
-                    catch (e3) { throw new Error('AI 返回了非 JSON 内容'); }
+                    catch (e3) { return { reply: String(t || '').trim() }; }
                 });
             }).then(function (j) {
                 var content = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
                 content = content.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
                 var start = content.indexOf('{'), end = content.lastIndexOf('}');
-                if (start < 0 || end < 0) throw new Error('AI 未返回有效 JSON');
-                return JSON.parse(content.slice(start, end + 1));
+                // 模型回纯自然语言（介绍/问答类）时，不强制 JSON，直接作为回复文本返回
+                if (start < 0 || end < 0) return { reply: content };
+                try { return JSON.parse(content.slice(start, end + 1)); }
+                catch (e) { return { reply: content }; }
             });
         }
 
