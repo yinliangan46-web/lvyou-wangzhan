@@ -2880,9 +2880,14 @@
                 } else if (!reply) {
                     reply = '已按你的要求更新行程。';
                 }
-                if (!aiCards && Array.isArray(res && res.cards)) aiCards = res.cards.slice(0, 8);
-                // 强制重渲染：地图 + 行程列表 + 保存
-                state.plan = plan;
+                if (!hasDistrict && !aiCards && Array.isArray(res && res.cards)) aiCards = res.cards.slice(0, 8);
+                // 指定片区时：本地目录无该区档案，下方本地规则路书（主城经典点时间轴/地图/美食卡）全部不挂，只保留 AI 本区文字建议
+                if (hasDistrict) {
+                    state.plan = null;
+                    aiCards = null;
+                } else {
+                    state.plan = plan;
+                }
                 renderAll();
                 if (state.plan) renderResult();
                 saveLocal();
