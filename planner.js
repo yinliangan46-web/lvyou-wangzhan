@@ -2705,6 +2705,7 @@
             '用户可能只是提问（不必改行程），也可能要求生成/修改行程。请只输出一个 JSON 对象，不要 markdown 代码块。格式：',
             '{"reply":"给用户看的中文回复，可用<br>换行","actions":[],"cards":[{"type":"flight|train|hotel|food","title":"标题","meta":"说明","price":"¥xxx","link":"https://...","linkText":"携程查价"}]}',
             'actions 可选：addCity{city}、removeCity{city}、addPoi{city,poi}、removePoi{city,poi}、replacePoi{city,poi}、setDays{days}、setPace{pace:relaxed|normal|packed}、setHotelTier{tier:budget|comfort|luxury}、setTransport{value:auto|train|flight}、setBudget{amount}、startCity{city}、movePoiTo{city,poi,day}、addByPref{pref:nature|history|food|family|photo}、dropPaid、refreshPois、loadLoop{id}、clear。',
+            '可用工具（需要核实城市/景点/环线/美食时优先调用，不要凭空编）：searchCities{q} 查站点城市；searchPois{q} 查站点景点；listLoops{} 列现成环线；cityFoods{city} 查城市代表性美食。需要工具结果时在 JSON 里加 "toolCalls":[{"tool":"工具名","args":{...}}]，前端执行后把结果回灌，你再给最终 reply。',
             '需要用户可以点选航班/高铁/酒店/美食时，用 cards 返回 2-6 张卡，链接使用携程搜索页。',
             '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答、文案/感想撰写、推荐与讲解类问题直接用文字回答，不要返回 actions，也不要返回 cards。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。',
             '用户指定了某城市下辖区/片区（如“XX区”“XX县”“XX路”“XX街”）时，围绕该片区内真实点位安排，不要拿主城其他片区的经典大景点凑数；辖区名、街巷名不要当成另一座外地城市或跨城景点，也不要据此安排往返机票/高铁。',
@@ -2747,7 +2748,49 @@
         return 'AI 调用失败：' + msg;
     }
 
-    function callAI(userText) {
+    /* L3 工具注册表：模型可按需调用的本地站点工具，结果回灌后再生成方案 */
+    var TOOLS = {
+        searchCities: {
+            desc: '按关键词检索站点收录城市，返回城市名',
+            run: function (args) {
+                var hits = searchCities(args && args.q);
+                if (!hits.length) return '未在站点城市库找到「' + (args && args.q) + '」';
+                return hits.slice(0, 10).join('、');
+            }
+        },
+        searchPois: {
+            desc: '按关键词检索站点收录景点，返回景点名与所属城市',
+            run: function (args) {
+                var hits = searchPois(args && args.q);
+                if (!hits.length) return '未在站点景点库找到「' + (args && args.q) + '」';
+                return hits.slice(0, 10).map(function (h) { return h.it.name + '·' + h.it.city; }).join('、');
+            }
+        },
+        listLoops: {
+            desc: '列出站点现成环线方案（如青甘大环线、川西环线）',
+            run: function () {
+                var loops = window.LOOP_ROUTES || [];
+                if (!loops.length) return '站点暂无现成环线';
+                return loops.map(function (l) { return l.id + '=' + l.name; }).join('；');
+            }
+        },
+        cityFoods: {
+            desc: '查询某城市的代表性美食',
+            run: function (args) {
+                var foods = (window.CITY_FOODS || {})[args && args.city];
+                if (!foods || !foods.length) return '站点暂无「' + (args && args.city) + '」美食数据';
+                return foods.slice(0, 8).join('、');
+            }
+        }
+    };
+
+    function runToolCall(tc) {
+        var tool = TOOLS[tc && tc.tool];
+        if (!tool) return '未知工具：' + (tc && tc.tool);
+        try { return tool.run(tc.args || {}); } catch (e) { return '工具执行失败：' + e.message; }
+    }
+
+    function callAI(userText, extraMsgs) {
         var cfg = state.aiCfg || {};
         var extNoKey = cfg.provider && cfg.provider !== 'site' && cfg.provider !== 'builtin' && !String(cfg.key || '').trim();
         if (extNoKey) cfg = { provider: 'site', endpoint: SITE_API, model: 'auto', key: '' }; // 无 Key 的外部旧配置，回退站点代理
@@ -2765,7 +2808,7 @@
             messages: [
                 { role: 'system', content: buildSystemPrompt() },
                 { role: 'user', content: userText }
-            ]
+            ].concat(extraMsgs || [])
         };
 
         /* 真正发请求：一次直连 + CORS 失败时自动代理重试（仅对非 site 外部 API） */
@@ -2863,6 +2906,19 @@
         if (useAi) {
             try {
                 var res = await callAI(text);
+                // L3 工具调用闭环：模型返回 toolCalls 时先执行本地工具，结果回灌后二次生成最终方案（一轮闭环，不再递归）
+                var tcRaw = res && (res.toolCalls || res.tool_calls || res.toolcalls);
+                var toolCalls = Array.isArray(tcRaw) ? tcRaw.slice(0, 4) : [];
+                if (toolCalls.length) {
+                    var observations = toolCalls.map(function (tc) {
+                        return '【工具 ' + tc.tool + '】参数：' + JSON.stringify(tc.args || {}) + '；结果：' + runToolCall(tc);
+                    });
+                    var second = await callAI(text, [
+                        { role: 'assistant', content: JSON.stringify({ toolCalls: toolCalls }) },
+                        { role: 'tool', content: observations.join('\n') }
+                    ]);
+                    if (second && second.reply) res = second;
+                }
                 state.msgs.pop();
                 var reply = (res && res.reply) ? sanitizeAi(res.reply) : '';
                 var acts = Array.isArray(res && res.actions) ? res.actions.slice(0, 8) : [];
