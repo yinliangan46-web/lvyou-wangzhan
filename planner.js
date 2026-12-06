@@ -1799,6 +1799,18 @@
         return { plan: true };
     }
 
+    /* L3 自主规划：规划请求若连目的地都没给（城市/片区/环线都没命中），不硬排，先主动追问澄清 */
+    function needsClarification(text) {
+        if (!classifyRequest(text).plan) return false;
+        if (cityListInText(text).length) return false;
+        if (detectDistrict(text)) return false;
+        var loops = window.LOOP_ROUTES || [];
+        for (var li = 0; li < loops.length; li++) {
+            if (text.indexOf(loops[li].name) >= 0 || text.indexOf(loops[li].id) >= 0) return false;
+        }
+        return true;
+    }
+
     function dayNoFrom(text) {
         var m = text.match(/第\s*([一二三四五六七八九十\d]+)\s*天/);
         if (!m) return 0;
@@ -2696,6 +2708,7 @@
             '需要用户可以点选航班/高铁/酒店/美食时，用 cards 返回 2-6 张卡，链接使用携程搜索页。',
             '改行程时尽量使用候选景点或可选城市中的名字；纯知识问答、文案/感想撰写、推荐与讲解类问题直接用文字回答，不要返回 actions，也不要返回 cards。涉及实时票价、余票、班次、名额时不要编造数字，说明以跳转的携程/12306/景区官方页面为准。回复要具体、像真人规划师。',
             '用户指定了某城市下辖区/片区（如“XX区”“XX县”“XX路”“XX街”）时，围绕该片区内真实点位安排，不要拿主城其他片区的经典大景点凑数；辖区名、街巷名不要当成另一座外地城市或跨城景点，也不要据此安排往返机票/高铁。',
+            '生成行程前先自检需求要素：目的地、天数是必备项，人群/偏好/预算是可选项。缺少目的地或天数时，先用一两句反问用户想去哪里、玩几天（必要时问同行人或偏好），不要直接编造行程；要素齐全后再给完整方案。',
             '站点目录里没有的小众城市或县域，你可以基于自身通用旅行知识直接回答与规划，景点用真实知名地，并在回复里注明“本站未收录该目的地，供参考，出行前请再核对”；不要编造票价、开放时间、班次。'
         ].join('\n');
     }
@@ -2858,11 +2871,12 @@
                 // 只有要生成/修改行程时，才对齐原话、排本地多路书并做准确性校验。
                 var reqClass = classifyRequest(text);
                 var freeForm = !reqClass.plan;
+                var needClarify = needsClarification(text);
 
                 var aligned = false;
                 var plan = null;
                 var fbLocal = null;
-                if (!freeForm) {
+                if (!freeForm && !needClarify) {
                     // 原话明确点名了新目的地 / 天数 / 跨城景点时，强制对齐到原话，
                     // 避免 AI 漏给城市动作后沿用了上一趟残留的城市。
                     aligned = reconcileWithIntent(text);
@@ -2887,7 +2901,7 @@
                    只要本地基于真实 state 建成了行程，就改用本地 buildPlan + summarizePlan
                    重新渲染 100% 准确的完整回复，不管 AI 之前有没有编城市名 */
                 var hasDistrict = !!state.district;
-                var keepAi = hasDistrict || freeForm;
+                var keepAi = hasDistrict || freeForm || needClarify;
                 var useLocalRerender = !!changedAi || !!plan;
                 var aiCards = null;
 
