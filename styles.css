@@ -3253,3 +3253,84 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
     justify-content: center;
     flex-shrink: 0;
 }
+
+/* ===== 收藏：卡片心标 / 顶栏入口 / 收藏夹列表 ===== */
+.fav-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: #64748b;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    z-index: 2;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.fav-btn:hover { transform: scale(1.12); }
+.fav-btn.on { color: #e11d48; }
+
+.fav-entry {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: var(--text);
+    text-decoration: none;
+}
+.fav-entry:hover { background: rgba(37, 99, 235, 0.08); }
+.fav-count {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: #e11d48;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+.fav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #eef1f5;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    background: #fff;
+}
+.fav-item h4 { margin: 0 0 4px; font-size: 1rem; }
+.fav-item span { color: #66748b; font-size: 0.85rem; }
+.fav-item-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.fav-remove {
+    border: none;
+    background: none;
+    color: #e11d48;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 6px 8px;
+}
+.fav-empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: #66748b;
+}
+.fav-empty i { font-size: 2rem; margin-bottom: 12px; opacity: 0.5; }
+.fav-empty p { margin: 0; line-height: 1.7; }
