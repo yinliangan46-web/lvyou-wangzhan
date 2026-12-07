@@ -1109,7 +1109,7 @@
 
       /* 烫金阿拉伯年份大字（横排，右侧） */
       (function () {
-        var fs = 140, cx = 730, cy = 344;
+        var fs = 140, cx = 730, cy = 330;
         ctx.save();
         ctx.globalAlpha = .86;
         ctx.textAlign = 'center';
@@ -1134,7 +1134,7 @@
 
       /* 装饰：年份下金线 + 中点菱形 + 星芒 + 英文小字 */
       (function () {
-        var cx = 730, cy = 344, gold = '#d8bd6a', light = '#ecd99a';
+        var cx = 730, cy = 330, gold = '#d8bd6a', light = '#ecd99a';
         function star(x, y, s) {
           ctx.beginPath();
           ctx.moveTo(x, y - s);
@@ -1167,10 +1167,18 @@
       })();
 
       t('MYL · 拾迹集册', PAD + 28, 122, 24, '#9aa5b2', MONO);
-      t(String(REC.length), PAD + 22, 340, 156, '#fff', MONO);
+      var MID = 330;
+      ctx.save();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
       ctx.font = '156px ' + MONO;
+      ctx.fillStyle = '#fff';
+      ctx.fillText(String(REC.length), PAD + 22, MID);
       var wn = ctx.measureText(String(REC.length)).width;
-      t('处足迹', PAD + wn + 34, 336, 34, '#c8ff3d');
+      ctx.font = '34px ' + FONT;
+      ctx.fillStyle = '#c8ff3d';
+      ctx.fillText('处足迹', PAD + wn + 34, MID + 4);
+      ctx.restore();
       t(cities.length + ' 座城 · ' + Object.keys(provs).length + ' 个省 · ' + fmt(km) + ' km', PAD + 28, 412, 28, '#dfe5ec');
       t('ENTRY BOOK · ' + (REC[0] && REC[0].dateStr ? REC[0].dateStr : ''), PAD + 28, 528, 20, '#7c8794', MONO);
 
