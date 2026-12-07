@@ -1131,30 +1131,38 @@
         ctx.restore();
       })();
 
-      /* 金色圆徽章：双圈金边 + 四角星 + ANNUAL 小字 */
+      /* 装饰：年份下金线 + 中点菱形 + 星芒 + 英文小字 */
       (function () {
-        var cx = 932, cy = 172, R = 44;
-        var gold = '#e6c25a';
+        var cx = 730, cy = 352, gold = '#e6c25a', light = '#f3d98a';
+        function star(x, y, s) {
+          ctx.beginPath();
+          ctx.moveTo(x, y - s);
+          ctx.quadraticCurveTo(x, y, x + s, y);
+          ctx.quadraticCurveTo(x, y, x, y + s);
+          ctx.quadraticCurveTo(x, y, x - s, y);
+          ctx.quadraticCurveTo(x, y, x, y - s);
+          ctx.fill();
+        }
         ctx.save();
+        ctx.fillStyle = light;
+        star(cx + 96, cy - 56, 9);
+        star(cx - 102, cy + 50, 7);
         ctx.strokeStyle = gold;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = .75;
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(cx, cy, R - 9, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#f3d98a';
-        var sr = 13;
+        var ly = 432;
+        ctx.beginPath(); ctx.moveTo(cx - 120, ly); ctx.lineTo(cx - 18, ly); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 18, ly); ctx.lineTo(cx + 120, ly); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = gold;
         ctx.beginPath();
-        ctx.moveTo(cx, cy - sr);
-        ctx.quadraticCurveTo(cx, cy, cx + sr, cy);
-        ctx.quadraticCurveTo(cx, cy, cx, cy + sr);
-        ctx.quadraticCurveTo(cx, cy, cx - sr, cy);
-        ctx.quadraticCurveTo(cx, cy, cx, cy - sr);
-        ctx.fill();
+        ctx.moveTo(cx, ly - 5); ctx.lineTo(cx + 5, ly); ctx.lineTo(cx, ly + 5); ctx.lineTo(cx - 5, ly);
+        ctx.closePath(); ctx.fill();
         ctx.fillStyle = gold;
         ctx.font = '600 13px ui-monospace,Menlo,monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText('ANNUAL', cx, cy + R + 10);
+        ctx.fillText('ANNUAL TRAVEL LOG', cx, ly + 16);
         ctx.restore();
       })();
 
