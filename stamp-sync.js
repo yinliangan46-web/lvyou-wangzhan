@@ -42,7 +42,7 @@
 
   function objPath(key) { return uid + '/' + encodeURIComponent(key) + '.jpg'; }
 
-  /* 拉取云端记录合并进本机；返回 { added, needReload }。照片在后台补缺，不阻塞。 */
+  /* 拉取云端记录合并进本机；本机存量补传云端（含照片）。返回 { added, needReload }。 */
   function pull() {
     if (!client || !uid) return Promise.resolve({ added: 0, needReload: false });
     return client.from('stamps')
@@ -50,8 +50,11 @@
       .eq('user_id', uid)
       .then(function (res) {
         if (res.error || !Array.isArray(res.data)) return { added: 0, needReload: false };
-        var local = ls(), have = {};
+        var local = ls(), cloudKeys = {}, have = {};
+        res.data.forEach(function (c) { if (c && c.key) cloudKeys[c.key] = 1; });
         local.forEach(function (x) { have[x.key] = 1; });
+
+        /* 云端 → 本机：云端有、本机缺的补进本机 */
         var added = 0;
         res.data.forEach(function (c) {
           if (c && c.key && !have[c.key]) {
@@ -59,7 +62,18 @@
             have[c.key] = 1; added++;
           }
         });
+
+        /* 本机 → 云端：本机有、云端缺的存量记录补传（含本机已有照片） */
+        local.forEach(function (x) {
+          if (x && x.key && !cloudKeys[x.key]) {
+            upsert(x);
+            if (window.MYLPhoto && MYLPhoto.get(x.key)) uploadPhoto(x.key, MYLPhoto.get(x.key));
+          }
+        });
+
         if (added > 0) lsWrite(local);
+
+        /* 照片补缺：云端记录里本机缺图的，后台下载补进照片仓 */
         res.data.forEach(function (c) { if (c && c.key) ensurePhoto(c.key); });
         return { added: added, needReload: added > 0 };
       })
