@@ -4,10 +4,24 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#2563eb" />
-<title>对话路书 · MYL旅行</title>
+<title>AI 定制行程 · MYL旅行</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="planner-chat.css?v=20261203c" />
+<link rel="stylesheet" href="planner-chat.css?v=20261207a" />
+<link rel="stylesheet" href="planner.css?v=20261207a" />
+<link rel="stylesheet" href="city-plan.css?v=20261125a" />
+<link rel="stylesheet" href="service.css?v=20261112a" />
+<link rel="stylesheet" href="search-plus.css?v=20261202b" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<style>
+  /* 本页为独立 AI 定制页：去掉旧版固定输入条带来的底部留白 */
+  body{padding-bottom:0;}
+  .planner-section{padding:24px 0 40px;}
+  .section-header{margin-bottom:18px;}
+  .section-header h2{font-size:22px;font-weight:900;color:#1a2433;margin:6px 0 4px;}
+  .section-header p{color:#6b7787;font-size:14.5px;}
+  .section-tag{display:inline-block;font-size:12px;font-weight:700;color:#2563eb;background:#eef3ff;border-radius:99px;padding:3px 10px;}
+</style>
 </head>
 <body>
 <header>
@@ -17,80 +31,34 @@
       <a href="index.html">首页</a>
       <a href="discover.html">✨ 发现 MYL</a>
       <a href="tools.html">🧰 智能工具</a>
-      <a href="planner-chat.html">对话路书</a>
+      <a href="planner-chat.html">AI 定制</a>
     </nav>
   </div>
 </header>
 
-<div class="container">
-  <section class="hero">
-    <h1>对话式路书生成</h1>
-    <p>回答几个问题，自动生成含行程节点、景点、美食、住宿、交通与预订入口的结构化路书，覆盖站内全部 A 级城市。</p>
-  </section>
-
-
-  <section class="smart" id="smartBox">
-    <div class="smart-head"><i class="fas fa-wand-magic-sparkles"></i> 一句话生成路书 <span class="new">AI 增强 · 新</span></div>
-    <div class="smart-hint">在底部输入框说说你的想法，也可以点下面的例子 ↓</div>
-    <div class="smart-chips">
-      <span class="chip" data-t="周末两天去重庆，美食优先">🍜 周末两天去重庆，美食优先</span>
-      <span class="chip" data-t="带爸妈去西安玩4天，人文研学，预算充足">🏛️ 带爸妈去西安玩4天，人文研学</span>
-      <span class="chip" data-t="和小伙伴去厦门3天，喜欢拍照，经济省钱">📷 去厦门3天拍照，经济省钱</span>
-    </div>
-    <div class="smart-alt"><a href="javascript:void(0)" id="skipSmart">不想打字？使用分步问答 →</a></div>
-    <div class="llm-row" id="llmRow">
-      <span class="llm-tag"><i class="fas fa-robot"></i> DeepSeek AI 规划</span>
-      <span class="llm-desc">整份路书由后台 DeepSeek 大模型生成，理解任意口语化需求，无需填写 Key；AI 不可用时自动回退内置规划引擎。</span>
-    </div>
-  </section>
-
-  <div class="steps" id="steps" style="display:none"></div>
-  <div class="chat" id="chat" style="display:none"></div>
-  <div id="planBox"></div>
-</div>
-
-<div class="composer" id="composer">
+<section class="planner-section" id="planner">
   <div class="container">
-    <div class="smart-input">
-      <input id="smartInput" placeholder="说清去哪、几天、几个人，我来排路线" autocomplete="off" />
-      <button id="smartGo"><i class="fas fa-paper-plane"></i> 生成</button>
+    <div class="section-header">
+      <span class="section-tag">AI 定制 · 自己做主</span>
+      <h2>选城市、勾景点，AI 帮你排顺路行程</h2>
+      <p>像点菜一样勾选想去的目的地和景点，自动按地理位置排成顺路路线；右侧 AI 助手随时帮你加、减、换，全程不用返工。</p>
     </div>
+    <div id="plannerApp"><div class="pl-empty"><i class="fas fa-compass"></i>正在加载行程规划器…</div></div>
   </div>
-</div>
+</section>
 
-<script src="city-data.js"></script>
-<script src="city-foods.js"></script>
-<script src="city-history.js"></script>
-<script src="city-landmarks.js"></script>
-<script src="city-poi-bank.js"></script>
-<script src="province-data-all.js"></script>
-<script src="city-index.js"></script>
-<script src="city-spot-coords.js"></script>
-<script src="city-score-a.js"></script>
-<script src="city-score-b.js"></script>
-<script src="city-score.js"></script>
-<script src="city-augment-1.js"></script>
-<script src="city-augment-2.js"></script>
-<script src="city-augment-3.js"></script>
-<script src="city-augment-4.js"></script>
-<script src="city-augment-5.js"></script>
-<script src="city-augment-6.js"></script>
-<script src="city-augment-7.js"></script>
-<script src="city-augment-8.js"></script>
-<script src="city-augment-9.js"></script>
-<script src="city-augment-10.js"></script>
-<script src="city-augment-11.js"></script>
-<script src="city-augment-12.js"></script>
-<script src="city-augment-13.js"></script>
-<script src="guide-patch.js"></script>
-<script src="city-budget.js"></script>
-<script src="planner-chat.js?v=20261206e"></script>
-<script src="lib/supabase.umd.min.js" defer></script>
-<script src="auth-config.js" defer></script>
-<script src="trip-sync.js" defer></script>
-<script src="trip-history.js" defer></script>
-<script src="ai-strip.js?v=20261202b"></script>
-<script src="site-foot.js?v=20261202b"></script>
+<script src="vendor/leaflet/leaflet.js?v=20261110za"></script>
+<script src="map-coords.js?v=20261125a"></script>
+<script src="city-data.js?v=20261116d"></script>
+<script src="city-foods.js?v=20261116d"></script>
+<script src="city-history.js?v=20261124a"></script>
+<script src="city-routes.js?v=20261124a"></script>
+<script src="city-poi-bank.js?v=20261118a"></script>
+<script src="loop-data.js?v=20261125b"></script>
+<script src="city-spot-coords.js?v=20261120c"></script>
+<script src="province-data-all.js?v=20261112u"></script>
+<script src="known-dict.js?v=20261207a"></script>
+<script src="plan-overview.js?v=20261202b"></script>
+<script src="planner.js?v=20261207a"></script>
 </body>
 </html>
-
