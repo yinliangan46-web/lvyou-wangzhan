@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+<meta name="theme-color" content="#0f172a" />
+<title>南京 · 3D 城市沙盘 | MYL 旅行</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC',sans-serif;color:#fff}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+#scene{position:fixed;inset:0;z-index:1;touch-action:none}
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+
+#topBar{position:fixed;top:0;left:0;right:0;z-index:10;padding:max(14px,env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+#topBar>*{pointer-events:auto}
+.brand h1{font-size:17px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.brand p{font-size:12px;color:#cbd5e1;margin-top:2px}
+.top-btns{display:flex;gap:8px}
+.top-btns a,.top-btns button{background:rgba(15,23,42,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:20px;padding:7px 13px;font-size:13px;text-decoration:none;transition:.2s}
+.top-btns a:active,.top-btns button:active{transform:scale(.95)}
+
+#chips{position:fixed;left:16px;right:16px;top:max(64px,env(safe-area-inset-top) + 54px);z-index:9;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;border-radius:16px;padding:7px 12px;font-size:12.5px}
+.chip.on{background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:transparent}
+
+#infoCard{position:fixed;left:16px;right:16px;bottom:20px;z-index:15;background:rgba(15,23,42,.95);backdrop-filter:blur(16px);border:1px solid rgba(37,99,235,.35);border-radius:18px;padding:16px;max-width:520px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(130%);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+#infoCard.visible{transform:translateY(0)}
+#infoCard .card-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);color:#94a3b8;font-size:14px;display:flex;align-items:center;justify-content:center}
+#infoCard .card-body{display:flex;gap:14px}
+#infoCard img{width:110px;height:84px;object-fit:cover;border-radius:12px;flex-shrink:0;background:#1e293b}
+#infoCard .card-title{font-size:16px;font-weight:700;color:#fbbf24;margin-bottom:6px;padding-right:26px}
+#infoCard .card-text{font-size:13px;line-height:1.7;color:#e2e8f0}
+#infoCard .card-tag{display:inline-block;margin-top:8px;padding:3px 10px;background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.3);border-radius:10px;font-size:11px;color:#93c5fd}
+
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;font-size:12px;color:#94a3b8;background:rgba(15,23,42,.6);padding:6px 12px;border-radius:14px;pointer-events:none}
+#fail{position:fixed;inset:0;z-index:40;background:#0f172a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#fail.show{display:flex}
+#fail p{color:#94a3b8;font-size:14px;line-height:1.7}
+
+.spot-label{font-size:11px;font-weight:600;color:#fff;background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:2px 8px;white-space:nowrap;pointer-events:none}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <div id="topBar">
+    <div class="brand">
+      <h1>南京 · 3D 城市沙盘</h1>
+      <p>可拖拽旋转 · 滚轮缩放 · 点地标看介绍</p>
+    </div>
+    <div class="top-btns">
+      <button id="btnNight" type="button">🌙 夜景</button>
+      <a href="index.html">← 首页</a>
+    </div>
+  </div>
+
+  <div id="chips"></div>
+  <div id="hint">拖拽旋转 / 滚轮缩放 / 点击立柱地标</div>
+
+  <div id="infoCard">
+    <button class="card-close" id="cardClose" aria-label="关闭">&times;</button>
+    <div class="card-body">
+      <img id="cardImg" alt="" />
+      <div>
+        <div class="card-title" id="cardTitle"></div>
+        <div class="card-text" id="cardText"></div>
+        <span class="card-tag" id="cardTag"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="fail">
+    <p>3D 组件未能加载（网络或浏览器不支持 WebGL）。<br/>你仍可回到首页查看南京的 2D 地图与景点介绍。</p>
+    <a href="index.html" style="color:#93c5fd;font-size:14px">返回首页</a>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ===== 南京地标数据（坐标为公开地标示意位置，配图为站内核验实拍） ===== */
+const CENTER = { lng: 118.812, lat: 32.047 };
+const SCALE = 2600;
+const SPOTS = [
+  { key: 'zhongshanling', name: '中山陵', lng: 118.8536, lat: 32.0615, img: 'images/poi/9289d3d6fae1.jpg', desc: '钟山南麓纪念孙中山的陵寝，蓝色琉璃瓦、白色祭堂与长台阶是其标志性特征。' },
+  { key: 'mingxiaoling', name: '明孝陵', lng: 118.8453, lat: 32.0596, img: 'images/poi/06966d4565.jpg', desc: '明太祖朱元璋陵寝，红墙黄瓦，神道石象路为代表性景观。' },
+  { key: 'xuanwuhu', name: '玄武湖', lng: 118.7955, lat: 32.0744, img: 'images/poi/4939211411.jpg', desc: '主城东北的园林湖泊，环湖可眺紫金山与明城墙。' },
+  { key: 'zongtongfu', name: '总统府', lng: 118.7956, lat: 32.0467, img: 'images/poi/57c9a930406f.jpg', desc: '近代史标志性建筑群，前厅后园，兼具中西园林风貌。' },
+  { key: 'fuzimiao', name: '夫子庙·秦淮河', lng: 118.7889, lat: 32.0229, img: 'images/poi/6f31b6f996e6.jpg', desc: '秦淮风光带核心，文庙与临河街巷，夜景灯影闻名。' }
+];
+
+function project(lng, lat) {
+  return { x: (lng - CENTER.lng) * SCALE, z: -(lat - CENTER.lat) * SCALE };
+}
+
+let scene, camera, renderer, labelRenderer, controls, raycaster, pointer;
+let markers = [];
+let hemi, dir;
+let night = false;
+let selectTween = null;
+
+try {
+  init();
+} catch (err) {
+  showFail();
+}
+
+function showFail() {
+  document.getElementById('fail').classList.add('show');
+}
+
+function init() {
+  const testCanvas = document.createElement('canvas');
+  if (!(testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl'))) {
+    throw new Error('WebGL unavailable');
+  }
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xbfd4e6);
+
+  camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1000);
+  camera.position.set(70, 80, 95);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  document.getElementById('scene').appendChild(renderer.domElement);
+
+  labelRenderer = new CSS2DRenderer();
+  labelRenderer.setSize(innerWidth, innerHeight);
+  document.getElementById('labels').appendChild(labelRenderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2.15;
+  controls.minDistance = 25;
+  controls.maxDistance = 220;
+
+  raycaster = new THREE.Raycaster();
+  pointer = new THREE.Vector2();
+
+  buildGround();
+  buildWater();
+  buildHills();
+  buildTrees();
+  buildMarkers();
+  setupLights();
+  bindUI();
+
+  addEventListener('resize', onResize);
+  renderer.setAnimationLoop(animate);
+}
+
+function buildGround() {
+  const geo = new THREE.PlaneGeometry(360, 260);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xd8cbb0, roughness: 1 });
+  const ground = new THREE.Mesh(geo, mat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+}
+
+function buildWater() {
+  // 南侧长江（示意水面）
+  const river = new THREE.Mesh(
+    new THREE.PlaneGeometry(360, 34),
+    new THREE.MeshStandardMaterial({ color: 0x3b82a6, roughness: 0.4, transparent: true, opacity: 0.85 })
+  );
+  river.rotation.x = -Math.PI / 2;
+  river.position.set(0, 0.2, 108);
+  scene.add(river);
+
+  // 玄武湖水面
+  const lake = new THREE.Mesh(
+    new THREE.CircleGeometry(10, 28),
+    new THREE.MeshStandardMaterial({ color: 0x4a90b8, roughness: 0.35, transparent: true, opacity: 0.9 })
+  );
+  lake.rotation.x = -Math.PI / 2;
+  const lp = project(118.7955, 32.0744);
+  lake.position.set(lp.x, 0.25, lp.z);
+  scene.add(lake);
+}
+
+function buildHills() {
+  // 紫金山 / 钟山一带（东北，艺术化抬高的山体）
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0x4f7d52, roughness: 1 });
+  const spots = [
+    { lng: 118.858, lat: 32.066, r: 16, h: 18 },
+    { lng: 118.866, lat: 32.058, r: 12, h: 13 },
+    { lng: 118.849, lat: 32.071, r: 10, h: 10 }
+  ];
+  spots.forEach(s => {
+    const p = project(s.lng, s.lat);
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(s.r, s.h, 18), hillMat);
+    hill.position.set(p.x, s.h / 2, p.z);
+    hill.castShadow = true;
+    scene.add(hill);
+  });
+}
+
+function buildTrees() {
+  const treeMat = new THREE.MeshStandardMaterial({ color: 0x3d6b41, roughness: 1 });
+  for (let i = 0; i < 46; i++) {
+    const x = (Math.random() - 0.5) * 320;
+    const z = (Math.random() - 0.5) * 220;
+    const t = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.4, 7), treeMat);
+    t.position.set(x, 1.7, z);
+    scene.add(t);
+  }
+}
+
+function buildMarkers() {
+  SPOTS.forEach(spot => {
+    const p = project(spot.lng, spot.lat);
+
+    const pillar = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 8, 2.2),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 })
+    );
+    pillar.position.set(p.x, 4, p.z);
+    pillar.castShadow = true;
+
+    const ball = new THREE.Mesh(
+      new THREE.SphereGeometry(1.6, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.6 })
+    );
+    ball.position.set(p.x, 9.5, p.z);
+
+    const group = new THREE.Group();
+    group.add(pillar);
+    group.add(ball);
+    group.position.set(p.x, 0, p.z);
+    scene.add(group);
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'spot-label';
+    labelEl.textContent = spot.name;
+
+    const marker = { spot, group, pillar, ball, labelEl, x: p.x, z: p.z };
+    pillar.userData.marker = marker;
+    ball.userData.marker = marker;
+    markers.push(marker);
+
+    // CSS2D 标签挂到标签层
+    const css = new THREE.CSS2DObject(labelEl);
+    css.position.set(p.x, 12.5, p.z);
+    scene.add(css);
+  });
+}
+
+/* ===== 交互 ===== */
+function setupLights() {
+  hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a5a, 0.9);
+  scene.add(hemi);
+  dir = new THREE.DirectionalLight(0xfff2d9, 1.1);
+  dir.position.set(60, 100, 40);
+  dir.castShadow = true;
+  scene.add(dir);
+}
+
+function bindUI() {
+  const chips = document.getElementById('chips');
+  SPOTS.forEach(spot => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = spot.name;
+    b.addEventListener('click', () => focusSpot(spot.key));
+    chips.appendChild(b);
+  });
+
+  document.getElementById('cardClose').addEventListener('click', hideCard);
+  document.getElementById('btnNight').addEventListener('click', toggleNight);
+
+  renderer.domElement.addEventListener('click', onSceneClick);
+}
+
+function onSceneClick(e) {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const objs = markers.flatMap(m => [m.pillar, m.ball]);
+  const hits = raycaster.intersectObjects(objs, false);
+  if (hits.length) {
+    const marker = hits[0].object.userData.marker;
+    openSpot(marker.spot);
+    focusSpot(marker.spot.key);
+  }
+}
+
+function openSpot(spot) {
+  document.getElementById('cardImg').src = spot.img;
+  document.getElementById('cardImg').alt = spot.name;
+  document.getElementById('cardTitle').textContent = spot.name;
+  document.getElementById('cardText').textContent = spot.desc;
+  document.getElementById('cardTag').textContent = '南京 · 景点沙盘';
+  document.getElementById('infoCard').classList.add('visible');
+}
+
+function hideCard() {
+  document.getElementById('infoCard').classList.remove('visible');
+}
+
+function focusSpot(key) {
+  const marker = markers.find(m => m.spot.key === key);
+  if (!marker) return;
+  document.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('on', SPOTS[i].key === key));
+  const target = new THREE.Vector3(marker.x, 0, marker.z);
+  const camGoal = new THREE.Vector3(marker.x, 26, marker.z + 30);
+  selectTween = { t: 0, target, camGoal };
+}
+
+function toggleNight() {
+  night = !night;
+  document.getElementById('btnNight').textContent = night ? '☀️ 日景' : '🌙 夜景';
+  if (night) {
+    scene.background = new THREE.Color(0x0b1220);
+    applyNight(true);
+  } else {
+    scene.background = new THREE.Color(0xbfd4e6);
+    applyNight(false);
+  }
+}
+
+function applyNight(isNight) {
+  // 标记球夜景提亮，环境光压暗
+  markers.forEach(m => {
+    m.ball.material.emissiveIntensity = isNight ? 1.4 : 0.6;
+  });
+  if (hemi) hemi.intensity = isNight ? 0.22 : 0.9;
+  if (dir) dir.intensity = isNight ? 0.15 : 1.1;
+}
+
+/* ===== 渲染循环 ===== */
+function animate() {
+  if (selectTween) {
+    selectTween.t += 0.04;
+    const k = Math.min(selectTween.t, 1);
+    const ease = 1 - Math.pow(1 - k, 3);
+    controls.target.lerp(selectTween.target, ease);
+    camera.position.lerp(selectTween.camGoal, ease);
+    if (k >= 1) selectTween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+function onResize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  labelRenderer.setSize(innerWidth, innerHeight);
+}
+
+// 兜底：WebGL / 模块加载失败时给出提示
+window.addEventListener('error', () => {
+  const fail = document.getElementById('fail');
+  if (fail && !renderer) fail.classList.add('show');
+});
+</script>
+</body>
+</html>
