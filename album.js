@@ -786,6 +786,7 @@
 
     txt('yinliangan46-web.github.io/lvyou-wangzhan', 88, H - 110, 24, '#5d6673', 'ui-monospace,monospace');
     txt('拾迹集册 · ' + REC.length + ' 张票根', 88, H - 66, 24, '#5d6673', 'ui-monospace,monospace');
+    txt('VOL.' + VIEW_YEAR_LABEL, W - 88, H - 66, 24, '#5d6673', 'ui-monospace,monospace', 'right');
 
     cv.toBlob(function (blob) {
       shipImage(blob, 'myl-wrapped-' + VIEW_YEAR_LABEL + '.png');
@@ -1084,9 +1085,38 @@
         cover(coverIm, 0, 0, W, 640);
         ctx.globalAlpha = 1;
       }
+      /* 背景水印年份 */
+      ctx.save();
+      ctx.globalAlpha = .05;
+      ctx.fillStyle = '#c8ff3d';
+      ctx.font = '230px "Noto Serif SC","Songti SC",serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(VIEW_YEAR_LABEL, W - PAD, 320);
+      ctx.restore();
+
       ctx.strokeStyle = 'rgba(200,255,61,.28)';
       ctx.lineWidth = 1;
       ctx.strokeRect(PAD, 56, W - PAD * 2, 528);
+
+      /* 右上：当年年份印章 */
+      (function () {
+        var cx = W - PAD - 88, cy = 176, R = 82;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(200,255,61,.6)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = .8;
+        ctx.strokeStyle = 'rgba(200,255,61,.3)';
+        ctx.beginPath(); ctx.arc(cx, cy, R - 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#f2f6fb';
+        ctx.font = '31px "Noto Serif SC","Songti SC",serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(VIEW_YEAR_LABEL, cx, cy + 10);
+        ctx.fillStyle = 'rgba(200,255,61,.9)';
+        ctx.font = '11px ui-monospace,monospace';
+        ctx.fillText('ANNUAL', cx, cy + 32);
+        ctx.restore();
+      })();
 
       t('MYL · 拾迹集册', PAD + 28, 122, 24, '#9aa5b2', MONO);
       t(String(REC.length), PAD + 22, 340, 156, '#fff', MONO);
