@@ -936,6 +936,17 @@
       var SERIF = '"Noto Serif SC","Songti SC",serif';
       var INKS = ['#1c232b', '#b23a2e', '#2b3a55', '#5b4226', '#5a2d4a', '#8a3e1c'];
 
+      /* 干支 + 汉字年份（用于封面书法大字） */
+      var GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥', CN = '〇一二三四五六七八九';
+      function ganzhi(y) { var i = (((y - 4) % 60) + 60) % 60; return GAN[i % 10] + ZHI[i % 12]; }
+      function cnYear(y) { return String(y).split('').map(function (d) { return CN[+d]; }).join(''); }
+
+      /* 预载书法字体，避免导出时回退到衬线 */
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('150px "Zhi Mang Xing"');
+        document.fonts.load('16px "Ma Shan Zheng"');
+      }
+
       function chash(x) {
         var h = 0;
         for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) >>> 0;
@@ -1097,9 +1108,24 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(PAD, 56, W - PAD * 2, 528);
 
-      /* 右上：潮流年份贴纸标签（亮绿撞色 + 粗黑年份 + 轻倾斜投影） */
+      /* 背景：透明毛笔行书汉字年份（竖排，笔锋飞白，低透明叠于淡照片上） */
       (function () {
-        var bw = 214, bh = 120, bx = W - PAD - bw, by = 92;
+        var chars = cnYear(VIEW_YEAR_LABEL).split('');
+        var fs = 150, x = W - 120, y = 118, lh = 158;
+        ctx.save();
+        ctx.globalAlpha = .12;
+        ctx.fillStyle = '#eef3f7';
+        ctx.textAlign = 'center';
+        chars.forEach(function (ch, i) {
+          ctx.font = fs + 'px "Zhi Mang Xing","Ma Shan Zheng",serif';
+          ctx.fillText(ch, x, y + i * lh);
+        });
+        ctx.restore();
+      })();
+
+      /* 右上：年份小签（阿拉伯年份 + 干支年，深色半透明压在书法大字前） */
+      (function () {
+        var bw = 150, bh = 68, bx = W - PAD - bw, by = 92;
         function rr(x, y, w, h, r) {
           ctx.beginPath();
           ctx.moveTo(x + r, y);
@@ -1110,21 +1136,17 @@
           ctx.closePath();
         }
         ctx.save();
-        ctx.translate(bx + bw / 2, by + bh / 2);
-        ctx.rotate(-5 * Math.PI / 180);
-        ctx.shadowColor = 'rgba(0,0,0,.38)';
-        ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
-        rr(-bw / 2, -bh / 2, bw, bh, 26);
-        ctx.fillStyle = '#c8ff3d'; ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.lineWidth = 2; ctx.strokeStyle = '#14171c';
-        rr(-bw / 2, -bh / 2, bw, bh, 26); ctx.stroke();
+        rr(bx, by, bw, bh, 16);
+        ctx.fillStyle = 'rgba(12,15,19,.55)'; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200,255,61,.5)';
+        rr(bx, by, bw, bh, 16); ctx.stroke();
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#14171c';
-        ctx.font = '700 12px ui-monospace,monospace';
-        ctx.fillText('A N N U A L', 0, -bh / 2 + 28);
-        ctx.font = '900 46px -apple-system,"PingFang SC","Noto Sans SC",sans-serif';
-        ctx.fillText(VIEW_YEAR_LABEL, 0, 18);
+        ctx.fillStyle = '#f2f6fb';
+        ctx.font = '900 26px ui-monospace,Menlo,monospace';
+        ctx.fillText(VIEW_YEAR_LABEL, bx + bw / 2, by + 30);
+        ctx.fillStyle = '#c8ff3d';
+        ctx.font = '16px "Ma Shan Zheng","Zhi Mang Xing",serif';
+        ctx.fillText(ganzhi(VIEW_YEAR_LABEL) + '年', bx + bw / 2, by + 54);
         ctx.restore();
       })();
 
