@@ -148,7 +148,7 @@
                 </a>
                 <a class="pcard pimg plong" href="album.html">
                     <img src="images/plays/album.jpg" alt="拾迹集册：贴满票根的手帐" loading="lazy">
-                    <div class="pimg-top"><span>拾迹集册</span><span>24 城</span></div>
+                    <div class="pimg-top"><span>拾迹集册</span><span id="albumCityCount">0 城</span></div>
                     <div class="pimg-bot"><b>走过的地方，<br />撕成一张长条</b><em>翻册子 →</em></div>
                 </a>
                 <a class="pcard pimg plong" href="phrases.html">
@@ -1081,6 +1081,19 @@
     <script src="reviews.js?v=20261206u"></script>
     <script src="favorites.js?v=20261207b"></script>
     <script src="hero-text.js?v=20261207a"></script>
+<script>
+/* 拾迹集册卡片右上角：按本地打卡记录统计去过的城市数，动态显示 */
+(function () {
+  var el = document.getElementById('albumCityCount');
+  if (!el) return;
+  var stamps = [];
+  try { stamps = JSON.parse(localStorage.getItem('myl-stamps') || '[]'); } catch (e) { stamps = []; }
+  if (!Array.isArray(stamps)) stamps = [];
+  var cities = {};
+  stamps.forEach(function (s) { if (s && s.city) cities[s.city] = 1; });
+  el.textContent = Object.keys(cities).length + ' 城';
+})();
+</script>
 </body>
 </html>
 
