@@ -281,7 +281,7 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
           if(up.error) throw up.error;
           var pub = client.storage.from('avatars').getPublicUrl(path).data.publicUrl;
           var url = pub + '?t=' + Date.now();
-          return client.from('profiles').upsert({ id: u.id, email: u.email, avatar_url: url })
+          return client.from('profiles').upsert({ id: u.id, email: u.email, avatar_url: url }, { onConflict: 'id' })
             .then(function(){ return client.auth.updateUser({ data: { avatar_url: url } }); })
             .then(function(){
               document.getElementById('ava').innerHTML = '<img src="' + url + '" alt="头像">';
