@@ -3370,3 +3370,41 @@ a.hotel-card-link:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rg
     20% { opacity: 0.9; }
     100% { transform: translateY(-40px) translateX(8px); opacity: 0; }
 }
+
+/* ===== 首页动效增强 · 年轻化轻量反馈（20261207b）：不改图片/文字/版式/配色 ===== */
+
+/* 交互卡片：悬停弹性缓动（不改变既有上浮幅度） */
+.dest-card, .tour-card, .feature-card, .testimonial-card,
+.route-item, .pcard {
+    transition: transform .38s cubic-bezier(.22,1,.36,1),
+                box-shadow .38s ease,
+                border-color .38s ease,
+                background .38s ease;
+}
+
+/* 工具卡补一个轻上浮，与其他卡片手感一致 */
+.pcard:hover {
+    transform: translateY(-4px);
+}
+
+/* 按压回弹：触屏点按一下有短促反馈 */
+.dest-card:active, .tour-card:active, .feature-card:active,
+.testimonial-card:active, .route-item:active, .pcard:active {
+    transform: scale(.985);
+}
+
+/* 区块标题入场淡入（配合 home-motion.js 加 .in） */
+.head-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1);
+}
+.head-reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .head-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+

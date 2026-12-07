@@ -37,5 +37,32 @@
         targets.forEach(function (el) { io.observe(el); });
     }
 
-    document.addEventListener('DOMContentLoaded', initReveal);
+    /* 区块标题（section-header / plays-head）进入视口时淡入上移 */
+    function initHeadReveal() {
+        var heads = document.querySelectorAll('.section-header, .plays-head');
+        if (!heads.length) return;
+
+        if (reduceMotion) {
+            heads.forEach(function (el) { el.classList.add('in'); });
+            return;
+        }
+
+        heads.forEach(function (el) { el.classList.add('head-reveal'); });
+
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -30px 0px' });
+
+        heads.forEach(function (el) { io.observe(el); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initReveal();
+        initHeadReveal();
+    });
 })();
