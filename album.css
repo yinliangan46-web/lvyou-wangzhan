@@ -93,6 +93,21 @@ body {
 }
 .jump a:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
+/* ---------- 年份切换条 ---------- */
+.yearbar {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 10px clamp(14px, 4vw, 40px);
+    border-bottom: 1px solid var(--line); background: var(--paper-2);
+    -webkit-overflow-scrolling: touch;
+}
+.yb-chip {
+    flex: 0 0 auto; padding: 6px 13px; border-radius: 999px;
+    text-decoration: none; font-size: 12px; color: var(--ink-2);
+    border: 1px solid var(--line); background: #fff;
+}
+.yb-chip:hover { border-color: var(--ink); }
+.yb-chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+
 /* ---------- 区块 ---------- */
 .sec { padding: clamp(34px, 6vw, 64px) clamp(14px, 4vw, 40px); }
 .sec > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
@@ -502,7 +517,7 @@ body {
 /* ---------- 打印：只留墙与印章 ---------- */
 @media print {
     body { background: #fff; }
-    .bar, .jump, .cover, #stars, #year, #dir, #wish, #back, .foot-note { display: none !important; }
+    .bar, .jump, .yearbar, .cover, #stars, #year, #dir, #wish, #back, .foot-note { display: none !important; }
     .sec { padding: 0; }
     #wall { padding: 10mm; }
     .tk, .tk-row, .tk-month { break-inside: avoid; }

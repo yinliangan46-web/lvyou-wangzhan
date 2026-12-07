@@ -40,7 +40,7 @@
   /* ---------- 打卡数据 ---------- */
   var raw = load(STAMP_KEY, []);
   if (!Array.isArray(raw)) raw = [];
-  var REC = raw.map(function (r, i) {
+  var ALLREC = raw.map(function (r, i) {
     var d = parseDate(r.date);
     return {
       i: i, key: r.key || '', city: r.city || '', spot: r.spot || '',
@@ -48,12 +48,22 @@
       date: d, dateStr: r.date || '', geo: GEO[r.city] || null
     };
   });
-  REC.sort(function (a, b) {
+  ALLREC.sort(function (a, b) {
     if (a.date && b.date) return a.date - b.date;
     if (a.date) return -1;
     if (b.date) return 1;
     return a.i - b.i;
   });
+
+  /* 年份筛选：album.html?year=2025；缺省为全部足迹 */
+  var VIEW_YEAR = (function () {
+    var m = String(location.search || '').match(/[?&]year=(\d{4})/);
+    return m ? m[1] : '';
+  })();
+  var REC = (VIEW_YEAR
+    ? ALLREC.filter(function (r) { return r.date && r.date.getFullYear() === +VIEW_YEAR; })
+    : ALLREC).slice();
+  var VIEW_YEAR_LABEL = VIEW_YEAR || new Date().getFullYear();
 
   var CNT = {};
   REC.forEach(function (r) { if (r.geo) CNT[r.city] = (CNT[r.city] || 0) + 1; });
@@ -412,7 +422,7 @@
     if (km > 0) rows.push(['路程', fmt(km) + ' km']);
 
     $('wrapCard').innerHTML =
-      '<div class="wrap-k">MYL · ' + new Date().getFullYear() + ' 足迹报告</div>' +
+      '<div class="wrap-k">MYL · ' + VIEW_YEAR_LABEL + ' 足迹报告</div>' +
       '<p class="wrap-big">' + REC.length + '<em>处</em></p>' +
       '<div class="wrap-lines">' + rows.map(function (r) {
         return '<div><b>' + esc(r[1]) + '</b><span>' + esc(r[0]) + '</span></div>';
@@ -743,7 +753,7 @@
       ctx.fillText(s, x, y);
     }
 
-    txt('MYL · ' + new Date().getFullYear() + ' 足迹报告', 88, 300, 30, '#8e9aa6', 'ui-monospace,monospace');
+    txt('MYL · ' + VIEW_YEAR_LABEL + ' 足迹报告', 88, 300, 30, '#8e9aa6', 'ui-monospace,monospace');
     txt(String(REC.length), 84, 500, 190, '#ffffff', 'ui-monospace,monospace,700');
     ctx.font = '190px ui-monospace,monospace';
     var wNum = ctx.measureText(String(REC.length)).width;
@@ -778,7 +788,7 @@
     txt('拾迹集册 · ' + REC.length + ' 张票根', 88, H - 66, 24, '#5d6673', 'ui-monospace,monospace');
 
     cv.toBlob(function (blob) {
-      shipImage(blob, 'myl-wrapped-' + new Date().getFullYear() + '.png');
+      shipImage(blob, 'myl-wrapped-' + VIEW_YEAR_LABEL + '.png');
     }, 'image/png');
   });
 
@@ -1337,6 +1347,25 @@
       }, 8000);
     });
   }
+
+  /* ================= 年份切换条 ================= */
+  (function renderYearBar() {
+    var bar = $('yearBar');
+    if (!bar) return;
+    var years = [];
+    ALLREC.forEach(function (r) {
+      if (r.date) { var y = r.date.getFullYear(); if (years.indexOf(y) < 0) years.push(y); }
+    });
+    years.sort(function (a, b) { return b - a; });
+    function chip(label, href, active) {
+      return '<a class="yb-chip' + (active ? ' on' : '') + '" href="' + href + '">' + esc(label) + '</a>';
+    }
+    var html = chip('全部足迹', 'album.html', !VIEW_YEAR);
+    years.forEach(function (y) {
+      html += chip(y + ' 年', 'album.html?year=' + y, VIEW_YEAR === String(y));
+    });
+    bar.innerHTML = html;
+  })();
 
   /* ================= 11. 照片仓就绪后补图 ================= */
   if (window.MYLPhoto) {
