@@ -943,7 +943,7 @@
 
       /* 预载烫金衬线字体，避免导出时回退 */
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('700 118px "Noto Serif SC"');
+        document.fonts.load('700 140px "Noto Serif SC"');
       }
 
       function chash(x) {
@@ -1109,31 +1109,32 @@
 
       /* 烫金阿拉伯年份大字（横排，右侧） */
       (function () {
-        var fs = 118, cx = 730, cy = 352;
+        var fs = 140, cx = 730, cy = 344;
         ctx.save();
+        ctx.globalAlpha = .86;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = '700 ' + fs + 'px "Noto Serif SC",Georgia,"Times New Roman",serif';
         var grad = ctx.createLinearGradient(0, cy - fs / 2, 0, cy + fs / 2);
-        grad.addColorStop(0, '#fdf0c6');
-        grad.addColorStop(.35, '#ecd07a');
-        grad.addColorStop(.6, '#c99a2e');
-        grad.addColorStop(1, '#8a6818');
-        ctx.shadowColor = 'rgba(0,0,0,.45)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 4;
+        grad.addColorStop(0, '#fbf3d8');
+        grad.addColorStop(.35, '#ecd99a');
+        grad.addColorStop(.6, '#d8bd6a');
+        grad.addColorStop(1, '#b89c4e');
+        ctx.shadowColor = 'rgba(0,0,0,.35)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
         ctx.fillStyle = grad;
         ctx.fillText(VIEW_YEAR_LABEL, cx, cy);
         ctx.shadowColor = 'transparent';
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = 'rgba(96,70,16,.55)';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(96,70,16,.3)';
         ctx.strokeText(VIEW_YEAR_LABEL, cx, cy);
         ctx.restore();
       })();
 
       /* 装饰：年份下金线 + 中点菱形 + 星芒 + 英文小字 */
       (function () {
-        var cx = 730, cy = 352, gold = '#e6c25a', light = '#f3d98a';
+        var cx = 730, cy = 344, gold = '#d8bd6a', light = '#ecd99a';
         function star(x, y, s) {
           ctx.beginPath();
           ctx.moveTo(x, y - s);
@@ -1144,16 +1145,15 @@
           ctx.fill();
         }
         ctx.save();
+        ctx.globalAlpha = .8;
         ctx.fillStyle = light;
-        star(cx + 96, cy - 56, 9);
-        star(cx - 102, cy + 50, 7);
+        star(cx + 100, cy - 60, 10);
+        star(cx - 106, cy + 56, 8);
         ctx.strokeStyle = gold;
-        ctx.globalAlpha = .75;
         ctx.lineWidth = 1;
-        var ly = 432;
+        var ly = 446;
         ctx.beginPath(); ctx.moveTo(cx - 120, ly); ctx.lineTo(cx - 18, ly); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(cx + 18, ly); ctx.lineTo(cx + 120, ly); ctx.stroke();
-        ctx.globalAlpha = 1;
         ctx.fillStyle = gold;
         ctx.beginPath();
         ctx.moveTo(cx, ly - 5); ctx.lineTo(cx + 5, ly); ctx.lineTo(cx, ly + 5); ctx.lineTo(cx - 5, ly);
