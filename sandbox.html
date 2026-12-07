@@ -80,7 +80,8 @@ button{font-family:inherit;cursor:pointer;border:none;outline:none}
   </div>
 
   <div id="fail">
-    <p>3D 组件未能加载（网络或浏览器不支持 WebGL）。<br/>你仍可回到首页查看南京的 2D 地图与景点介绍。</p>
+    <p id="failMsg"></p>
+    <p id="failDiag" style="font-size:11px;color:#64748b;margin-top:4px"></p>
     <a href="index.html" style="color:#93c5fd;font-size:14px">返回首页</a>
   </div>
 
@@ -110,20 +111,37 @@ let hemi, dir;
 let night = false;
 let selectTween = null;
 
+let failReason = 'other';
+
 try {
   init();
 } catch (err) {
+  if (err && err.type === 'no-webgl') failReason = 'no-webgl';
+  else failReason = 'renderer';
   showFail();
 }
 
 function showFail() {
-  document.getElementById('fail').classList.add('show');
+  const box = document.getElementById('fail');
+  const msg = document.getElementById('failMsg');
+  const diag = document.getElementById('failDiag');
+  if (failReason === 'no-webgl') {
+    msg.innerHTML = '当前浏览器或窗口不支持 3D 渲染（WebGL）。<br/>请退出当前 APP 内置窗口，用手机自带浏览器（Safari / Chrome / 系统浏览器）重新打开本链接；微信、抖音、豆包等 APP 内置窗口通常会禁用 3D。';
+  } else {
+    msg.innerHTML = '3D 场景启动失败，可能是网络或脚本加载异常。<br/>请刷新重试；若仍失败，可先返回首页查看南京的 2D 地图与景点介绍。';
+  }
+  const test = document.createElement('canvas');
+  const gl = test.getContext('webgl') || test.getContext('experimental-webgl');
+  diag.textContent = '诊断：webgl=' + (gl ? '有上下文' : '无') + ' · UA=' + navigator.userAgent.slice(0, 60);
+  box.classList.add('show');
 }
 
 function init() {
   const testCanvas = document.createElement('canvas');
   if (!(testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl'))) {
-    throw new Error('WebGL unavailable');
+    const e = new Error('WebGL unavailable');
+    e.type = 'no-webgl';
+    throw e;
   }
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xbfd4e6);
