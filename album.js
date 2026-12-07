@@ -943,6 +943,7 @@
 
       /* 预载书法字体，避免导出时回退到衬线 */
       if (document.fonts && document.fonts.load) {
+        document.fonts.load('132px "Liu Jian Mao Cao"');
         document.fonts.load('150px "Zhi Mang Xing"');
         document.fonts.load('16px "Ma Shan Zheng"');
       }
@@ -1108,12 +1109,12 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(PAD, 56, W - PAD * 2, 528);
 
-      /* 背景：透明毛笔行书汉字年份（竖排，笔锋飞白，低透明叠于淡照片上） */
+      /* 层1：透明汉字年份背景（竖排，低透明叠于淡照片上） */
       (function () {
         var chars = cnYear(VIEW_YEAR_LABEL).split('');
-        var fs = 150, x = W - 120, y = 118, lh = 158;
+        var fs = 150, x = W - 108, y = 116, lh = 150;
         ctx.save();
-        ctx.globalAlpha = .12;
+        ctx.globalAlpha = .10;
         ctx.fillStyle = '#eef3f7';
         ctx.textAlign = 'center';
         chars.forEach(function (ch, i) {
@@ -1123,30 +1124,46 @@
         ctx.restore();
       })();
 
-      /* 右上：年份小签（阿拉伯年份 + 干支年，深色半透明压在书法大字前） */
+      /* 层2：狂草年份大字 + 墨点飞溅（固定种子，导出可复现） */
       (function () {
-        var bw = 150, bh = 68, bx = W - PAD - bw, by = 92;
-        function rr(x, y, w, h, r) {
-          ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.arcTo(x + w, y, x + w, y + h, r);
-          ctx.arcTo(x + w, y + h, x, y + h, r);
-          ctx.arcTo(x, y + h, x, y, r);
-          ctx.arcTo(x, y, x + w, y, r);
-          ctx.closePath();
-        }
+        var fs = 132, cx = 760, cy = 360;
+        var brush = '"Liu Jian Mao Cao","Zhi Mang Xing",serif';
         ctx.save();
-        rr(bx, by, bw, bh, 16);
-        ctx.fillStyle = 'rgba(12,15,19,.55)'; ctx.fill();
-        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200,255,61,.5)';
-        rr(bx, by, bw, bh, 16); ctx.stroke();
+        ctx.translate(cx, cy);
+        ctx.rotate(-5 * Math.PI / 180);
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = fs + 'px ' + brush;
         ctx.fillStyle = '#f2f6fb';
-        ctx.font = '900 26px ui-monospace,Menlo,monospace';
-        ctx.fillText(VIEW_YEAR_LABEL, bx + bw / 2, by + 30);
+        ctx.fillText(VIEW_YEAR_LABEL, 0, 0);
+        var wNum = ctx.measureText(VIEW_YEAR_LABEL).width;
+        var seed = 0;
+        for (var k = 0; k < VIEW_YEAR_LABEL.length; k++) seed = seed * 31 + VIEW_YEAR_LABEL.charCodeAt(k);
+        for (var i = 0; i < 22; i++) {
+          seed = (seed * 1103515245 + 12345) % 2147483648;
+          var rx = ((seed % 1000) / 1000 - .5) * (wNum + 90);
+          seed = (seed * 1103515245 + 12345) % 2147483648;
+          var ry = ((seed % 1000) / 1000 - .5) * (fs + 50);
+          var rd = 1 + (seed % 3) * .8;
+          ctx.globalAlpha = .5;
+          ctx.beginPath(); ctx.arc(rx, ry, rd, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      })();
+
+      /* 层3：干支椭圆小印章（细绿边，竖排干支毛笔字） */
+      (function () {
+        var gz = ganzhi(VIEW_YEAR_LABEL);
+        var cx = 928, cy = 150, rx = 32, ry = 42;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(200,255,61,.7)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#c8ff3d';
-        ctx.font = '16px "Ma Shan Zheng","Zhi Mang Xing",serif';
-        ctx.fillText(ganzhi(VIEW_YEAR_LABEL) + '年', bx + bw / 2, by + 54);
+        ctx.font = '17px "Ma Shan Zheng","Zhi Mang Xing",serif';
+        ctx.fillText(gz.charAt(0), cx, cy - 6);
+        ctx.fillText(gz.charAt(1), cx, cy + 14);
         ctx.restore();
       })();
 
