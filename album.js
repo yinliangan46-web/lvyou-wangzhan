@@ -1189,7 +1189,50 @@
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(PAD + 44, 388); ctx.lineTo(PAD + 200, 388); ctx.stroke();
       ctx.restore();
-      t(cities.length + ' 座城 · ' + Object.keys(provs).length + ' 个省 · ' + fmt(km) + ' km', PAD + 28, 436, 28, '#dfe5ec');
+      /* 统计小标签：城 / 省 / 里程，三色 chip */
+      (function () {
+        function rr(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+        function hexA(hex, a) {
+          var n = parseInt(hex.slice(1), 16);
+          return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+        }
+        var chips = [
+          { num: String(cities.length), unit: '座城', color: '#c8ff3d' },
+          { num: String(Object.keys(provs).length), unit: '个省', color: '#e6c25a' },
+          { num: fmt(km), unit: 'km', color: '#7cc4ff' }
+        ];
+        var chipY = 414, chipH = 44, gap = 12, padX = 14, x = PAD + 28;
+        ctx.save();
+        chips.forEach(function (c) {
+          ctx.font = '700 22px ' + FONT;
+          var wNum = ctx.measureText(c.num).width;
+          ctx.font = '15px ' + FONT;
+          var wUnit = ctx.measureText(c.unit).width;
+          var w = padX + wNum + 6 + wUnit + padX;
+          rr(x, chipY, w, chipH, 12);
+          ctx.fillStyle = hexA(c.color, .10); ctx.fill();
+          ctx.strokeStyle = hexA(c.color, .55); ctx.lineWidth = 1; ctx.stroke();
+          var midY = chipY + chipH / 2;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.font = '700 22px ' + FONT;
+          ctx.fillStyle = c.color;
+          ctx.fillText(c.num, x + padX, midY + 1);
+          ctx.font = '15px ' + FONT;
+          ctx.fillStyle = '#dfe5ec';
+          ctx.fillText(c.unit, x + padX + wNum + 6, midY + 1);
+          x += w + gap;
+        });
+        ctx.restore();
+      })();
       t('ENTRY BOOK · ' + (REC[0] && REC[0].dateStr ? REC[0].dateStr : ''), PAD + 28, 528, 20, '#7c8794', MONO);
 
       wrap(judgeLine(), PAD + 10, 726, W - PAD * 2 - 20, 50, 32, '#2a3038', SERIF);
