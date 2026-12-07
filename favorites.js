@@ -1,11 +1,15 @@
 /* MYL 收藏：收藏城市 / 线路 + 收藏夹弹窗
- * 本轮以本地存储为主（无需登录、离线可用）；云端同步预留接口。
+ * 渐进式云端同步：
+ * - 未登录 / 离线 / 数据库不可用：纯本机 localStorage，行为与旧版一致；
+ * - 登录后：启动时拉取云端收藏合并到本机；新增 / 取消收藏异步同步到云端；
+ * - 云端读写失败一律静默降级，不阻塞本地操作与界面。
  * 心标点击不触发卡片本身的目的地弹窗。
  */
 (function () {
     'use strict';
 
     var STORE_KEY = 'myl_favs';
+    var DEVICE_KEY = 'myl_device';
 
     function load() {
         try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
@@ -19,6 +23,84 @@
     function findIndex(list, key) {
         for (var i = 0; i < list.length; i++) if (list[i].key === key) return i;
         return -1;
+    }
+
+    /* ---------- 云端同步层（可选，失败静默降级） ---------- */
+
+    function getDeviceKey() {
+        var k = localStorage.getItem(DEVICE_KEY);
+        if (!k) {
+            k = 'd-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+            try { localStorage.setItem(DEVICE_KEY, k); } catch (e) {}
+        }
+        return k;
+    }
+
+    function getClient() {
+        var cfg = window.AUTH_CONFIG || {};
+        if (!window.supabase || !cfg.url || !cfg.key) return null;
+        try { return window.supabase.createClient(cfg.url, cfg.key); }
+        catch (e) { return null; }
+    }
+
+    /* 仅在登录态执行回调；未登录直接跳过，不上云 */
+    function withSession(client, cb) {
+        if (!client) return;
+        client.auth.getSession().then(function (r) {
+            var s = r.data && r.data.session;
+            if (s && s.user) cb(s);
+        }).catch(function () {});
+    }
+
+    /* 启动拉取：把云端已收藏的条目合并进本机，按 key 去重 */
+    function cloudPull() {
+        var client = getClient();
+        if (!client) return;
+        withSession(client, function () {
+            client.from('favorites')
+                .select('key,name,dest,kind')
+                .eq('device_key', getDeviceKey())
+                .then(function (res) {
+                    if (res.error || !Array.isArray(res.data)) return;
+                    var local = load();
+                    var have = {};
+                    local.forEach(function (f) { have[f.key] = f; });
+                    var changed = false;
+                    res.data.forEach(function (c) {
+                        if (c && c.key && !have[c.key]) {
+                            local.push({ key: c.key, name: c.name, dest: c.dest, kind: c.kind });
+                            changed = true;
+                        }
+                    });
+                    if (changed) save(local);
+                })
+                .catch(function () {});
+        });
+    }
+
+    function cloudUpsert(meta) {
+        var client = getClient();
+        if (!client) return;
+        withSession(client, function () {
+            client.from('favorites').upsert({
+                device_key: getDeviceKey(),
+                key: meta.key,
+                name: meta.name,
+                dest: meta.dest,
+                kind: meta.kind
+            }).catch(function () {});
+        });
+    }
+
+    function cloudRemove(meta) {
+        var client = getClient();
+        if (!client) return;
+        withSession(client, function () {
+            client.from('favorites')
+                .delete()
+                .match({ device_key: getDeviceKey(), key: meta.key })
+                .catch(function () {});
+        });
     }
 
     /* ---------- 心标注入 ---------- */
@@ -75,8 +157,13 @@
         if (!meta || !meta.key) return;
         var list = load();
         var idx = findIndex(list, meta.key);
-        if (idx >= 0) list.splice(idx, 1);
-        else list.push(meta);
+        if (idx >= 0) {
+            list.splice(idx, 1);
+            cloudRemove(meta);
+        } else {
+            list.push(meta);
+            cloudUpsert(meta);
+        }
         save(list);
         decorateCards();
     }
@@ -154,10 +241,13 @@
         var entry = document.getElementById('favEntry');
         if (entry) entry.addEventListener('click', function (e) { e.preventDefault(); openFavModal(); });
         var closeBtn = document.querySelector('#favModal .modal-close');
-        if (closeBtn) closeBtn.addEventListener('click', closeFavModal);
+        if (closeBtn) closeBtn.addEventListener('click', function () { closeFavModal(); });
         var overlay = document.querySelector('#favModal .modal-overlay');
-        if (overlay) overlay.addEventListener('click', closeFavModal);
+        if (overlay) overlay.addEventListener('click', function () { closeFavModal(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFavModal(); });
+
+        // 登录态下拉取云端收藏合并；未登录/失败不影响本机
+        cloudPull();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
