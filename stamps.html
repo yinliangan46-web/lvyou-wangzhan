@@ -139,6 +139,9 @@
 <script src="city-augment-12.js"></script>
 <script src="city-augment-13.js"></script>
 <script src="guide-patch.js"></script>
+<script src="lib/supabase.umd.min.js"></script>
+<script src="auth-config.js"></script>
+<script src="stamp-sync.js"></script>
 <script src="photo-store.js"></script>
 <script>
 var KEY='myl-stamps';
@@ -259,10 +262,15 @@ $('fileInput').onchange=function(){
       }
       var a=load();
       a=a.filter(function(x){return x.key!==p.key;});
-      a.push({key:p.key,city:p.city,spot:p.spot,date:chosenDate()});
+      var rec={key:p.key,city:p.city,spot:p.spot,date:chosenDate()};
+      a.push(rec);
       if(!save(a)&&MYLPhoto.mode==='ls'){
         alert('本机空间满了。先去册页导出备份，再删两张旧印记就能继续记。');
         self.value='';pending=null;return;
+      }
+      if(window.MYLStampSync){
+        MYLStampSync.upsert(rec);
+        MYLStampSync.uploadPhoto(p.key,url);
       }
       pending=null;self.value='';
       if($('qSpot')) $('qSpot').value='';
@@ -284,7 +292,7 @@ function renderWall(){
   Array.prototype.forEach.call(document.querySelectorAll('.del'),function(d){
     d.onclick=function(){
       var arr=load(),gone=arr[+d.dataset.i];arr.splice(+d.dataset.i,1);
-      if(gone&&gone.key) MYLPhoto.del(gone.key);
+      if(gone&&gone.key){ MYLPhoto.del(gone.key); if(window.MYLStampSync) MYLStampSync.remove(gone.key); }
       save(arr);renderSpots();renderWall();
     };
   });
@@ -307,7 +315,9 @@ function renderWall(){
         var arr2=load();
         if(!arr2[i]) return;
         arr2[i].date=fmtDate(inp.value)||arr2[i].date;
-        save(arr2); renderSpots(); renderWall();
+        save(arr2);
+        if(window.MYLStampSync&&arr2[i]) MYLStampSync.upsert({key:arr2[i].key,city:arr2[i].city,spot:arr2[i].spot,date:arr2[i].date});
+        renderSpots(); renderWall();
       };
       inp.onblur=function(){ if(!done) renderWall(); };
     };
@@ -339,6 +349,12 @@ if(window.MYLPhoto){
       $('wall').parentNode.insertBefore(t,$('wall'));
     }
   });
+}
+/* 登录后拉取账号云端印记合并本机；有新增则刷新一次让册页按最新数据重画 */
+if(window.MYLStampSync){
+  MYLStampSync.ready().then(function(){ return MYLStampSync.pull(); })
+    .then(function(r){ if(r&&r.needReload) location.reload(); })
+    .catch(function(){});
 }
 </script>
 <script src="ai-strip.js?v=20261202b"></script>

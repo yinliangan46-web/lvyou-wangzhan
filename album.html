@@ -132,8 +132,19 @@
     <button type="button" id="pvDl">下载文件</button>
   </div>
 </div>
+<script src="lib/supabase.umd.min.js"></script>
+<script src="auth-config.js"></script>
+<script src="stamp-sync.js"></script>
 <script src="photo-store.js"></script>
 <script src="album-geo.js?v=20261202a"></script>
 <script src="album.js?v=20261202q"></script>
+<script>
+/* 登录后拉取账号云端印记合并本机；有本机缺失记录则刷新一次，按最新数据重画集册 */
+if (window.MYLStampSync) {
+  MYLStampSync.ready().then(function () { return MYLStampSync.pull(); })
+    .then(function (r) { if (r && r.needReload) location.reload(); })
+    .catch(function () {});
+}
+</script>
 </body>
 </html>

@@ -9,7 +9,6 @@
     'use strict';
 
     var STORE_KEY = 'myl_favs';
-    var DEVICE_KEY = 'myl_device';
 
     function load() {
         try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
@@ -27,15 +26,6 @@
 
     /* ---------- 云端同步层（可选，失败静默降级） ---------- */
 
-    function getDeviceKey() {
-        var k = localStorage.getItem(DEVICE_KEY);
-        if (!k) {
-            k = 'd-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-            try { localStorage.setItem(DEVICE_KEY, k); } catch (e) {}
-        }
-        return k;
-    }
-
     function getClient() {
         var cfg = window.AUTH_CONFIG || {};
         if (!window.supabase || !cfg.url || !cfg.key) return null;
@@ -52,14 +42,15 @@
         }).catch(function () {});
     }
 
-    /* 启动拉取：把云端已收藏的条目合并进本机，按 key 去重 */
+    /* 启动拉取：把账号云端已收藏的条目合并进本机，按 key 去重 */
     function cloudPull() {
         var client = getClient();
         if (!client) return;
-        withSession(client, function () {
+        withSession(client, function (s) {
+            var uid = s.user.id;
             client.from('favorites')
                 .select('key,name,dest,kind')
-                .eq('device_key', getDeviceKey())
+                .eq('user_id', uid)
                 .then(function (res) {
                     if (res.error || !Array.isArray(res.data)) return;
                     var local = load();
@@ -81,24 +72,31 @@
     function cloudUpsert(meta) {
         var client = getClient();
         if (!client) return;
-        withSession(client, function () {
-            client.from('favorites').upsert({
-                device_key: getDeviceKey(),
-                key: meta.key,
-                name: meta.name,
-                dest: meta.dest,
-                kind: meta.kind
-            }).catch(function () {});
+        withSession(client, function (s) {
+            var uid = s.user.id;
+            /* 老表无账号唯一约束：先删后插，避免重复收藏产生重复行 */
+            client.from('favorites').delete().match({ user_id: uid, key: meta.key })
+                .then(function () {
+                    client.from('favorites').insert({
+                        user_id: uid,
+                        key: meta.key,
+                        name: meta.name,
+                        dest: meta.dest,
+                        kind: meta.kind
+                    }).catch(function () {});
+                })
+                .catch(function () {});
         });
     }
 
     function cloudRemove(meta) {
         var client = getClient();
         if (!client) return;
-        withSession(client, function () {
+        withSession(client, function (s) {
+            var uid = s.user.id;
             client.from('favorites')
                 .delete()
-                .match({ device_key: getDeviceKey(), key: meta.key })
+                .match({ user_id: uid, key: meta.key })
                 .catch(function () {});
         });
     }
