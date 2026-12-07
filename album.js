@@ -941,11 +941,9 @@
       function ganzhi(y) { var i = (((y - 4) % 60) + 60) % 60; return GAN[i % 10] + ZHI[i % 12]; }
       function cnYear(y) { return String(y).split('').map(function (d) { return CN[+d]; }).join(''); }
 
-      /* 预载书法字体，避免导出时回退到衬线 */
+      /* 预载烫金衬线字体，避免导出时回退 */
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('132px "Liu Jian Mao Cao"');
-        document.fonts.load('150px "Zhi Mang Xing"');
-        document.fonts.load('16px "Ma Shan Zheng"');
+        document.fonts.load('700 118px "Noto Serif SC"');
       }
 
       function chash(x) {
@@ -1109,61 +1107,54 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(PAD, 56, W - PAD * 2, 528);
 
-      /* 层1：透明汉字年份背景（竖排，低透明叠于淡照片上） */
+      /* 烫金阿拉伯年份大字（横排，右侧） */
       (function () {
-        var chars = cnYear(VIEW_YEAR_LABEL).split('');
-        var fs = 150, x = W - 108, y = 116, lh = 150;
+        var fs = 118, cx = 730, cy = 352;
         ctx.save();
-        ctx.globalAlpha = .10;
-        ctx.fillStyle = '#eef3f7';
-        ctx.textAlign = 'center';
-        chars.forEach(function (ch, i) {
-          ctx.font = fs + 'px "Zhi Mang Xing","Ma Shan Zheng",serif';
-          ctx.fillText(ch, x, y + i * lh);
-        });
-        ctx.restore();
-      })();
-
-      /* 层2：狂草年份大字 + 墨点飞溅（固定种子，导出可复现） */
-      (function () {
-        var fs = 132, cx = 760, cy = 360;
-        var brush = '"Liu Jian Mao Cao","Zhi Mang Xing",serif';
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(-5 * Math.PI / 180);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = fs + 'px ' + brush;
-        ctx.fillStyle = '#f2f6fb';
-        ctx.fillText(VIEW_YEAR_LABEL, 0, 0);
-        var wNum = ctx.measureText(VIEW_YEAR_LABEL).width;
-        var seed = 0;
-        for (var k = 0; k < VIEW_YEAR_LABEL.length; k++) seed = seed * 31 + VIEW_YEAR_LABEL.charCodeAt(k);
-        for (var i = 0; i < 22; i++) {
-          seed = (seed * 1103515245 + 12345) % 2147483648;
-          var rx = ((seed % 1000) / 1000 - .5) * (wNum + 90);
-          seed = (seed * 1103515245 + 12345) % 2147483648;
-          var ry = ((seed % 1000) / 1000 - .5) * (fs + 50);
-          var rd = 1 + (seed % 3) * .8;
-          ctx.globalAlpha = .5;
-          ctx.beginPath(); ctx.arc(rx, ry, rd, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.font = '700 ' + fs + 'px "Noto Serif SC",Georgia,"Times New Roman",serif';
+        var grad = ctx.createLinearGradient(0, cy - fs / 2, 0, cy + fs / 2);
+        grad.addColorStop(0, '#fdf0c6');
+        grad.addColorStop(.35, '#ecd07a');
+        grad.addColorStop(.6, '#c99a2e');
+        grad.addColorStop(1, '#8a6818');
+        ctx.shadowColor = 'rgba(0,0,0,.45)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = grad;
+        ctx.fillText(VIEW_YEAR_LABEL, cx, cy);
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(96,70,16,.55)';
+        ctx.strokeText(VIEW_YEAR_LABEL, cx, cy);
         ctx.restore();
       })();
 
-      /* 层3：干支椭圆小印章（细绿边，竖排干支毛笔字） */
+      /* 金色圆徽章：双圈金边 + 四角星 + ANNUAL 小字 */
       (function () {
-        var gz = ganzhi(VIEW_YEAR_LABEL);
-        var cx = 928, cy = 150, rx = 32, ry = 42;
+        var cx = 932, cy = 172, R = 44;
+        var gold = '#e6c25a';
         ctx.save();
-        ctx.strokeStyle = 'rgba(200,255,61,.7)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, R - 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#f3d98a';
+        var sr = 13;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - sr);
+        ctx.quadraticCurveTo(cx, cy, cx + sr, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy + sr);
+        ctx.quadraticCurveTo(cx, cy, cx - sr, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy - sr);
+        ctx.fill();
+        ctx.fillStyle = gold;
+        ctx.font = '600 13px ui-monospace,Menlo,monospace';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#c8ff3d';
-        ctx.font = '17px "Ma Shan Zheng","Zhi Mang Xing",serif';
-        ctx.fillText(gz.charAt(0), cx, cy - 6);
-        ctx.fillText(gz.charAt(1), cx, cy + 14);
+        ctx.textBaseline = 'top';
+        ctx.fillText('ANNUAL', cx, cy + R + 10);
         ctx.restore();
       })();
 
