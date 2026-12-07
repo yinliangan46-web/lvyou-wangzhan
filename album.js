@@ -1085,55 +1085,46 @@
         cover(coverIm, 0, 0, W, 640);
         ctx.globalAlpha = 1;
       }
-      /* 背景水印年份 */
-      ctx.save();
-      ctx.globalAlpha = .09;
-      ctx.fillStyle = '#c8ff3d';
-      ctx.font = '250px "Noto Serif SC","Songti SC",serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(VIEW_YEAR_LABEL, W - PAD, 330);
-      ctx.restore();
+      /* 封面深色渐变遮罩：左侧白字区压暗，保证淡照片上文字与标签清晰 */
+      var maskG = ctx.createLinearGradient(0, 0, W, 0);
+      maskG.addColorStop(0, 'rgba(10,12,15,.55)');
+      maskG.addColorStop(.55, 'rgba(10,12,15,.16)');
+      maskG.addColorStop(1, 'rgba(10,12,15,.30)');
+      ctx.fillStyle = maskG;
+      ctx.fillRect(0, 0, W, 640);
 
       ctx.strokeStyle = 'rgba(200,255,61,.28)';
       ctx.lineWidth = 1;
       ctx.strokeRect(PAD, 56, W - PAD * 2, 528);
 
-      /* 右上：年度烫印徽章（齿孔双环 + 大号衬线年份） */
+      /* 右上：潮流年份贴纸标签（亮绿撞色 + 粗黑年份 + 轻倾斜投影） */
       (function () {
-        var cx = W - PAD - 92, cy = 178, R = 92;
-        ctx.save();
-        /* 半透明底衬，保证亮/暗背景上都压得住 */
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(12,15,19,.42)'; ctx.fill();
-        /* 外环粗亮绿 */
-        ctx.lineWidth = 3; ctx.strokeStyle = '#c8ff3d';
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-        /* 内环齿孔虚线 */
-        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(200,255,61,.55)';
-        ctx.setLineDash([4, 5]);
-        ctx.beginPath(); ctx.arc(cx, cy, R - 12, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        /* 顶部小标签 */
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(232,238,244,.92)';
-        ctx.font = '12px ui-monospace,monospace';
-        ctx.fillText('MYL · 拾迹', cx, cy - 42);
-        /* 两侧小菱星 */
-        ctx.fillStyle = '#c8ff3d';
-        [[cx - 46, cy - 2], [cx + 46, cy - 2]].forEach(function (pt) {
+        var bw = 214, bh = 120, bx = W - PAD - bw, by = 92;
+        function rr(x, y, w, h, r) {
           ctx.beginPath();
-          ctx.moveTo(pt[0], pt[1] - 5); ctx.lineTo(pt[0] + 5, pt[1]);
-          ctx.lineTo(pt[0], pt[1] + 5); ctx.lineTo(pt[0] - 5, pt[1]);
-          ctx.closePath(); ctx.fill();
-        });
-        /* 大号年份（亮绿粗衬线） */
-        ctx.fillStyle = '#c8ff3d';
-        ctx.font = '700 46px "Noto Serif SC","Songti SC",serif';
-        ctx.fillText(VIEW_YEAR_LABEL, cx, cy + 12);
-        /* 底部 ANNUAL */
-        ctx.fillStyle = 'rgba(200,255,61,.9)';
-        ctx.font = '12px ui-monospace,monospace';
-        ctx.fillText('A N N U A L', cx, cy + 42);
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+        ctx.save();
+        ctx.translate(bx + bw / 2, by + bh / 2);
+        ctx.rotate(-5 * Math.PI / 180);
+        ctx.shadowColor = 'rgba(0,0,0,.38)';
+        ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
+        rr(-bw / 2, -bh / 2, bw, bh, 26);
+        ctx.fillStyle = '#c8ff3d'; ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 2; ctx.strokeStyle = '#14171c';
+        rr(-bw / 2, -bh / 2, bw, bh, 26); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#14171c';
+        ctx.font = '700 12px ui-monospace,monospace';
+        ctx.fillText('A N N U A L', 0, -bh / 2 + 28);
+        ctx.font = '900 46px -apple-system,"PingFang SC","Noto Sans SC",sans-serif';
+        ctx.fillText(VIEW_YEAR_LABEL, 0, 18);
         ctx.restore();
       })();
 
