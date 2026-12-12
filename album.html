@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600;700&family=Zhi+Mang+Xing&family=Ma+Shan+Zheng&family=Liu+Jian+Mao+Cao&display=swap" />
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
 <link rel="stylesheet" href="album.css?v=20261202l" />
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
 </head>
 <body>
 
@@ -51,9 +54,14 @@
 </section>
 
 <section class="sec" id="stars">
-  <div class="sec-h"><h2>星图 · 底图</h2><em id="starsNote"></em></div>
-  <p class="sec-note">一个点是一座去过的城，点越大去得越多；细线按时间连起你的路线。地图可以拖、可以缩。</p>
-  <div class="sky-map" id="skyMap"></div>
+  <div class="sec-h"><h2>星图 · 足迹</h2><em id="starsNote"></em></div>
+  <p class="sec-note">一个点是一座去过的城，点越大去得越多；细线按时间连起你的路线。可旋转 3D 地球，也可切回平面地图。</p>
+  <div class="map-tabs" role="tablist" aria-label="地图视角切换">
+    <button type="button" class="map-tab on" data-view="globe">🌐 3D 地球</button>
+    <button type="button" class="map-tab" data-view="flat">🗺 平面地图</button>
+  </div>
+  <div class="globe-wrap" id="globe"></div>
+  <div class="sky-map" id="skyMap" hidden></div>
   <div class="sky" id="sky" hidden></div>
 </section>
 
@@ -138,6 +146,7 @@
 <script src="photo-store.js"></script>
 <script src="album-geo.js?v=20261202a"></script>
 <script src="album.js?v=20261202q"></script>
+<script type="module" src="globe.js"></script>
 <script>
 /* 登录后拉取账号云端印记合并本机；有本机缺失记录则刷新一次，按最新数据重画集册 */
 if (window.MYLStampSync) {

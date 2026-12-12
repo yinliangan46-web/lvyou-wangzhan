@@ -274,6 +274,44 @@
     window.__albumFilterMonth = function (m) { window.__albumFilter(m); };
   })();
 
+  /* ================= 3D 足迹地球仪（渲染由 globe.js 模块接管） ================= */
+  (function () {
+    var host = $('globe');
+    if (!host) return;
+    var mapHost = $('skyMap');
+    var points = cities.map(function (c) {
+      var g = GEO[c];
+      return { city: c, lon: g[0], lat: g[1], prov: g[2], n: CNT[c] };
+    });
+    window.MYL_GLOBE = { points: points, recs: REC };
+    if (!points.length) { host.hidden = true; return; }
+
+    var tabs = document.querySelectorAll('.map-tab');
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.classList.toggle('on', x === b); });
+        var v = b.getAttribute('data-view');
+        if (v === 'globe') {
+          host.hidden = false;
+          if (mapHost) mapHost.hidden = true;
+          var fb = $('sky'); if (fb) fb.hidden = true;
+          if (window.MYL_GLOBE_HOOKS && window.MYL_GLOBE_HOOKS.start) window.MYL_GLOBE_HOOKS.start();
+        } else {
+          if (window.MYL_GLOBE_HOOKS && window.MYL_GLOBE_HOOKS.stop) window.MYL_GLOBE_HOOKS.stop();
+          host.hidden = true;
+          if (mapHost) mapHost.hidden = false;
+          setTimeout(function () {
+            if (window.__albumMap && window.L) {
+              window.__albumMap.invalidateSize();
+              var lls = points.map(function (p) { return [p.lat, p.lon]; });
+              window.__albumMap.fitBounds(window.L.latLngBounds(lls), { padding: [34, 34], maxZoom: 8 });
+            }
+          }, 60);
+        }
+      });
+    });
+  })();
+
   /* ================= 3. 星图（高德底图 + 点位覆盖，失败回退 SVG） ================= */
   (function () {
     var host = $('sky'), mapHost = $('skyMap');
@@ -296,6 +334,7 @@
     if (mapHost && window.L && window.L.map) {
       try {
         var m = L.map(mapHost, { scrollWheelZoom: true, zoomSnap: .5, minZoom: 3 });
+        window.__albumMap = m;
         L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
           subdomains: ['1', '2', '3', '4'], maxZoom: 18, minZoom: 3,
           attribution: '底图 © 高德地图'
