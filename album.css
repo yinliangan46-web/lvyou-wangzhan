@@ -207,6 +207,22 @@ body {
 .tk-note:empty::before { content: '点这里写字'; color: #5d6673; }
 .tk-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 9px 12px 0; font-size: 11px; color: #cbd2dc; }
 .tk-meta i { font-size: 10px; margin-right: 3px; color: #8b95a3; }
+.tk-exif { display: none; flex-wrap: wrap; gap: 5px 10px; padding: 8px 12px 0; font-size: 10.5px; color: #cbd2dc; }
+.tk-exif.on { display: flex; }
+.tk-exif .ex { display: inline-flex; align-items: baseline; gap: 4px; }
+.tk-exif .ex em { font-style: normal; color: #8b95a3; }
+
+/* 灯箱 */
+.lb { position: fixed; inset: 0; z-index: 999; display: none; }
+.lb.on { display: block; }
+.lb-mask { position: absolute; inset: 0; background: rgba(6, 8, 12, .9); backdrop-filter: blur(4px); }
+.lb-body { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 14px; }
+.lb-img { max-width: 100%; max-height: 74vh; border-radius: 14px; object-fit: contain; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.lb-exif { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 720px; font-size: 12.5px; color: #e6eaf0; }
+.lb-exif .ex em { font-style: normal; color: #8b95a3; margin-right: 4px; }
+.lb-exif .lb-loading, .lb-exif .lb-note { color: #8b95a3; font-size: 12px; }
+.lb-close { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 16px; cursor: pointer; }
+.lb-close:hover { background: rgba(255,255,255,.18); }
 .tk-wp {
     flex: 0 0 auto; margin: 8px 10px 10px; padding: 8px 12px; cursor: pointer;
     border: 1px solid rgba(200, 255, 61, .35); border-radius: 9px;

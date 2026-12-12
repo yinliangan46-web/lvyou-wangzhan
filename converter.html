@@ -51,6 +51,7 @@
   .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--primary);margin-left:8px;font-weight:500}
   @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
 </style>
+<link rel="stylesheet" href="hub-nav.css" />
 </head>
 <body>
 <header>
@@ -313,5 +314,6 @@ document.getElementById('convTime').addEventListener('input',renderTz);
 renderTz();
 setInterval(renderTz, 30000);
 </script>
+<script src="hub-nav.js"></script>
 </body>
 </html>

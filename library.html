@@ -59,6 +59,7 @@
   .detail-note textarea{width:100%;min-height:90px}
   @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cover{height:120px;font-size:30px}}
 </style>
+<link rel="stylesheet" href="hub-nav.css" />
 </head>
 <body>
 <header>
@@ -138,7 +139,8 @@
 <script>
 (function () {
   'use strict';
-  var KEY = 'myl-library';
+  var KEY = 'myl-library'; // 旧 localStorage 键，仅用于一次性迁移
+  var DB_NAME = 'myl-library-db', STORE = 'books';
   var CATS = ['旅游', '技术', '法律', '文学', '其他'];
   var COLORS = [['#2563eb', '#60a5fa'], ['#4d7c0f', '#84cc16'], ['#b45309', '#f59e0b'], ['#7c3aed', '#a78bfa'], ['#0f766e', '#2dd4bf'], ['#be185d', '#ec4899']];
 
@@ -151,13 +153,42 @@
     { id: 'b6', title: '乡土中国', author: '费孝通', cat: '文学', intro: '差序格局、礼俗秩序，理解基层社会结构的经典小册子。', progress: 100, note: '', c: 5 }
   ];
 
-  function load() {
-    try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return Array.isArray(v) ? v : SEED.slice(); }
-    catch (e) { return SEED.slice(); }
+  /* ---------- IndexedDB 封装 ---------- */
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
   }
-  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  function idbRun(mode, fn) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var t = db.transaction(STORE, mode);
+        fn(t.objectStore(STORE));
+        t.oncomplete = function () { res(); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+  function idbAll() {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var q = db.transaction(STORE).objectStore(STORE).getAll();
+        q.onsuccess = function () { res(q.result || []); };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  function idbPut(b) { return idbRun('readwrite', function (s) { s.put(b); }); }
+  function idbDel(id) { return idbRun('readwrite', function (s) { s.delete(id); }); }
+  function idbBulk(arr) { return idbRun('readwrite', function (s) { arr.forEach(function (b) { s.put(b); }); }); }
 
-  var books = load();
+  var books = [];
   var activeCat = '全部';
   var kw = '';
   var editingId = null;
@@ -166,7 +197,9 @@
   var meta = document.getElementById('libMeta');
   var filters = document.getElementById('libFilters');
 
-  function uid() { return 'b' + Date.now().toString(36); }
+  function uid() { return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function renderFilters() {
     var cats = ['全部'].concat(CATS);
@@ -192,11 +225,11 @@
       return;
     }
     grid.innerHTML = list.map(function (b) {
-      var col = COLORS[b.c % COLORS.length];
+      var col = COLORS[(b.c || 0) % COLORS.length];
       var first = (b.title || '?').charAt(0);
       return '<div class="book" data-id="' + b.id + '">' +
         '<div class="cover" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')">' +
-          '<span class="cat">' + b.cat + '</span>' + first + '</div>' +
+          '<span class="cat">' + esc(b.cat) + '</span>' + esc(first) + '</div>' +
         '<div class="book-body">' +
           '<h3>' + esc(b.title) + '</h3>' +
           '<div class="author">' + esc(b.author || '—') + '</div>' +
@@ -206,8 +239,6 @@
     }).join('');
   }
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
   /* 分类筛选 */
   filters.addEventListener('click', function (e) {
     var btn = e.target.closest('.chip'); if (!btn) return;
@@ -215,8 +246,10 @@
   });
   document.getElementById('libSearch').addEventListener('input', function (e) { kw = e.target.value.trim().toLowerCase(); render(); });
 
-  /* 添加 */
+  /* 添加 / 编辑 */
   var modal = document.getElementById('libModal');
+  var fTitle = document.getElementById('fTitle'), fAuthor = document.getElementById('fAuthor'),
+      fCat = document.getElementById('fCat'), fIntro = document.getElementById('fIntro'), fProgress = document.getElementById('fProgress');
   document.getElementById('libAdd').addEventListener('click', function () {
     editingId = null;
     document.getElementById('libModalTitle').textContent = '添加一本书';
@@ -231,15 +264,17 @@
       intro: fIntro.value.trim(), progress: Math.max(0, Math.min(100, +fProgress.value || 0)),
       note: '', c: Math.floor(Math.random() * COLORS.length)
     };
-    if (editingId) { var b = books.find(function (x) { return x.id === editingId; }); if (b) Object.assign(b, rec); }
-    else { rec.id = uid(); books.push(rec); }
-    save(books); modal.classList.add('hidden'); render();
+    if (editingId) {
+      var b = books.find(function (x) { return x.id === editingId; });
+      if (b) { Object.assign(b, rec); b.id = editingId; idbPut(b).then(render); }
+    } else {
+      rec.id = uid(); books.push(rec); idbPut(rec).then(render);
+    }
+    modal.classList.add('hidden'); render();
   });
 
   /* 详情 */
   var detail = document.getElementById('detailModal');
-  var fTitle = document.getElementById('fTitle'), fAuthor = document.getElementById('fAuthor'),
-      fCat = document.getElementById('fCat'), fIntro = document.getElementById('fIntro'), fProgress = document.getElementById('fProgress');
   var dTitle = document.getElementById('dTitle'), dIntro = document.getElementById('dIntro'),
       dAuthor = document.getElementById('dAuthor'), dNote = document.getElementById('dNote'), dProgress = document.getElementById('dProgress');
   var cur = null;
@@ -259,17 +294,31 @@
     if (!cur) return;
     cur.author = dAuthor.value.trim(); cur.note = dNote.value.trim();
     cur.progress = Math.max(0, Math.min(100, +dProgress.value || 0));
-    save(books); detail.classList.add('hidden'); render();
+    idbPut(cur).then(function () { detail.classList.add('hidden'); render(); });
   });
   document.getElementById('dDelete').addEventListener('click', function () {
     if (!cur) return;
     if (!confirm('删除《' + cur.title + '》？')) return;
-    books = books.filter(function (x) { return x.id !== cur.id; });
-    save(books); detail.classList.add('hidden'); render();
+    var id = cur.id;
+    books = books.filter(function (x) { return x.id !== id; });
+    idbDel(id).then(function () { detail.classList.add('hidden'); render(); });
   });
 
-  renderFilters(); render();
+  /* 启动：IDB 为空时从旧 localStorage 迁移 */
+  idbAll().then(function (existing) {
+    if (existing.length) { books = existing; }
+    else {
+      var old = [];
+      try { old = JSON.parse(localStorage.getItem(KEY) || 'null') || []; } catch (e) {}
+      books = Array.isArray(old) && old.length ? old : SEED.slice();
+      return idbBulk(books).then(function () {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+      });
+    }
+  }).catch(function () { books = SEED.slice(); })
+  .then(function () { renderFilters(); render(); });
 })();
 </script>
+<script src="hub-nav.js"></script>
 </body>
 </html>

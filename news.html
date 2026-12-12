@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#2563eb" />
 <title>资讯台 · MYL旅行</title>
-<meta name="description" content="AI 与开发趋势、旅行灵感与站内入口的聚合信息台。" />
+<meta name="description" content="聚合 GitHub 热门开源、Hacker News 技术热点与旅行灵感入口。" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 <style>
@@ -18,24 +18,32 @@
   .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
   .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
-  .hero{padding:30px 0 10px}
+  .hero{padding:30px 0 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
   .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
   .hero p{color:var(--muted);font-size:15px}
+  .hero .refresh{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-size:12.5px;color:var(--primary);cursor:pointer;font-family:inherit}
   .group{margin:26px 0 8px}
   .group h2{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
   .group h2 i{color:var(--primary)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-  .entry{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:transform .18s,box-shadow .18s}
+  .group h2 .src{margin-left:auto;font-size:11px;color:var(--muted);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .entry{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:8px;transition:transform .18s,box-shadow .18s}
   .entry:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(20,50,100,.12)}
-  .entry .ico{width:46px;height:46px;border-radius:13px;background:var(--soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px}
-  .entry.inside .ico{background:#f0f9e6;color:var(--green)}
-  .entry h3{font-size:16px;font-weight:700}
-  .entry p{font-size:13px;color:var(--muted)}
-  .entry .go{margin-top:auto;color:var(--primary);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-  .entry.inside .go{color:var(--green)}
+  .entry h3{font-size:15px;font-weight:700;line-height:1.45}
+  .entry p{font-size:12.5px;color:var(--muted);flex:1}
+  .entry .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted)}
+  .entry .meta i{margin-right:3px}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;background:var(--soft);color:var(--primary);border-radius:999px;padding:2px 9px}
+  .entry.inside .badge{background:#f0f9e6;color:var(--green)}
+  .skeleton{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .sk{height:13px;border-radius:7px;background:var(--soft);margin-bottom:9px}
+  .sk.w60{width:60%}.sk.w40{width:40%}
+  .fallback{font-size:12.5px;color:var(--muted);padding:14px 4px}
+  .fallback a{color:var(--primary)}
   .note{color:var(--muted);font-size:12.5px;margin:10px 0 36px}
   @media(max-width:620px){.grid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="hub-nav.css" />
 </head>
 <body>
 <header>
@@ -53,13 +61,21 @@
 
 <main class="container">
   <section class="hero">
-    <h1>资讯台</h1>
-    <p>AI 与开发趋势、旅行灵感，以及本站常用入口，收在一栏。</p>
+    <div>
+      <h1>资讯台</h1>
+      <p>热门开源仓库、技术热点与旅行灵感，实时聚合在一栏。</p>
+    </div>
+    <button type="button" class="refresh" id="refresh"><i class="fas fa-rotate"></i> 刷新</button>
   </section>
 
   <section class="group">
-    <h2><i class="fas fa-robot"></i> AI 与开发趋势</h2>
-    <div class="grid" id="gridTech"></div>
+    <h2><i class="fab fa-github"></i> 热门开源仓库<span class="src" id="ghSrc">GitHub · 近月星标</span></h2>
+    <div class="grid" id="gridGithub"></div>
+  </section>
+
+  <section class="group">
+    <h2><i class="fas fa-fire"></i> 技术热点<span class="src" id="hnSrc">Hacker News 实时榜</span></h2>
+    <div class="grid" id="gridHn"></div>
   </section>
 
   <section class="group">
@@ -72,19 +88,86 @@
     <div class="grid" id="gridInside"></div>
   </section>
 
-  <p class="note">外链在新窗口打开，内容与更新频率由对应站点提供；本站仅做入口聚合。</p>
+  <p class="note">外链在新窗口打开；GitHub / Hacker News 内容由对应平台提供，受网络与接口限流影响，加载失败时给出静态入口。</p>
 </main>
 
 <script src="site-foot.js?v=20261202b"></script>
 <script>
 (function () {
   'use strict';
-  var TECH = [
-    { ico: 'fa-newspaper', title: 'Hacker News', desc: '海外技术社区热点与创业者讨论，实时榜单。', href: 'https://news.ycombinator.com' },
-    { ico: 'fa-code-branch', title: 'GitHub Trending', desc: '近期热门开源项目与增长最快的仓库。', href: 'https://github.com/trending' },
-    { ico: 'fa-robot', title: 'DeepSeek', desc: '大模型与智能体能力跟进，模型与产品更新。', href: 'https://www.deepseek.com' },
-    { ico: 'fa-comments', title: 'V2EX', desc: '国内开发者创意工作者社区，技术与职场讨论。', href: 'https://www.v2ex.com' }
-  ];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function skel(n) {
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<div class="skeleton"><div class="sk w60"></div><div class="sk"></div><div class="sk w40"></div></div>';
+    return h;
+  }
+
+  /* ---------- GitHub 热门仓库 ---------- */
+  var GH_URL = 'https://api.github.com/search/repositories?q=created:>2026-10-13&sort=stars&order=desc&per_page=8';
+  function renderGithub(list) {
+    var el = document.getElementById('gridGithub');
+    if (!list.length) {
+      el.innerHTML = '<div class="fallback">暂时拉不到仓库榜单，可直接看 <a href="https://github.com/trending" target="_blank" rel="noopener">GitHub Trending</a>。</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (r) {
+      var desc = r.description || '暂无描述。';
+      var lang = r.language ? '<span><i class="fas fa-code"></i> ' + esc(r.language) + '</span>' : '';
+      return '<a class="entry" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' +
+        '<span class="badge"><i class="fab fa-github"></i> ' + esc(r.full_name) + '</span>' +
+        '<h3>' + esc(r.description ? r.full_name : r.full_name) + '</h3>' +
+        '<p>' + esc(desc) + '</p>' +
+        '<div class="meta">' + lang +
+          '<span><i class="fas fa-star"></i> ' + (r.stargazers_count || 0) + '</span>' +
+          '<span><i class="fas fa-code-branch"></i> ' + (r.forks_count || 0) + '</span>' +
+        '</div></a>';
+    }).join('');
+  }
+  function loadGithub() {
+    var el = document.getElementById('gridGithub');
+    el.innerHTML = skel(4);
+    fetch(GH_URL, { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { renderGithub(d.items || []); })
+      .catch(function () { renderGithub([]); });
+  }
+
+  /* ---------- Hacker News 热点 ---------- */
+  var HN_TOP = 'https://hacker-news.firebaseio.com/v0/topstories.json';
+  function hnItem(id) { return fetch('https://hacker-news.firebaseio.com/v0/item/' + id + '.json').then(function (r) { return r.json(); }); }
+  function renderHn(list) {
+    var el = document.getElementById('gridHn');
+    if (!list.length) {
+      el.innerHTML = '<div class="fallback">暂时拉不到 HN 榜单，可直接看 <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News</a>。</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (h) {
+      var url = h.url || ('https://news.ycombinator.com/item?id=' + h.id);
+      var title = h.title || '(无标题)';
+      return '<a class="entry" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+        '<span class="badge"><i class="fas fa-fire"></i> HN</span>' +
+        '<h3>' + esc(title) + '</h3>' +
+        '<div class="meta">' +
+          '<span><i class="fas fa-user"></i> ' + esc(h.by || '—') + '</span>' +
+          '<span><i class="fas fa-star"></i> ' + (h.score || 0) + '</span>' +
+          '<span><i class="fas fa-comment"></i> ' + (h.descendants || 0) + '</span>' +
+        '</div></a>';
+    }).join('');
+  }
+  function loadHn() {
+    var el = document.getElementById('gridHn');
+    el.innerHTML = skel(4);
+    fetch(HN_TOP)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (ids) {
+        return Promise.all(ids.slice(0, 8).map(hnItem));
+      })
+      .then(function (items) { renderHn(items.filter(Boolean)); })
+      .catch(function () { renderHn([]); });
+  }
+
+  /* ---------- 静态：旅行灵感 / 本站入口 ---------- */
   var TRAVEL = [
     { ico: 'fa-plane', title: '马蜂窝', desc: '旅行攻略、游记与目的地灵感聚合。', href: 'https://www.mafengwo.cn' },
     { ico: 'fa-map', title: '携程攻略', desc: '目的地景点、行程与出行贴士。', href: 'https://you.ctrip.com' },
@@ -97,21 +180,23 @@
     { ico: 'fa-star', title: '发现', desc: '按主题与片区浏览站点内容。', href: 'discover.html' },
     { ico: 'fa-layer-group', title: '数字图书馆', desc: '个人书架与读书笔记。', href: 'library.html' }
   ];
-
-  function render(elId, list, inside) {
+  function renderStatic(elId, list, inside) {
     var el = document.getElementById(elId);
     el.innerHTML = list.map(function (x) {
       var ext = x.href.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
       return '<a class="entry' + (inside ? ' inside' : '') + '" href="' + x.href + '"' + ext + '>' +
-        '<div class="ico"><i class="fas ' + x.ico + '"></i></div>' +
-        '<h3>' + x.title + '</h3><p>' + x.desc + '</p>' +
-        '<span class="go">打开 <i class="fas fa-arrow-right"></i></span></a>';
+        '<span class="badge"><i class="fas ' + x.ico + '"></i> ' + esc(x.title) + '</span>' +
+        '<p>' + esc(x.desc) + '</p></a>';
     }).join('');
   }
-  render('gridTech', TECH, false);
-  render('gridTravel', TRAVEL, false);
-  render('gridInside', INSIDE, true);
+
+  function loadAll() { loadGithub(); loadHn(); }
+  renderStatic('gridTravel', TRAVEL, false);
+  renderStatic('gridInside', INSIDE, true);
+  loadAll();
+  document.getElementById('refresh').addEventListener('click', loadAll);
 })();
 </script>
+<script src="hub-nav.js"></script>
 </body>
 </html>

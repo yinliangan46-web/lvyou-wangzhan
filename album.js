@@ -21,6 +21,44 @@
   }
   function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { } }
 
+  /* ---------- EXIF 解析 ---------- */
+  var EXIF_FIELDS = ['Make', 'Model', 'LensModel', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO'];
+  var exifCache = {};
+  function cleanStr(s) { return String(s == null ? '' : s).replace(/\0+$/g, '').trim(); }
+  function fmtShutter(t) {
+    if (t == null || isNaN(t)) return '--';
+    if (t < 1) return '1/' + Math.round(1 / t);
+    return (t >= 1 ? (Math.round(t * 10) / 10) : t) + 's';
+  }
+  function exifCard(p) {
+    if (!p) return [];
+    var make = cleanStr(p.Make), model = cleanStr(p.Model);
+    var cam = [make, model].filter(Boolean).join(' ');
+    var lens = cleanStr(p.LensModel);
+    var focal = (p.FocalLength != null && !isNaN(p.FocalLength)) ? Math.round(p.FocalLength) + 'mm' : '';
+    var aperture = (p.FNumber != null && !isNaN(p.FNumber)) ? 'f/' + (Math.round(p.FNumber * 10) / 10) : '';
+    var shutter = fmtShutter(p.ExposureTime);
+    var iso = (p.ISO != null && !isNaN(p.ISO)) ? 'ISO ' + p.ISO : '';
+    var rows = [];
+    if (cam) rows.push({ l: '相机', v: cam });
+    if (lens) rows.push({ l: '镜头', v: lens });
+    if (focal) rows.push({ l: '焦距', v: focal });
+    if (aperture) rows.push({ l: '光圈', v: aperture });
+    if (shutter && shutter !== '--') rows.push({ l: '快门', v: shutter });
+    if (iso) rows.push({ l: 'ISO', v: iso });
+    return rows;
+  }
+  function readExif(key, url) {
+    if (!url) return Promise.resolve(null);
+    if (exifCache[key] !== undefined) return Promise.resolve(exifCache[key]);
+    if (!window.exifr || !window.exifr.parse) { exifCache[key] = null; return Promise.resolve(null); }
+    return fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      return window.exifr.parse(buf, { pick: EXIF_FIELDS });
+    }).then(function (p) {
+      p = p || null; exifCache[key] = p; return p;
+    }).catch(function () { exifCache[key] = null; return null; });
+  }
+
   function parseDate(s) {
     if (!s) return null;
     var m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -212,6 +250,7 @@
               '<span><i class="fas fa-location-dot"></i> ' + esc(r.city || '—') + (r.geo ? ' · ' + r.geo[0].toFixed(2) + ', ' + r.geo[1].toFixed(2) : '') + '</span>' +
               '<span><i class="far fa-calendar"></i> ' + (r.dateStr || '未记日期') + '</span>' +
             '</div>' +
+            '<div class="tk-exif" data-exif="' + esc(r.key) + '"></div>' +
             '<div class="tk-note" contenteditable="true" spellcheck="false" data-note="' + esc(nk) + '">' +
               esc(note) + '</div>' +
             (r.img ? '<button type="button" class="tk-wp" data-wp-k="' + esc(r.key) + '"><i class="far fa-image"></i> 设为首页背景</button>' : '') +
@@ -1568,6 +1607,29 @@
   })();
 
   /* ================= 11. 照片仓就绪后补图 ================= */
+  function exifHTML(rows) {
+    if (!rows.length) return '';
+    return rows.map(function (x) {
+      return '<span class="ex"><em>' + esc(x.l) + '</em>' + esc(x.v) + '</span>';
+    }).join('');
+  }
+  function fillExif() {
+    var boxes = document.querySelectorAll('[data-exif]');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i], key = box.getAttribute('data-exif');
+      var url = (window.MYLPhoto && MYLPhoto.get(key)) || '';
+      if (!url) { var rec = ALLREC.find(function (r) { return r.key === key; }); if (rec) url = rec.img; }
+      if (!url) continue;
+      (function (b, k, u) {
+        readExif(k, u).then(function (p) {
+          var rows = exifCard(p);
+          if (rows.length) { b.innerHTML = exifHTML(rows); b.classList.add('on'); }
+          else { b.classList.remove('on'); b.innerHTML = ''; }
+        });
+      })(box, key, url);
+    }
+  }
+
   if (window.MYLPhoto) {
     MYLPhoto.init().then(function () {
       var boxes = document.querySelectorAll('[data-pk]');
@@ -1582,7 +1644,44 @@
       if (withImg.length && $('coverBg')) {
         $('coverBg').style.backgroundImage = 'url("' + MYLPhoto.get(withImg[withImg.length - 1].key) + '")';
       }
+      fillExif();
     });
+  } else {
+    fillExif();
   }
+
+  /* ================= 12. 灯箱（点击照片放大 + 参数） ================= */
+  (function lightbox() {
+    var lb = document.createElement('div');
+    lb.className = 'lb'; lb.innerHTML =
+      '<div class="lb-mask"></div><div class="lb-body">' +
+      '<img class="lb-img" alt="" />' +
+      '<div class="lb-exif"></div>' +
+      '<button class="lb-close" type="button" aria-label="关闭"><i class="fas fa-xmark"></i></button>' +
+      '</div>';
+    document.body.appendChild(lb);
+    var img = lb.querySelector('.lb-img'), ex = lb.querySelector('.lb-exif');
+    function open(key, url) {
+      if (!url) return;
+      img.src = url; ex.innerHTML = '<span class="lb-loading">读取拍摄参数…</span>';
+      lb.classList.add('on');
+      readExif(key, url).then(function (p) {
+        var rows = exifCard(p);
+        ex.innerHTML = rows.length ? exifHTML(rows) : '<span class="lb-note">这张照片未保留 EXIF 参数</span>';
+      });
+    }
+    function close() { lb.classList.remove('on'); img.src = ''; ex.innerHTML = ''; }
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('lb-close')) { close(); return; }
+      if (t && t.classList && t.classList.contains('lb-mask')) { close(); return; }
+      var ph = t.closest ? t.closest('.tk-photo img') : null;
+      if (ph) {
+        var box = ph.closest('.tk-photo');
+        var key = box ? box.getAttribute('data-pk') : '';
+        open(key, ph.src);
+      }
+    });
+  })();
 
 })();
