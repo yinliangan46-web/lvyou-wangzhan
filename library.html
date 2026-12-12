@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<title>数字图书馆 · MYL旅行</title>
+<meta name="description" content="个人数字书架：收藏的书籍、读书笔记与阅读进度，按分类检索。" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--primary:#2563eb;--bg:#f4f7fc;--card:#fff;--text:#1a2433;--muted:#6b7787;--line:#e6ecf5;--soft:#eef3ff;--radius:16px;--green:#4d7c0f;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:1000px;margin:0 auto;padding:0 18px}
+  header{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
+  .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
+  .hero{padding:30px 0 10px}
+  .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:15px}
+  .lib-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 14px}
+  .lib-search{flex:1;min-width:180px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:14px;background:#fff;color:var(--text)}
+  .lib-search:focus{outline:none;border-color:var(--primary)}
+  .lib-filters{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
+  .lib-meta{color:var(--muted);font-size:13px;margin:6px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;margin:0 0 36px}
+  .book{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s;display:flex;flex-direction:column}
+  .book:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(20,50,100,.12)}
+  .cover{height:150px;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-weight:700;font-size:38px;color:#fff;position:relative}
+  .cover .cat{position:absolute;top:10px;left:10px;font-family:'Noto Sans SC',sans-serif;font-size:10px;letter-spacing:.08em;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 9px}
+  .book-body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .book-body h3{font-size:15px;font-weight:700;line-height:1.4}
+  .book-body .author{font-size:12.5px;color:var(--muted)}
+  .progress{margin-top:auto}
+  .progress-bar{height:6px;border-radius:999px;background:var(--soft);overflow:hidden}
+  .progress-fill{height:100%;border-radius:999px;background:var(--green)}
+  .progress-txt{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .add-btn{border:1px dashed var(--primary);background:var(--soft);color:var(--primary);border-radius:12px;padding:10px 16px;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal-card{background:#fff;border-radius:20px;max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:24px}
+  .modal-card h2{font-size:19px;font-weight:800;margin-bottom:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:14px;background:#fff;color:var(--text)}
+  .field textarea{resize:vertical;min-height:70px}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:12px;padding:9px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn.danger{color:#dc2626;border-color:#fecaca}
+  .hidden{display:none!important}
+  .disclaimer{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;color:var(--muted);font-size:12.5px;margin-bottom:36px}
+  .disclaimer strong{color:var(--text)}
+  .detail-intro{font-size:14px;color:var(--text);margin:8px 0 14px}
+  .detail-note textarea{width:100%;min-height:90px}
+  @media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.cover{height:120px;font-size:30px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+    <nav class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="album.html">拾迹集册</a>
+      <a href="library.html">数字图书馆</a>
+      <a href="news.html">资讯台</a>
+      <a href="tools.html">工具箱</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>数字图书馆</h1>
+    <p>收藏的书、读过的章节、记下的笔记，都摆在这架上。</p>
+  </section>
+
+  <div class="lib-toolbar">
+    <input class="lib-search" id="libSearch" type="search" placeholder="搜索书名、作者、标签" aria-label="搜索书名、作者或标签" />
+    <div class="lib-filters" id="libFilters"></div>
+    <button type="button" class="add-btn" id="libAdd"><i class="fas fa-plus"></i> 添加书</button>
+  </div>
+  <p class="lib-meta" id="libMeta" role="status"></p>
+  <div class="grid" id="libGrid"></div>
+
+  <aside class="disclaimer">
+    <strong>说明</strong>
+    <p>本馆仅用于个人学习与收藏整理，记录书名、简介与读书笔记；不对外提供书籍下载或传播，作品版权归原作者及出版方所有。</p>
+  </aside>
+</main>
+
+<!-- 添加 / 编辑弹窗 -->
+<div class="modal-backdrop hidden" id="libModal">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h2 id="libModalTitle">添加一本书</h2>
+    <div class="field"><label>书名</label><input id="fTitle" type="text" placeholder="例如：智慧旅游导论" /></div>
+    <div class="field"><label>作者</label><input id="fAuthor" type="text" placeholder="作者 / 编者" /></div>
+    <div class="field"><label>分类</label>
+      <select id="fCat">
+        <option value="旅游">旅游</option>
+        <option value="技术">技术</option>
+        <option value="法律">法律</option>
+        <option value="文学">文学</option>
+        <option value="其他">其他</option>
+      </select>
+    </div>
+    <div class="field"><label>一句话简介</label><textarea id="fIntro" placeholder="这本书讲了什么、为什么读它"></textarea></div>
+    <div class="field"><label>阅读进度（%）</label><input id="fProgress" type="number" min="0" max="100" value="0" /></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="libCancel">取消</button>
+      <button type="button" class="btn primary" id="libSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal-backdrop hidden" id="detailModal">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h2 id="dTitle"></h2>
+    <div class="detail-intro" id="dIntro"></div>
+    <div class="field"><label>作者 / 分类</label><input id="dAuthor" type="text" /></div>
+    <div class="field detail-note"><label>读书笔记</label><textarea id="dNote" placeholder="记下的观点、摘抄与疑问"></textarea></div>
+    <div class="field"><label>阅读进度（%）</label><input id="dProgress" type="number" min="0" max="100" /></div>
+    <div class="modal-actions">
+      <button type="button" class="btn danger" id="dDelete">删除</button>
+      <button type="button" class="btn" id="dClose">关闭</button>
+      <button type="button" class="btn primary" id="dSave">保存笔记</button>
+    </div>
+  </div>
+</div>
+
+<script src="site-foot.js?v=20261202b"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'myl-library';
+  var CATS = ['旅游', '技术', '法律', '文学', '其他'];
+  var COLORS = [['#2563eb', '#60a5fa'], ['#4d7c0f', '#84cc16'], ['#b45309', '#f59e0b'], ['#7c3aed', '#a78bfa'], ['#0f766e', '#2dd4bf'], ['#be185d', '#ec4899']];
+
+  var SEED = [
+    { id: 'b1', title: '旅游管理学导论', author: '本科教材', cat: '旅游', intro: '梳理旅游活动、旅游产品与旅游目的地的基础框架，专业打底。', progress: 60, note: '', c: 0 },
+    { id: 'b2', title: '智慧旅游：技术与应用', author: '行业专著', cat: '技术', intro: '大数据、位置服务、智能导览如何落到景区与行程规划。', progress: 35, note: '', c: 1 },
+    { id: 'b3', title: '旅游目的地管理', author: '教材', cat: '旅游', intro: '目的地形象、客流组织与可持续运营的案例与方法。', progress: 0, note: '', c: 2 },
+    { id: 'b4', title: '民法典总则编解读', author: '法律释义', cat: '法律', intro: '非法学跨考打底，逐条理解民事主体、法律行为与代理。', progress: 18, note: '', c: 3 },
+    { id: 'b5', title: '万历十五年', author: '黄仁宇', cat: '文学', intro: '大历史视角下的明代切片，读人物也读制度。', progress: 80, note: '', c: 4 },
+    { id: 'b6', title: '乡土中国', author: '费孝通', cat: '文学', intro: '差序格局、礼俗秩序，理解基层社会结构的经典小册子。', progress: 100, note: '', c: 5 }
+  ];
+
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return Array.isArray(v) ? v : SEED.slice(); }
+    catch (e) { return SEED.slice(); }
+  }
+  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+
+  var books = load();
+  var activeCat = '全部';
+  var kw = '';
+  var editingId = null;
+
+  var grid = document.getElementById('libGrid');
+  var meta = document.getElementById('libMeta');
+  var filters = document.getElementById('libFilters');
+
+  function uid() { return 'b' + Date.now().toString(36); }
+
+  function renderFilters() {
+    var cats = ['全部'].concat(CATS);
+    filters.innerHTML = cats.map(function (c) {
+      return '<button type="button" class="chip' + (c === activeCat ? ' on' : '') + '" data-cat="' + c + '">' + c + '</button>';
+    }).join('');
+  }
+
+  function filtered() {
+    return books.filter(function (b) {
+      var okCat = activeCat === '全部' || b.cat === activeCat;
+      var hay = (b.title + ' ' + b.author + ' ' + b.cat + ' ' + (b.intro || '')).toLowerCase();
+      var okKw = !kw || hay.indexOf(kw) >= 0;
+      return okCat && okKw;
+    });
+  }
+
+  function render() {
+    var list = filtered();
+    meta.textContent = '共 ' + list.length + ' 本 · 书架 ' + books.length + ' 本';
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:40px 0">没有匹配的书，换个关键词或分类。</p>';
+      return;
+    }
+    grid.innerHTML = list.map(function (b) {
+      var col = COLORS[b.c % COLORS.length];
+      var first = (b.title || '?').charAt(0);
+      return '<div class="book" data-id="' + b.id + '">' +
+        '<div class="cover" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')">' +
+          '<span class="cat">' + b.cat + '</span>' + first + '</div>' +
+        '<div class="book-body">' +
+          '<h3>' + esc(b.title) + '</h3>' +
+          '<div class="author">' + esc(b.author || '—') + '</div>' +
+          '<div class="progress"><div class="progress-bar"><div class="progress-fill" style="width:' + Math.max(0, Math.min(100, b.progress || 0)) + '%"></div></div>' +
+          '<div class="progress-txt"><span>进度</span><span>' + (b.progress || 0) + '%</span></div></div>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* 分类筛选 */
+  filters.addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip'); if (!btn) return;
+    activeCat = btn.dataset.cat; renderFilters(); render();
+  });
+  document.getElementById('libSearch').addEventListener('input', function (e) { kw = e.target.value.trim().toLowerCase(); render(); });
+
+  /* 添加 */
+  var modal = document.getElementById('libModal');
+  document.getElementById('libAdd').addEventListener('click', function () {
+    editingId = null;
+    document.getElementById('libModalTitle').textContent = '添加一本书';
+    fTitle.value = ''; fAuthor.value = ''; fCat.value = '旅游'; fIntro.value = ''; fProgress.value = 0;
+    modal.classList.remove('hidden'); fTitle.focus();
+  });
+  document.getElementById('libCancel').addEventListener('click', function () { modal.classList.add('hidden'); });
+  document.getElementById('libSave').addEventListener('click', function () {
+    var title = fTitle.value.trim(); if (!title) { fTitle.focus(); return; }
+    var rec = {
+      title: title, author: fAuthor.value.trim(), cat: fCat.value,
+      intro: fIntro.value.trim(), progress: Math.max(0, Math.min(100, +fProgress.value || 0)),
+      note: '', c: Math.floor(Math.random() * COLORS.length)
+    };
+    if (editingId) { var b = books.find(function (x) { return x.id === editingId; }); if (b) Object.assign(b, rec); }
+    else { rec.id = uid(); books.push(rec); }
+    save(books); modal.classList.add('hidden'); render();
+  });
+
+  /* 详情 */
+  var detail = document.getElementById('detailModal');
+  var fTitle = document.getElementById('fTitle'), fAuthor = document.getElementById('fAuthor'),
+      fCat = document.getElementById('fCat'), fIntro = document.getElementById('fIntro'), fProgress = document.getElementById('fProgress');
+  var dTitle = document.getElementById('dTitle'), dIntro = document.getElementById('dIntro'),
+      dAuthor = document.getElementById('dAuthor'), dNote = document.getElementById('dNote'), dProgress = document.getElementById('dProgress');
+  var cur = null;
+
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.book'); if (!card) return;
+    cur = books.find(function (x) { return x.id === card.dataset.id; }); if (!cur) return;
+    dTitle.textContent = cur.title;
+    dIntro.textContent = cur.intro || '暂无简介。';
+    dAuthor.value = cur.author || '';
+    dNote.value = cur.note || '';
+    dProgress.value = cur.progress || 0;
+    detail.classList.remove('hidden');
+  });
+  document.getElementById('dClose').addEventListener('click', function () { detail.classList.add('hidden'); });
+  document.getElementById('dSave').addEventListener('click', function () {
+    if (!cur) return;
+    cur.author = dAuthor.value.trim(); cur.note = dNote.value.trim();
+    cur.progress = Math.max(0, Math.min(100, +dProgress.value || 0));
+    save(books); detail.classList.add('hidden'); render();
+  });
+  document.getElementById('dDelete').addEventListener('click', function () {
+    if (!cur) return;
+    if (!confirm('删除《' + cur.title + '》？')) return;
+    books = books.filter(function (x) { return x.id !== cur.id; });
+    save(books); detail.classList.add('hidden'); render();
+  });
+
+  renderFilters(); render();
+})();
+</script>
+</body>
+</html>

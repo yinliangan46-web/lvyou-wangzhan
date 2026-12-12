@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563eb" />
+<title>资讯台 · MYL旅行</title>
+<meta name="description" content="AI 与开发趋势、旅行灵感与站内入口的聚合信息台。" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{--primary:#2563eb;--bg:#f4f7fc;--card:#fff;--text:#1a2433;--muted:#6b7787;--line:#e6ecf5;--soft:#eef3ff;--radius:16px;--green:#4d7c0f;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:1000px;margin:0 auto;padding:0 18px}
+  header{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
+  .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
+  .hero{padding:30px 0 10px}
+  .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:15px}
+  .group{margin:26px 0 8px}
+  .group h2{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .group h2 i{color:var(--primary)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+  .entry{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:transform .18s,box-shadow .18s}
+  .entry:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(20,50,100,.12)}
+  .entry .ico{width:46px;height:46px;border-radius:13px;background:var(--soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .entry.inside .ico{background:#f0f9e6;color:var(--green)}
+  .entry h3{font-size:16px;font-weight:700}
+  .entry p{font-size:13px;color:var(--muted)}
+  .entry .go{margin-top:auto;color:var(--primary);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+  .entry.inside .go{color:var(--green)}
+  .note{color:var(--muted);font-size:12.5px;margin:10px 0 36px}
+  @media(max-width:620px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
+    <nav class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="album.html">拾迹集册</a>
+      <a href="library.html">数字图书馆</a>
+      <a href="news.html">资讯台</a>
+      <a href="tools.html">工具箱</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>资讯台</h1>
+    <p>AI 与开发趋势、旅行灵感，以及本站常用入口，收在一栏。</p>
+  </section>
+
+  <section class="group">
+    <h2><i class="fas fa-robot"></i> AI 与开发趋势</h2>
+    <div class="grid" id="gridTech"></div>
+  </section>
+
+  <section class="group">
+    <h2><i class="fas fa-map-location-dot"></i> 旅行灵感与攻略</h2>
+    <div class="grid" id="gridTravel"></div>
+  </section>
+
+  <section class="group">
+    <h2><i class="fas fa-compass"></i> 本站入口</h2>
+    <div class="grid" id="gridInside"></div>
+  </section>
+
+  <p class="note">外链在新窗口打开，内容与更新频率由对应站点提供；本站仅做入口聚合。</p>
+</main>
+
+<script src="site-foot.js?v=20261202b"></script>
+<script>
+(function () {
+  'use strict';
+  var TECH = [
+    { ico: 'fa-newspaper', title: 'Hacker News', desc: '海外技术社区热点与创业者讨论，实时榜单。', href: 'https://news.ycombinator.com' },
+    { ico: 'fa-code-branch', title: 'GitHub Trending', desc: '近期热门开源项目与增长最快的仓库。', href: 'https://github.com/trending' },
+    { ico: 'fa-robot', title: 'DeepSeek', desc: '大模型与智能体能力跟进，模型与产品更新。', href: 'https://www.deepseek.com' },
+    { ico: 'fa-comments', title: 'V2EX', desc: '国内开发者创意工作者社区，技术与职场讨论。', href: 'https://www.v2ex.com' }
+  ];
+  var TRAVEL = [
+    { ico: 'fa-plane', title: '马蜂窝', desc: '旅行攻略、游记与目的地灵感聚合。', href: 'https://www.mafengwo.cn' },
+    { ico: 'fa-map', title: '携程攻略', desc: '目的地景点、行程与出行贴士。', href: 'https://you.ctrip.com' },
+    { ico: 'fa-heart', title: '小红书', desc: '目的地实拍与出行种草笔记。', href: 'https://www.xiaohongshu.com' },
+    { ico: 'fa-umbrella-beach', title: '穷游', desc: '出境与长线旅行攻略、行程经验。', href: 'https://www.qyer.com' }
+  ];
+  var INSIDE = [
+    { ico: 'fa-book', title: '拾迹集册', desc: '打卡照片、足迹星图与年度回顾。', href: 'album.html' },
+    { ico: 'fa-map', title: '全站地图', desc: '城市与看点点位总览地图。', href: 'atlas.html' },
+    { ico: 'fa-star', title: '发现', desc: '按主题与片区浏览站点内容。', href: 'discover.html' },
+    { ico: 'fa-layer-group', title: '数字图书馆', desc: '个人书架与读书笔记。', href: 'library.html' }
+  ];
+
+  function render(elId, list, inside) {
+    var el = document.getElementById(elId);
+    el.innerHTML = list.map(function (x) {
+      var ext = x.href.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
+      return '<a class="entry' + (inside ? ' inside' : '') + '" href="' + x.href + '"' + ext + '>' +
+        '<div class="ico"><i class="fas ' + x.ico + '"></i></div>' +
+        '<h3>' + x.title + '</h3><p>' + x.desc + '</p>' +
+        '<span class="go">打开 <i class="fas fa-arrow-right"></i></span></a>';
+    }).join('');
+  }
+  render('gridTech', TECH, false);
+  render('gridTravel', TRAVEL, false);
+  render('gridInside', INSIDE, true);
+})();
+</script>
+</body>
+</html>

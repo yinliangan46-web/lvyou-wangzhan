@@ -208,6 +208,10 @@
             '<div class="tk-photo" data-pk="' + esc(r.key) + '">' + (r.img
               ? '<img src="' + r.img + '" alt="' + esc(r.spot) + '" loading="lazy" />'
               : '<div class="tk-photo-empty">这张票根没有照片<br />盖章时补一张就完整了</div>') + '</div>' +
+            '<div class="tk-meta">' +
+              '<span><i class="fas fa-location-dot"></i> ' + esc(r.city || '—') + (r.geo ? ' · ' + r.geo[0].toFixed(2) + ', ' + r.geo[1].toFixed(2) : '') + '</span>' +
+              '<span><i class="far fa-calendar"></i> ' + (r.dateStr || '未记日期') + '</span>' +
+            '</div>' +
             '<div class="tk-note" contenteditable="true" spellcheck="false" data-note="' + esc(nk) + '">' +
               esc(note) + '</div>' +
             (r.img ? '<button type="button" class="tk-wp" data-wp-k="' + esc(r.key) + '"><i class="far fa-image"></i> 设为首页背景</button>' : '') +
