@@ -257,8 +257,8 @@ body {
 .sky svg { display: block; width: 100%; height: auto; }
 .sky-hint { margin-top: 12px; font-size: 11px; color: #7c8794; font-family: var(--mono); letter-spacing: .04em; }
 
-/* ---------- 3D 地球仪 ---------- */
-.map-tabs { display: inline-flex; gap: 8px; margin: 4px 0 12px; }
+/* ---------- 足迹地图（d3-geo 五模式） ---------- */
+.map-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .map-tab {
   border: 1px solid rgba(255,255,255,.14); background: #161b22; color: #c8d0d9;
   border-radius: 999px; padding: 7px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
@@ -270,7 +270,29 @@ body {
   box-shadow: 0 16px 36px rgba(16,20,26,.1);
 }
 .globe-wrap canvas { display: block; }
-@media (max-width: 620px) { .globe-wrap { height: 320px; } }
+@media (max-width: 620px) {
+  .globe-wrap { height: 320px; }
+  .map-tab { padding: 6px 11px; font-size: 12px; }
+}
+
+/* 控制器画布层叠 */
+.globe-wrap .gm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.globe-wrap .gm-gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gm-tooltip {
+  position: absolute; z-index: 6; max-width: 200px; padding: 8px 10px;
+  background: rgba(13,17,23,.94); border: 1px solid rgba(229,193,123,.42);
+  border-radius: 10px; color: #f6eedc; font-size: 12px; pointer-events: none;
+  box-shadow: 0 10px 26px rgba(0,0,0,.45);
+}
+.gm-tooltip[hidden] { display: none; }
+.gm-tooltip img { width: 100%; height: 74px; object-fit: cover; border-radius: 7px; margin-bottom: 6px; }
+.gm-tooltip strong { display: block; font-size: 13px; color: #fff; }
+.gm-tooltip span { color: #c8ff3d; font-size: 11px; }
+.gm-hint {
+  position: absolute; left: 12px; bottom: 10px; z-index: 5;
+  font-size: 10.5px; color: rgba(232,236,241,.55); font-family: var(--mono); letter-spacing: .04em;
+  pointer-events: none;
+}
 
 .globe-pop {
   position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5;

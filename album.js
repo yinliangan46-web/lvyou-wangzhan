@@ -274,7 +274,7 @@
     window.__albumFilterMonth = function (m) { window.__albumFilter(m); };
   })();
 
-  /* ================= 3D 足迹地球仪（渲染由 globe.js 模块接管） ================= */
+  /* ================= 足迹地图（d3-geo 五模式，渲染由 globe.js 模块接管） ================= */
   (function () {
     var host = $('globe');
     if (!host) return;
@@ -290,26 +290,26 @@
     tabs.forEach(function (b) {
       b.addEventListener('click', function () {
         tabs.forEach(function (x) { x.classList.toggle('on', x === b); });
-        var v = b.getAttribute('data-view');
-        if (v === 'globe') {
-          host.hidden = false;
-          if (mapHost) mapHost.hidden = true;
-          var fb = $('sky'); if (fb) fb.hidden = true;
-          if (window.MYL_GLOBE_HOOKS && window.MYL_GLOBE_HOOKS.start) window.MYL_GLOBE_HOOKS.start();
-        } else {
-          if (window.MYL_GLOBE_HOOKS && window.MYL_GLOBE_HOOKS.stop) window.MYL_GLOBE_HOOKS.stop();
-          host.hidden = true;
-          if (mapHost) mapHost.hidden = false;
-          setTimeout(function () {
-            if (window.__albumMap && window.L) {
-              window.__albumMap.invalidateSize();
-              var lls = points.map(function (p) { return [p.lat, p.lon]; });
-              window.__albumMap.fitBounds(window.L.latLngBounds(lls), { padding: [34, 34], maxZoom: 8 });
-            }
-          }, 60);
+        var mode = b.getAttribute('data-mode');
+        if (window.MYL_GLOBE_HOOKS && window.MYL_GLOBE_HOOKS.setMode) {
+          window.MYL_GLOBE_HOOKS.setMode(mode);
         }
       });
     });
+
+    /* 点地点回调：在票根墙定位该城（供 globe.js 调用） */
+    window.__albumSelectCity = function (city) {
+      var tks = document.querySelectorAll('.tk');
+      var hit = null;
+      tks.forEach(function (tk) {
+        var cityEl = tk.querySelector('.tk-city');
+        if (cityEl && cityEl.textContent.trim() === city) hit = tk;
+      });
+      if (hit) {
+        hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        hit.classList.add('flip');
+      }
+    };
   })();
 
   /* ================= 3. 星图（高德底图 + 点位覆盖，失败回退 SVG） ================= */

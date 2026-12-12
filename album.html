@@ -55,10 +55,13 @@
 
 <section class="sec" id="stars">
   <div class="sec-h"><h2>星图 · 足迹</h2><em id="starsNote"></em></div>
-  <p class="sec-note">一个点是一座去过的城，点越大去得越多；细线按时间连起你的路线。可旋转 3D 地球，也可切回平面地图。</p>
+  <p class="sec-note">一个点是一座去过的城，点越大去得越多；细线按时间连起你的路线。五种视角：3D 地球、街道、卫星、平面、中国轮廓。</p>
   <div class="map-tabs" role="tablist" aria-label="地图视角切换">
-    <button type="button" class="map-tab on" data-view="globe">🌐 3D 地球</button>
-    <button type="button" class="map-tab" data-view="flat">🗺 平面地图</button>
+    <button type="button" class="map-tab on" data-mode="globe">🌐 3D 地球</button>
+    <button type="button" class="map-tab" data-mode="street">🛣 街道</button>
+    <button type="button" class="map-tab" data-mode="sat">🛰 卫星</button>
+    <button type="button" class="map-tab" data-mode="flat">🗺 平面</button>
+    <button type="button" class="map-tab" data-mode="china">🇨🇳 中国</button>
   </div>
   <div class="globe-wrap" id="globe"></div>
   <div class="sky-map" id="skyMap" hidden></div>
