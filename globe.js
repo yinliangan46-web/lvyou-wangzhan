@@ -241,7 +241,8 @@ export class FootprintMapController {
     this.centerLngLat = [68, 36]; this.targetCenter = null; this.streetZoom = 4.2;
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     this.autoSpin = !this.reducedMotion.matches;
-    this.pointerId = null; this.dragMoved = false; this.lastPt = [0, 0];
+    this.pointers = new Map(); this.pointerId = null; this.dragMoved = false; this.lastPt = [0, 0];
+    this.pinchDist = 0;
     this.spinAfter = 0; this.lastFrame = 0;
     this.hoveredKey = null; this.selectedKey = null;
     this.raf = 0; this.wakeTimer = 0; this.visible = false; this.destroyed = false;
@@ -293,8 +294,11 @@ export class FootprintMapController {
     const shouldCenter = this.clusters.length === 0;
     this.clusters = clusters;
     if (clusters.length && shouldCenter && !this.selectedKey) {
-      const c = clusters[0];
-      this.rotation = [-c.lng, -Math.max(-45, Math.min(45, c.lat * .72)), 0];
+      /* 初始优先定位长沙，缺省取首个足迹城市 */
+      const home = clusters.find(c => /长沙/.test(c.label)) || clusters[0];
+      this.rotation = [-home.lng, -Math.max(-45, Math.min(45, home.lat * .72)), 0];
+      this.centerLngLat = [home.lng, home.lat];
+      this.streetZoom = this.mode === 'globe' ? 4.2 : 6.5;
     }
     this.requestFrame();
   }
@@ -374,18 +378,44 @@ export class FootprintMapController {
   }
 
   bindEvents() {
+    const pdist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
     this.canvas.addEventListener('pointerdown', ev => {
-      if (this.pointerId !== null || ev.button !== 0) return;
-      this.pointerId = ev.pointerId; this.dragMoved = false;
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       this.targetRot = null; this.targetCenter = null; this.velRot = [0, 0];
-      this.lastPt = [ev.clientX, ev.clientY]; this.pauseAfterInput(); this.setHover(null);
+      this.pauseAfterInput(); this.setHover(null);
       try { this.canvas.setPointerCapture(ev.pointerId); } catch {}
+      if (this.pointers.size === 2) {
+        const pts = [...this.pointers.values()];
+        this.pinchDist = pdist(pts[0], pts[1]);
+        this.dragMoved = true;
+      } else {
+        this.pointerId = ev.pointerId; this.lastPt = [ev.clientX, ev.clientY]; this.dragMoved = false;
+      }
     });
+
     this.canvas.addEventListener('pointermove', ev => {
-      if (this.pointerId === null) {
+      if (!this.pointers.has(ev.pointerId)) {
         if (ev.pointerType !== 'touch') this.setHover(this.hitPin(ev, 7) ?? null);
         return;
       }
+      this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+      /* 双指捏合缩放 */
+      if (this.pointers.size === 2) {
+        const pts = [...this.pointers.values()];
+        const d = pdist(pts[0], pts[1]);
+        if (this.pinchDist > 0) {
+          const f = d / this.pinchDist;
+          if (Math.abs(f - 1) > .02) this.adjustZoom(f);
+        }
+        this.pinchDist = d;
+        this.baseDirty = true; this.requestFrame();
+        return;
+      }
+
+      /* 单指拖动 */
       if (this.pointerId !== ev.pointerId) return;
       const dx = ev.clientX - this.lastPt[0], dy = ev.clientY - this.lastPt[1];
       if (!this.dragMoved && Math.hypot(dx, dy) < 3) return;
@@ -404,13 +434,20 @@ export class FootprintMapController {
       }
       this.lastPt = [ev.clientX, ev.clientY]; this.baseDirty = true; this.requestFrame();
     });
+
     const release = ev => {
-      if (this.pointerId !== ev.pointerId) return;
-      this.pointerId = null; this.pauseAfterInput();
-      if (ev.type === 'pointerup' && !this.dragMoved) {
-        this.velRot = [0, 0];
-        const hit = this.hitPin(ev, 9);
-        if (hit) { this.flyTo(hit.cluster); this.onSelect(hit.cluster); }
+      this.pointers.delete(ev.pointerId);
+      if (this.pointers.size < 2) this.pinchDist = 0;
+      if (this.pointers.size === 1) {
+        const entry = [...this.pointers.entries()][0];
+        this.pointerId = entry[0]; this.lastPt = [entry[1].x, entry[1].y]; this.dragMoved = false;
+      } else if (this.pointers.size === 0) {
+        this.pointerId = null; this.pauseAfterInput();
+        if (ev.type === 'pointerup' && !this.dragMoved) {
+          this.velRot = [0, 0];
+          const hit = this.hitPin(ev, 9);
+          if (hit) { this.flyTo(hit.cluster); this.onSelect(hit.cluster); }
+        }
       }
       this.requestFrame();
     };
@@ -423,6 +460,9 @@ export class FootprintMapController {
       this.adjustZoom(ev.deltaY < 0 ? 1.15 : .87);
     }, { passive: false });
   }
+
+  zoomIn() { this.adjustZoom(1.25); }
+  zoomOut() { this.adjustZoom(.8); }
 
   stopFrames() { cancelAnimationFrame(this.raf); clearTimeout(this.wakeTimer); this.raf = 0; this.wakeTimer = 0; this.lastFrame = 0; }
 
@@ -687,6 +727,8 @@ export class FootprintMapController {
   window.MYL_GLOBE_HOOKS = {
     start, stop,
     setMode(m) { if (controller) controller.setMode(m); else start(m); },
+    zoomIn() { if (controller) controller.zoomIn(); },
+    zoomOut() { if (controller) controller.zoomOut(); },
     getController() { return controller; },
   };
 

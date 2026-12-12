@@ -307,6 +307,13 @@
         }
       });
     });
+    document.querySelectorAll('.map-zoom-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!window.MYL_GLOBE_HOOKS) return;
+        if (b.getAttribute('data-zoom') === 'in') window.MYL_GLOBE_HOOKS.zoomIn();
+        else window.MYL_GLOBE_HOOKS.zoomOut();
+      });
+    });
 
     /* 点地点回调：在票根墙定位该城（供 globe.js 调用） */
     window.__albumSelectCity = function (city) {

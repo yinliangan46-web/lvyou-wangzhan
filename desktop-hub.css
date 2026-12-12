@@ -1,31 +1,31 @@
-/* ================= Personal Hub 桌面层（可拖拽卡片） ================= */
+/* ================= Personal Hub 桌面层（可拖拽卡片 · 浅色主题） ================= */
 .dh {
   position: relative;
   padding: 40px 0 48px;
-  background: #0d1117;
+  background: var(--bg-alt, #f8fafc);
   overflow: hidden;
 }
 .dh-wall {
   position: absolute; inset: 0;
   background-size: cover; background-position: center;
-  opacity: .32;
+  opacity: .16;
   transition: background-image .4s ease;
   filter: saturate(1.05);
 }
 .dh-wall::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(13,17,23,.55) 0%, rgba(13,17,23,.82) 100%);
+  background: linear-gradient(180deg, rgba(248,250,252,.62) 0%, rgba(248,250,252,.88) 100%);
 }
 .dh-inner { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 .dh-head { margin-bottom: 22px; }
 .dh-tag {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11px; letter-spacing: .22em; color: #c8ff3d;
-  border: 1px solid rgba(200,255,61,.3); border-radius: 999px;
+  font-size: 11px; letter-spacing: .22em; color: #4d7c0f;
+  border: 1px solid rgba(77,124,15,.3); border-radius: 999px;
   padding: 4px 12px; margin-bottom: 10px;
 }
-.dh-head h3 { color: #fff; font-size: 26px; font-weight: 800; margin: 0 0 6px; }
-.dh-date { color: #9aa5b2; font-size: 13px; margin: 0; }
+.dh-head h3 { color: #1e293b; font-size: 26px; font-weight: 800; margin: 0 0 6px; }
+.dh-date { color: #64748b; font-size: 13px; margin: 0; }
 
 .dh-desk {
   position: relative;
@@ -35,17 +35,16 @@
 }
 .dh-card {
   position: relative;
-  background: rgba(22,27,34,.86);
-  border: 1px solid rgba(255,255,255,.12);
+  background: #fff;
+  border: 1px solid #e2e8f0;
   border-radius: 18px;
   padding: 18px;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 18px 40px rgba(0,0,0,.35);
-  color: #e6edf3;
+  box-shadow: 0 4px 20px rgba(15,23,42,.06);
+  color: #1e293b;
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.dh-card.dragging { position: absolute; z-index: 30; cursor: grabbing; border-color: #c8ff3d; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
-.dh-card:not(.dragging):hover { transform: translateY(-3px); border-color: rgba(200,255,61,.35); }
+.dh-card.dragging { position: absolute; z-index: 30; cursor: grabbing; border-color: #c8ff3d; box-shadow: 0 24px 60px rgba(15,23,42,.18); }
+.dh-card:not(.dragging):hover { transform: translateY(-3px); border-color: rgba(77,124,15,.35); }
 
 /* 名片 */
 .dh-card--profile { grid-column: span 2; }
@@ -55,48 +54,48 @@
   display: flex; align-items: center; justify-content: center;
   color: #10140a; font-size: 22px; margin-bottom: 12px;
 }
-.dh-card--profile h4 { color: #fff; font-size: 18px; margin: 0 0 4px; }
-.dh-card--profile p { color: #9aa5b2; font-size: 13px; line-height: 1.6; margin: 0 0 14px; }
+.dh-card--profile h4 { color: #1e293b; font-size: 18px; margin: 0 0 4px; }
+.dh-card--profile p { color: #64748b; font-size: 13px; line-height: 1.6; margin: 0 0 14px; }
 .dh-links { display: flex; gap: 10px; flex-wrap: wrap; }
 .dh-link {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; color: #c8ff3d; text-decoration: none;
-  border: 1px solid rgba(200,255,61,.3); border-radius: 999px; padding: 6px 12px;
+  font-size: 12px; color: #4d7c0f; text-decoration: none;
+  border: 1px solid rgba(77,124,15,.3); border-radius: 999px; padding: 6px 12px;
 }
-.dh-link:hover { background: rgba(200,255,61,.12); }
+.dh-link:hover { background: rgba(200,255,61,.14); }
 
 /* 时钟 */
-.dh-clock-time { color: #fff; font-size: 30px; font-weight: 800; letter-spacing: .02em; }
-.dh-clock-city { color: #c8ff3d; font-size: 12px; margin: 4px 0 2px; }
-.dh-clock-date { color: #9aa5b2; font-size: 12px; }
+.dh-clock-time { color: #1e293b; font-size: 30px; font-weight: 800; letter-spacing: .02em; }
+.dh-clock-city { color: #4d7c0f; font-size: 12px; margin: 4px 0 2px; }
+.dh-clock-date { color: #64748b; font-size: 12px; }
 
 /* 天气 */
 .dh-weather-icon { font-size: 26px; margin-bottom: 8px; }
-.dh-weather-city { color: #fff; font-size: 16px; font-weight: 700; }
-.dh-weather-tip { color: #9aa5b2; font-size: 12px; margin-top: 4px; }
+.dh-weather-city { color: #1e293b; font-size: 16px; font-weight: 700; }
+.dh-weather-tip { color: #64748b; font-size: 12px; margin-top: 4px; }
 
 /* 壁纸切换 */
-.dh-wall-title { font-size: 13px; color: #fff; margin: 0 0 10px; }
+.dh-wall-title { font-size: 13px; color: #1e293b; margin: 0 0 10px; }
 .dh-wall-opts { display: flex; gap: 8px; flex-wrap: wrap; }
 .dh-wall-opt {
   width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
-  border: 2px solid transparent; background-size: cover; background-position: center;
+  border: 2px solid #e2e8f0; background-size: cover; background-position: center;
 }
-.dh-wall-opt.on { border-color: #c8ff3d; }
+.dh-wall-opt.on { border-color: #4d7c0f; }
 
 /* 快捷宫格 */
 .dh-card--apps { grid-column: span 2; }
 .dh-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .dh-app {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  text-decoration: none; color: #c9d3dc; font-size: 12px;
-  padding: 12px 6px; border-radius: 14px; background: rgba(255,255,255,.05);
+  text-decoration: none; color: #334155; font-size: 12px;
+  padding: 12px 6px; border-radius: 14px; background: #f8fafc;
 }
-.dh-app i { font-size: 20px; color: #c8ff3d; }
-.dh-app:hover { background: rgba(200,255,61,.1); }
+.dh-app i { font-size: 20px; color: #4d7c0f; }
+.dh-app:hover { background: rgba(200,255,61,.14); }
 
 /* 拖拽提示 */
-.dh-drag-hint { color: #6b7682; font-size: 11px; margin-left: 8px; }
+.dh-drag-hint { color: #94a3b8; font-size: 11px; margin-left: 8px; }
 
 @media (max-width: 900px) {
   .dh-desk { grid-template-columns: repeat(2, 1fr); }

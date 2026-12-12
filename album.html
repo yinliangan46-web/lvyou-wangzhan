@@ -56,12 +56,18 @@
 <section class="sec" id="stars">
   <div class="sec-h"><h2>星图 · 足迹</h2><em id="starsNote"></em></div>
   <p class="sec-note">一个点是一座去过的城，点越大去得越多；细线按时间连起你的路线。五种视角：3D 地球、街道、卫星、平面、中国轮廓。</p>
-  <div class="map-tabs" role="tablist" aria-label="地图视角切换">
-    <button type="button" class="map-tab on" data-mode="globe">🌐 3D 地球</button>
-    <button type="button" class="map-tab" data-mode="street">🛣 街道</button>
-    <button type="button" class="map-tab" data-mode="sat">🛰 卫星</button>
-    <button type="button" class="map-tab" data-mode="flat">🗺 平面</button>
-    <button type="button" class="map-tab" data-mode="china">🇨🇳 中国</button>
+  <div class="map-bar">
+    <div class="map-tabs" role="tablist" aria-label="地图视角切换">
+      <button type="button" class="map-tab on" data-mode="globe">🌐 3D 地球</button>
+      <button type="button" class="map-tab" data-mode="street">🛣 街道</button>
+      <button type="button" class="map-tab" data-mode="sat">🛰 卫星</button>
+      <button type="button" class="map-tab" data-mode="flat">🗺 平面</button>
+      <button type="button" class="map-tab" data-mode="china">🇨🇳 中国</button>
+    </div>
+    <div class="map-zoom">
+      <button type="button" class="map-zoom-btn" data-zoom="in" aria-label="放大">＋</button>
+      <button type="button" class="map-zoom-btn" data-zoom="out" aria-label="缩小">－</button>
+    </div>
   </div>
   <div class="globe-wrap" id="globe"></div>
   <div class="sky-map" id="skyMap" hidden></div>
@@ -148,7 +154,7 @@
 <script src="stamp-sync.js"></script>
 <script src="photo-store.js"></script>
 <script src="album-geo.js?v=20261202a"></script>
-<script src="album.js?v=20261213b"></script>
+<script src="album.js?v=20261213c"></script>
 <script type="module" src="globe.js"></script>
 <script>
 /* 登录后拉取账号云端印记合并本机；有本机缺失记录则刷新一次，按最新数据重画集册 */
