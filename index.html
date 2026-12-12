@@ -21,6 +21,7 @@
     <link rel="preload" href="styles.css" as="style" />
     <link rel="preload" href="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80" as="image" fetchpriority="high" />
     <link rel="stylesheet" href="styles.css?v=20261207b" />
+    <link rel="stylesheet" href="desktop-hub.css?v=20261208a" />
     <link rel="stylesheet" href="city-plan.css?v=20261125a" />
     <link rel="stylesheet" href="planner.css?v=20261206h" />
     <link rel="stylesheet" href="service.css?v=20261112a" />
@@ -86,6 +87,61 @@
                 <i class="fas fa-search search-icon"></i>
                 <input type="text" id="searchInput" placeholder="搜城市、公园、看点、夜食点位…" autocomplete="off" aria-autocomplete="list" />
                 <button class="btn" onclick="handleSearch()">搜索</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="dh" id="desktopHub">
+        <div class="dh-wall" id="dhWall"></div>
+        <div class="dh-inner">
+            <div class="dh-head">
+                <span class="dh-tag">PERSONAL HUB</span>
+                <h3>我的桌面</h3>
+                <p class="dh-date">把常用的入口、时间和足迹摊在一张桌面上，卡片可以随手拖到顺眼的位置。</p>
+            </div>
+            <div class="dh-desk" id="dhDesk">
+                <div class="dh-card dh-card--profile" data-id="profile">
+                    <div class="dh-avatar"><i class="fas fa-compass"></i></div>
+                    <h4>MYL 旅行</h4>
+                    <p>走过的城、记过的路线、攒下的足迹，都从这张桌面出发。</p>
+                    <div class="dh-links">
+                        <a class="dh-link" href="account.html"><i class="fas fa-user"></i> 我的账号</a>
+                        <a class="dh-link" href="album.html"><i class="fas fa-book"></i> 拾迹集册</a>
+                    </div>
+                </div>
+
+                <div class="dh-card dh-card--clock" data-id="clock">
+                    <div class="dh-clock-city">本地时间 · 娄底</div>
+                    <div class="dh-clock-time" id="dhClockTime">--:--:--</div>
+                    <div class="dh-clock-date" id="dhClockDate"></div>
+                </div>
+
+                <div class="dh-card dh-card--weather" data-id="weather">
+                    <div class="dh-weather-icon">⛅</div>
+                    <div class="dh-weather-city">娄底</div>
+                    <div class="dh-weather-tip">天气信息待接入</div>
+                </div>
+
+                <div class="dh-card dh-card--wall" data-id="wall">
+                    <p class="dh-wall-title">桌面壁纸</p>
+                    <div class="dh-wall-opts">
+                        <span class="dh-wall-opt" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=160&q=80')"></span>
+                        <span class="dh-wall-opt" style="background-image:url('https://images.unsplash.com/photo-1469847096131-958d60ad7e96?w=160&q=80')"></span>
+                        <span class="dh-wall-opt" style="background-image:url('https://images.unsplash.com/photo-1519508393991-053af2a763f1?w=160&q=80')"></span>
+                        <span class="dh-wall-opt" style="background-image:url('https://images.unsplash.com/photo-1509316641137-38762c639465?w=160&q=80')"></span>
+                    </div>
+                </div>
+
+                <div class="dh-card dh-card--apps" data-id="apps">
+                    <div class="dh-apps">
+                        <a class="dh-app" href="atlas.html"><i class="fas fa-map"></i>全站地图</a>
+                        <a class="dh-app" href="story.html"><i class="fas fa-pen"></i>手记</a>
+                        <a class="dh-app" href="tools.html"><i class="fas fa-toolbox"></i>小工具</a>
+                        <a class="dh-app" href="workbench.html"><i class="fas fa-briefcase"></i>工作室</a>
+                        <a class="dh-app" href="#planner"><i class="fas fa-robot"></i>AI 规划</a>
+                        <a class="dh-app" href="discover.html"><i class="fas fa-star"></i>发现</a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -1082,6 +1138,7 @@
     <script src="favorites.js?v=20261207b"></script>
     <script src="stamp-sync.js?v=20261207a"></script>
     <script src="hero-text.js?v=20261207a"></script>
+    <script src="desktop-hub.js?v=20261208a"></script>
 <script>
 /* 拾迹集册卡片右上角：按打卡记录统计去过的城市数，动态显示；登录后先合并账号云端记录 */
 (function () {
