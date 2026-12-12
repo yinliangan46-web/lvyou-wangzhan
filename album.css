@@ -205,6 +205,13 @@ body {
     background: #1b1f26; outline: none; border-top: 1px solid rgba(255, 255, 255, .08);
 }
 .tk-note:empty::before { content: '点这里写字'; color: #5d6673; }
+.tk-wp {
+    flex: 0 0 auto; margin: 8px 10px 10px; padding: 8px 12px; cursor: pointer;
+    border: 1px solid rgba(200, 255, 61, .35); border-radius: 9px;
+    background: rgba(200, 255, 61, .1); color: #c8ff3d; font-size: 12px; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.tk-wp.done { border-color: rgba(200, 255, 61, .7); background: rgba(200, 255, 61, .18); }
 .tk-backno {
     font-family: var(--mono); font-size: 9px; color: #5d6673; letter-spacing: .16em;
     padding: 8px 12px 0;

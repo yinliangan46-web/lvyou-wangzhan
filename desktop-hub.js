@@ -8,6 +8,7 @@
   var MOBILE = window.matchMedia('(max-width: 620px)').matches;
   var POS_KEY = 'myl-dh-pos';
   var WALL_KEY = 'myl-dh-wall';
+  var WALL_CUSTOM_KEY = 'myl-dh-wall-custom';
 
   function load(k, dft) {
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? dft : v; }
@@ -36,17 +37,28 @@
   ];
   var wall = document.getElementById('dhWall');
   var wallOpts = document.querySelectorAll('.dh-wall-opt');
+  function applyWallUrl(url) {
+    if (wall) wall.style.backgroundImage = url ? 'url("' + url + '")' : '';
+  }
   function applyWall(i) {
-    if (wall) wall.style.backgroundImage = 'url("' + WALLS[i] + '")';
+    applyWallUrl(WALLS[i]);
     wallOpts.forEach(function (o, k) { o.classList.toggle('on', k === i); });
   }
   var wallIdx = Math.max(0, Math.min(load(WALL_KEY, 0), WALLS.length - 1));
-  applyWall(wallIdx);
+  var customWall = load(WALL_CUSTOM_KEY, '');
+  if (customWall) { applyWallUrl(customWall); wallOpts.forEach(function (o) { o.classList.remove('on'); }); }
+  else applyWall(wallIdx);
   wallOpts.forEach(function (o, k) {
     o.addEventListener('click', function () {
-      wallIdx = k; applyWall(k); save(WALL_KEY, k);
+      wallIdx = k; applyWall(k); save(WALL_KEY, k); save(WALL_CUSTOM_KEY, '');
     });
   });
+
+  /* 供集册/摄影馆一键把照片设为首页背景（写本机，下次进首页生效） */
+  window.MYLSetWallpaper = function (url) {
+    save(WALL_CUSTOM_KEY, url || '');
+    if (customWall !== undefined) applyWallUrl(url);
+  };
 
   /* ---------- 卡片拖拽（仅 PC，位置持久化） ---------- */
   if (MOBILE) return;

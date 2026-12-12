@@ -44,7 +44,7 @@
     var d = parseDate(r.date);
     return {
       i: i, key: r.key || '', city: r.city || '', spot: r.spot || '',
-      img: (window.MYLPhoto ? MYLPhoto.get(r.key) : (r.img || '')), rawImg: r.img || '',
+      img: (window.MYLPhoto ? (MYLPhoto.get(r.key) || r.img) : (r.img || '')), rawImg: r.img || '',
       date: d, dateStr: r.date || '', geo: GEO[r.city] || null
     };
   });
@@ -210,6 +210,7 @@
               : '<div class="tk-photo-empty">这张票根没有照片<br />盖章时补一张就完整了</div>') + '</div>' +
             '<div class="tk-note" contenteditable="true" spellcheck="false" data-note="' + esc(nk) + '">' +
               esc(note) + '</div>' +
+            (r.img ? '<button type="button" class="tk-wp" data-wp-k="' + esc(r.key) + '"><i class="far fa-image"></i> 设为首页背景</button>' : '') +
           '</div>' +
         '</div>' +
       '</div>';
@@ -245,6 +246,16 @@
     $('wallCount').textContent = REC.length + ' 张';
 
     wall.addEventListener('click', function (e) {
+      var wpBtn = e.target.closest('.tk-wp');
+      if (wpBtn) {
+        var k = wpBtn.getAttribute('data-wp-k');
+        var img = wpBtn.closest('.tk-back').querySelector('.tk-photo img');
+        if (img && img.src) {
+          try { localStorage.setItem('myl-dh-wall-custom', JSON.stringify(img.src)); } catch (err) { }
+          wpBtn.classList.add('done'); wpBtn.innerHTML = '<i class="fas fa-check"></i> 已设为背景';
+        }
+        return;
+      }
       if (e.target.closest('.tk-note') || e.target.closest('.tk-blank')) return;
       var tk = e.target.closest('.tk');
       if (tk) tk.classList.toggle('flip');
