@@ -6,6 +6,8 @@
     { href: 'trips.html', label: '行程' },
     { href: 'planner-board.html', label: '规划台' },
     { href: 'album.html', label: '拾迹集册' },
+    { href: 'stamps.html', label: '打卡' },
+    { href: 'budget.html', label: '开支' },
     { href: 'library.html', label: '图书馆' },
     { href: 'news.html', label: '资讯台' },
     { href: 'tools.html', label: '工具箱' },
