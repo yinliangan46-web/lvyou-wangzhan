@@ -62,6 +62,25 @@
   .more-btn:hover{border-color:var(--primary);color:var(--primary)}
   .counter{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:14px;margin:10px 0}
   .counter b{color:var(--primary);font-size:18px}
+  /* 两级足迹总览 */
+  .trail{margin:16px 0 4px}
+  .trail-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .trail-head h3{font-size:16px}
+  .trail-stats{display:flex;gap:18px;font-size:12.5px;color:var(--muted)}
+  .trail-stats b{color:var(--primary);font-size:16px}
+  .trail-bars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .trail-bar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .trail-bar .tb-label{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+  .trail-track{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+  .trail-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),#7aa7ff)}
+  .stamp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .stamp-tile{position:relative;background:linear-gradient(155deg,#fff,#f3f6fc);border:1.5px dashed var(--line);border-radius:12px;padding:16px 12px 13px;text-align:center;overflow:hidden}
+  .stamp-tile .st-en{font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .stamp-tile .st-cn{font-weight:800;font-size:15px;margin:5px 0 3px}
+  .stamp-tile .st-meta{font-size:11px;color:var(--muted)}
+  .stamp-tile .st-pin{position:absolute;right:10px;top:10px;width:30px;height:30px;border:1.5px solid var(--primary);border-radius:50%;display:grid;place-items:center;color:var(--primary);font-size:10px;font-weight:700;opacity:.75}
+  .stamp-tile::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,var(--primary) 0 8px,#fff 8px 14px);opacity:.5}
+  @media(max-width:640px){.trail-bars{grid-template-columns:1fr}}
   @media(min-width:768px){.nav{height:56px}.logo{font-size:16px;gap:5px}.nav-links{gap:16px}.nav-links a{font-size:12.5px}}
 </style>
 <link rel="stylesheet" href="hub-nav.css?v=w2" />
@@ -86,6 +105,27 @@
   </section>
 
   <div class="counter">已收集印记 <b id="count">0</b> 枚 · 照片仅存于本机浏览器，不上传服务器</div>
+
+  <section class="trail" id="trailOverview">
+    <div class="trail-head">
+      <h3>旅行邮票册</h3>
+      <div class="trail-stats">
+        <span>国家地区 <b id="trailCountry">0</b> / 214</span>
+        <span>城市 <b id="trailCity">0</b> / 874</span>
+      </div>
+    </div>
+    <div class="trail-bars">
+      <div class="trail-bar">
+        <div class="tb-label"><span>国家地区</span><span id="trailCountryPct">0%</span></div>
+        <div class="trail-track"><div class="trail-fill" id="trailCountryFill"></div></div>
+      </div>
+      <div class="trail-bar">
+        <div class="tb-label"><span>城市</span><span id="trailCityPct">0%</span></div>
+        <div class="trail-track"><div class="trail-fill" id="trailCityFill"></div></div>
+      </div>
+    </div>
+    <div class="stamp-grid" id="trailStamps"></div>
+  </section>
 
   <div class="daterow">
     <label for="stampDate"><i class="fas fa-calendar-day"></i> 这次记在</label>
@@ -280,8 +320,30 @@ $('fileInput').onchange=function(){
   });
 };
 
+function trailEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function renderTrail(){
+  var a=load();
+  var cityMap={};
+  a.forEach(function(x){var c=(x.city||'').trim(); if(!c) return; if(!cityMap[c]) cityMap[c]={date:x.date||''}; else if(x.date) cityMap[c].date=x.date;});
+  var cities=Object.keys(cityMap);
+  var MAX_CITY=874, MAX_COUNTRY=214;
+  var countryCount=cities.length?1:0;
+  function pct(id,r){var p=Math.min(100,Math.round(r*100));$('trail'+id+'Pct').textContent=p+'%';$('trail'+id+'Fill').style.width=p+'%';}
+  $('trailCity').textContent=cities.length;
+  $('trailCountry').textContent=countryCount;
+  pct('Country',countryCount/MAX_COUNTRY); pct('City',cities.length/MAX_CITY);
+  var grid=$('trailStamps');
+  if(!cities.length){grid.innerHTML='<div class="empty">打卡城市后，这里会盖上你的城市邮票。</div>';return;}
+  grid.innerHTML=cities.map(function(c){
+    return '<div class="stamp-tile"><span class="st-pin">戳</span>'+
+      '<div class="st-en">'+trailEsc(c)+'</div><div class="st-cn">'+trailEsc(c)+'</div>'+
+      '<div class="st-meta">中国 · '+(cityMap[c].date||'')+'</div></div>';
+  }).join('');
+}
+
 function renderWall(){
   var a=load();
+  renderTrail();
   $('count').textContent=a.length;
   if(!a.length){$('wall').innerHTML='<div class="empty">还没有印记，上传现场照片开始收集吧。</div>';return;}
   $('wall').innerHTML=a.map(function(x,i){

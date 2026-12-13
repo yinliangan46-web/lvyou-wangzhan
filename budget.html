@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="budget.css" />
+<link rel="stylesheet" href="budget-split.css" />
 <link rel="stylesheet" href="hub-nav.css?v=w2" />
 </head>
 <body>
@@ -27,6 +28,32 @@
   <section class="hero">
     <h1>花费拆解可视化</h1>
     <p>按目的地、天数、人数和预算档测算总花费，环形图拆分机票、住宿、餐饮、门票与交通；下方附站内预算参考、美食、住宿与往返交通入口。</p>
+  </section>
+
+  <section class="bs-section" id="bsSection">
+    <div class="bs-head">
+      <div><h2>行程 AA 分摊</h2><p>多人同行垫付与往来结算，账单按天归类，分类占比与人均一屏看清。</p></div>
+    </div>
+    <div class="bs-grid">
+      <div class="bs-col" id="bsLeft"></div>
+      <div class="bs-col" id="bsMid"></div>
+      <div class="bs-col" id="bsRight"></div>
+    </div>
+    <div class="bs-add">
+      <h3><i class="fas fa-plus"></i> 添加一笔开支</h3>
+      <div class="bs-form">
+        <div><label>分类</label><select id="bsCat">
+          <option value="住宿">住宿</option><option value="餐饮">餐饮</option><option value="交通">交通</option><option value="活动">活动</option><option value="购物">购物</option>
+        </select></div>
+        <div><label>事项</label><input id="bsTitle" placeholder="如：机场专车"></div>
+        <div><label>金额（USD）</label><input id="bsAmount" type="number" min="0" step="0.01" /></div>
+        <div><label>付款人</label><select id="bsPayer"></select></div>
+        <div><label>天数</label><select id="bsDay"><option>1</option><option>2</option><option>3</option></select></div>
+      </div>
+      <div class="bs-add-actions">
+        <button class="bs-btn primary" id="bsAddBtn">添加并记账</button>
+      </div>
+    </div>
   </section>
 
   <section class="panel">
@@ -85,6 +112,7 @@
 <script src="guide-patch.js"></script>
 <script src="city-budget.js"></script>
 <script src="budget.js"></script>
+<script src="budget-split.js"></script>
 <script src="ai-strip.js?v=20261202b"></script>
 <script src="site-foot.js?v=20261202b"></script>
 <script src="hub-nav.js?v=w2"></script>

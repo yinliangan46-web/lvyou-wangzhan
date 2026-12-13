@@ -1,0 +1,88 @@
+/* 行程规划工作台 · 三栏联动（时间轴 / 地图 / 日程） */
+:root {
+  --pb-line: var(--line);
+  --pb-card: var(--card);
+  --pb-ink: var(--ink-700);
+  --pb-muted: var(--ink-500);
+  --pb-main: #2b5b74;
+  --pb-wash: #e8f0f4;
+}
+* { box-sizing: border-box; }
+.pb-wrap { width: var(--wrap); margin: 0 auto; padding: 20px 0 40px; }
+
+/* 头部 */
+.pb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.pb-title-group h1 { font-size: var(--fs-h2); font-weight: 800; color: var(--ink-900); letter-spacing: -.02em; margin: 0 0 4px; }
+.pb-sub { margin: 0; color: var(--pb-muted); font-size: var(--fs-cap); }
+.pb-head-actions { display: flex; align-items: center; gap: 12px; }
+.pb-members { display: flex; }
+.pb-members .pb-avatar { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--card); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; margin-left: -8px; }
+.pb-members .pb-avatar:first-child { margin-left: 0; }
+.myl-btn.sm { padding: 6px 12px; font-size: 12px; }
+
+/* 顶 tab */
+.pb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--pb-line); margin-bottom: 14px; flex-wrap: wrap; }
+.pb-tabs button { appearance: none; background: transparent; border: 0; cursor: pointer; font: inherit; font-size: var(--fs-cap); color: var(--pb-muted); padding: 9px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s var(--ease); }
+.pb-tabs button:hover { color: var(--pb-ink); }
+.pb-tabs button.on { color: var(--pb-main); font-weight: 700; border-bottom-color: var(--pb-main); }
+
+/* 三栏 */
+.pb-body { display: grid; grid-template-columns: 280px 1fr 320px; gap: 14px; align-items: start; }
+.pb-col { min-width: 0; }
+.pb-left, .pb-right { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; padding-right: 2px; }
+
+/* 日期切换 */
+.pb-dayswitch { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pb-dayswitch::-webkit-scrollbar { display: none; }
+.pb-dayswitch button { appearance: none; flex: none; cursor: pointer; border: 1px solid var(--pb-line); background: var(--pb-card); color: var(--pb-muted); border-radius: var(--r-pill); padding: 6px 12px; font-size: 12px; white-space: nowrap; }
+.pb-dayswitch button.on { background: var(--pb-main); border-color: var(--pb-main); color: #fff; font-weight: 700; }
+
+/* 活动卡 */
+.pb-item { background: var(--pb-card); border: 1px solid var(--pb-line); border-left: 3px solid var(--pb-main); border-radius: var(--r-md); padding: 11px 12px; box-shadow: var(--sh-1); }
+.pb-item + .pb-item { margin-top: 10px; }
+.pb-item .pb-time { font-size: 11px; color: var(--pb-main); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.pb-item .pb-title { font-size: 13.5px; font-weight: 700; color: var(--pb-ink); margin: 3px 0 2px; line-height: 1.35; }
+.pb-item .pb-place { font-size: 11.5px; color: var(--pb-muted); }
+.pb-item .pb-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+.pb-tag { font-size: 10.5px; color: var(--pb-muted); background: var(--paper-2); border-radius: var(--r-sm); padding: 2px 7px; }
+.pb-tag.t-attraction { color: var(--green-700); background: var(--green-wash); }
+.pb-tag.t-hotel { color: var(--sea-600); background: var(--pb-wash); }
+.pb-tag.t-food { color: var(--amber-600); background: var(--amber-wash); }
+
+/* 地图栏 */
+.pb-map { position: relative; background: var(--pb-card); border: 1px solid var(--pb-line); border-radius: var(--r-lg); overflow: hidden; }
+.pb-map-tools { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.pb-search { display: flex; align-items: center; gap: 8px; background: var(--pb-card); border: 1px solid var(--pb-line); border-radius: var(--r-pill); padding: 8px 13px; box-shadow: var(--sh-1); }
+.pb-search i { color: var(--pb-muted); font-size: 13px; }
+.pb-search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 13px; background: transparent; color: var(--pb-ink); }
+.pb-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.pb-filters button { appearance: none; cursor: pointer; border: 1px solid var(--pb-line); background: var(--pb-card); color: var(--pb-muted); border-radius: var(--r-pill); padding: 5px 11px; font-size: 11.5px; }
+.pb-filters button.on { background: var(--pb-main); border-color: var(--pb-main); color: #fff; font-weight: 700; }
+.pb-map-canvas { height: 600px; width: 100%; }
+.pb-map-hint { position: absolute; bottom: 10px; left: 12px; z-index: 200; font-size: 11px; color: var(--pb-muted); background: color-mix(in srgb, #fff 80%, transparent); padding: 4px 9px; border-radius: var(--r-sm); }
+
+/* 右栏日程 */
+.pb-right-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--ink-900); font-size: var(--fs-h3); }
+.pb-day-group + .pb-day-group { margin-top: 14px; }
+.pb-day-group h3 { font-size: 12.5px; color: var(--pb-muted); font-weight: 700; margin: 0 0 8px; letter-spacing: .03em; }
+.pb-agenda .pb-item { border-left-color: var(--amber-500); }
+
+/* 弹窗 */
+.pb-modal { position: fixed; inset: 0; z-index: 900; background: rgba(11,17,22,.42); display: grid; place-items: center; padding: 20px; }
+.pb-modal[hidden] { display: none; }
+.pb-modal-card { width: min(420px, 100%); background: var(--pb-card); border-radius: var(--r-lg); box-shadow: var(--sh-3); padding: 18px; }
+.pb-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.pb-modal-head strong { font-size: var(--fs-h3); color: var(--ink-900); }
+.pb-x { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--pb-muted); font-size: 15px; }
+.pb-modal-card label { display: grid; gap: 5px; font-size: 12px; color: var(--pb-muted); margin-bottom: 12px; }
+.pb-modal-card input, .pb-modal-card select { font: inherit; font-size: 13px; color: var(--pb-ink); border: 1px solid var(--pb-line); border-radius: var(--r-md); padding: 9px 11px; background: #fff; outline: 0; }
+.pb-modal-card input:focus, .pb-modal-card select:focus { border-color: var(--pb-main); }
+.pb-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pb-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* 响应式 */
+@media (max-width: 1080px) {
+  .pb-body { grid-template-columns: 1fr; }
+  .pb-left, .pb-right { max-height: none; }
+  .pb-map-canvas { height: 380px; }
+}

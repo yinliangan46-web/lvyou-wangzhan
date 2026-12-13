@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2b5b74" />
+<title>我的行程 · MYL旅行</title>
+<link rel="stylesheet" href="tokens.css?v=20261202b" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="trips.css?v=w1" />
+<link rel="stylesheet" href="hub-nav.css?v=w2" />
+</head>
+<body>
+<main class="tp-wrap">
+  <header class="tp-head">
+    <div>
+      <h1>我的行程</h1>
+      <p class="tp-lede">规划中的、走过的、归档的旅程都收在这张清单里。</p>
+    </div>
+    <div class="tp-head-actions">
+      <button class="myl-btn" id="tpImport"><i class="fas fa-file-import"></i> 导入行程</button>
+      <a class="myl-btn is-primary" href="planner-board.html"><i class="fas fa-plus"></i> 新建行程</a>
+    </div>
+  </header>
+
+  <section class="tp-hero" id="tpHero"></section>
+
+  <section class="tp-toolbar">
+    <div class="tp-tabs" id="tpTabs">
+      <button class="on" data-status="all">全部 <b id="cntAll">0</b></button>
+      <button data-status="planning">规划中 <b id="cntPlanning">0</b></button>
+      <button data-status="done">已完成 <b id="cntDone">0</b></button>
+      <button data-status="archived">已归档 <b id="cntArchived">0</b></button>
+    </div>
+    <div class="tp-tools">
+      <div class="tp-search"><i class="fas fa-magnifying-glass"></i><input id="tpSearch" type="search" placeholder="搜索行程…" autocomplete="off" /></div>
+      <select id="tpSort" class="tp-select">
+        <option value="recommend">推荐排序</option>
+        <option value="nearest">出发最近</option>
+        <option value="days">天数最长</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="tp-grid" id="tpGrid"></section>
+</main>
+
+<script src="trips.js?v=w1"></script>
+<script src="hub-nav.js?v=w2"></script>
+</body>
+</html>
