@@ -12,6 +12,60 @@
   ];
   var here = location.pathname.split('/').pop() || 'index.html';
 
+  /* 娄底兜底坐标（用户所在地） */
+  var FALLBACK = { lat: 27.7006, lon: 112.0077, name: '娄底' };
+
+  /* WMO weather_code → { 文案, FA 图标 } */
+  var WMO = {
+    0:  ['晴', 'fa-sun'], 1: ['大部晴朗', 'fa-cloud-sun'], 2: ['多云', 'fa-cloud-sun'],
+    3: ['阴', 'fa-cloud'], 45: ['雾', 'fa-smog'], 48: ['雾凇', 'fa-smog'],
+    51: ['毛毛雨', 'fa-cloud-rain'], 53: ['毛毛雨', 'fa-cloud-rain'], 55: ['毛毛雨', 'fa-cloud-rain'],
+    56: ['冻雨', 'fa-cloud-rain'], 57: ['冻雨', 'fa-cloud-rain'],
+    61: ['小雨', 'fa-cloud-rain'], 63: ['中雨', 'fa-cloud-rain'], 65: ['大雨', 'fa-cloud-rain'],
+    66: ['冻雨', 'fa-cloud-rain'], 67: ['冻雨', 'fa-cloud-rain'],
+    71: ['小雪', 'fa-snowflake'], 73: ['中雪', 'fa-snowflake'], 75: ['大雪', 'fa-snowflake'],
+    77: ['雪粒', 'fa-snowflake'], 80: ['阵雨', 'fa-cloud-rain'], 81: ['阵雨', 'fa-cloud-rain'],
+    82: ['强阵雨', 'fa-cloud-rain'], 85: ['阵雪', 'fa-snowflake'], 86: ['阵雪', 'fa-snowflake'],
+    95: ['雷雨', 'fa-bolt'], 96: ['雷雨冰雹', 'fa-bolt'], 99: ['雷雨冰雹', 'fa-bolt']
+  };
+
+  function renderWeather(w) {
+    var box = document.getElementById('hubWeather');
+    var icon = document.getElementById('hubWeatherIcon');
+    var text = document.getElementById('hubWeatherText');
+    if (!box || !icon || !text) return;
+    var code = WMO[w.code] || ['晴', 'fa-sun'];
+    icon.className = 'fas ' + code[1];
+    text.textContent = code[0] + ' · ' + Math.round(w.temp) + '°C';
+    box.hidden = false;
+    box.title = (w.name || '本地天气') + ' · ' + code[0] + ' · 风速 ' + Math.round(w.wind) + ' km/h';
+  }
+
+  function fetchWeather(lat, lon, name) {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FShanghai';
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var c = d.current || {};
+        renderWeather({ code: c.weather_code, temp: c.temperature_2m, wind: c.wind_speed_10m, name: name });
+      })
+      .catch(function () { /* 保留默认占位 */ });
+  }
+
+  function refreshWeather() {
+    if (!navigator.geolocation) { fetchWeather(FALLBACK.lat, FALLBACK.lon, FALLBACK.name); return; }
+    var timer = window.setTimeout(function () { fetchWeather(FALLBACK.lat, FALLBACK.lon, FALLBACK.name); }, 1500);
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        window.clearTimeout(timer);
+        fetchWeather(pos.coords.latitude, pos.coords.longitude, '当前位置');
+      },
+      function () { window.clearTimeout(timer); fetchWeather(FALLBACK.lat, FALLBACK.lon, FALLBACK.name); },
+      { timeout: 1500, maximumAge: 600000 }
+    );
+  }
+
   function link(a) {
     var on = a.href === here ? ' on' : '';
     return '<a href="' + a.href + '" class="' + on.trim() + '">' + a.label + '</a>';
@@ -23,6 +77,7 @@
     '<div class="hub-nav__in">' +
       '<a href="index.html" class="hub-nav__logo"><i class="fas fa-compass"></i><span>MYL</span></a>' +
       '<nav class="hub-nav__links">' + NAV.map(link).join('') + '</nav>' +
+      '<div class="hub-nav__weather" id="hubWeather" hidden><i id="hubWeatherIcon" class="fas fa-sun"></i><span id="hubWeatherText">天气</span></div>' +
       '<div class="hub-nav__clock"><span class="t" id="hubClock">--:--:--</span><span class="d" id="hubDate"></span></div>' +
       '<button class="hub-nav__burger" id="hubBurger" aria-label="菜单"><i class="fas fa-bars"></i></button>' +
     '</div>' +
@@ -49,4 +104,6 @@
   }
   tick();
   setInterval(tick, 1000);
+  refreshWeather();
+  setInterval(refreshWeather, 10 * 60 * 1000);
 })();
