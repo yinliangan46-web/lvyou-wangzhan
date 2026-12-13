@@ -3,122 +3,108 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#2563eb" />
-<title>资讯台 · MYL旅行</title>
-<meta name="description" content="聚合 GitHub 热门开源、Hacker News 技术热点与旅行灵感入口。" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<style>
-  :root{--primary:#2563eb;--bg:#f4f7fc;--card:#fff;--text:#1a2433;--muted:#6b7787;--line:#e6ecf5;--soft:#eef3ff;--radius:16px;--green:#4d7c0f;}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-  .container{max-width:1000px;margin:0 auto;padding:0 18px}
-  header{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:20}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
-  .logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:var(--primary);text-decoration:none}
-  .nav-links{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;white-space:nowrap}
-  .hero{padding:30px 0 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-  .hero h1{font-size:25px;font-weight:900;margin-bottom:6px}
-  .hero p{color:var(--muted);font-size:15px}
-  .hero .refresh{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-size:12.5px;color:var(--primary);cursor:pointer;font-family:inherit}
-  .group{margin:26px 0 8px}
-  .group h2{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-  .group h2 i{color:var(--primary)}
-  .group h2 .src{margin-left:auto;font-size:11px;color:var(--muted);font-weight:500}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-  .entry{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:8px;transition:transform .18s,box-shadow .18s}
-  .entry:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(20,50,100,.12)}
-  .entry h3{font-size:15px;font-weight:700;line-height:1.45}
-  .entry p{font-size:12.5px;color:var(--muted);flex:1}
-  .entry .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted)}
-  .entry .meta i{margin-right:3px}
-  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;background:var(--soft);color:var(--primary);border-radius:999px;padding:2px 9px}
-  .entry.inside .badge{background:#f0f9e6;color:var(--green)}
-  .skeleton{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-  .sk{height:13px;border-radius:7px;background:var(--soft);margin-bottom:9px}
-  .sk.w60{width:60%}.sk.w40{width:40%}
-  .fallback{font-size:12.5px;color:var(--muted);padding:14px 4px}
-  .fallback a{color:var(--primary)}
-  .note{color:var(--muted);font-size:12.5px;margin:10px 0 36px}
-  @media(max-width:620px){.grid{grid-template-columns:1fr}}
-</style>
+<meta name="theme-color" content="#0b0b0e" />
+<title>资讯 · MYL旅行</title>
+<meta name="description" content="信息仪表盘：AI 与科技资讯、Hacker News、GitHub 热门项目。" />
 <link rel="stylesheet" href="hub-nav.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#08080a; --bg-2:#0e0e12; --elev:#131318; --elev-2:#1a1a21;
+    --text:#f6f1e6; --text-2:#c2b8a5; --text-3:#857c6c;
+    --line:#28231c; --line-2:#4c3f2b;
+    --accent:#e5c17b; --accent-2:#c89b48; --accent-3:#f8e3b0;
+    --btn-bg:linear-gradient(135deg,#ebd08c 0%,#c89742 54%,#efd494 100%);
+    --btn-fg:#120e08; --card-bg:linear-gradient(180deg,#16161b 0%,#101014 100%);
+    --panel-bg:#121216; --ok:#2bd494; --warn:#f0b44b;
+    --radius:24px; --radius-sm:16px; --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .wrap-wide{max-width:1120px;margin:0 auto;padding:0 20px 60px}
+  .section{padding-top:24px}
+  .subpage-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-radius:20px;background:var(--card-bg);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.35);margin-bottom:14px}
+  .sb-title-group{display:flex;align-items:center;gap:12px}
+  .sb-mini-obj{width:46px;height:46px;object-fit:contain;flex:none;display:grid;place-items:center;color:var(--accent);font-size:22px}
+  .sb-title-group h1{font-size:21px;font-weight:720;letter-spacing:-.03em;margin:1px 0 0}
+  .sb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--bg-2) 68%,transparent);box-shadow:0 0 0 1px var(--line);font-size:12.5px;color:var(--text-2)}
+  .dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--text-3);flex:none}
+  .pill[data-state="up"] .dot{background:var(--ok);box-shadow:0 0 10px color-mix(in srgb,var(--ok) 65%,transparent)}
+  .pill[data-state="up"] .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:pulse-ring 2.6s cubic-bezier(.22,1,.36,1) infinite}
+  @keyframes pulse-ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:980px;background:var(--btn-bg);color:var(--btn-fg)!important;font-weight:500;font-size:14.5px;letter-spacing:-.02em;border:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:transform .35s var(--ease)}
+  .btn:hover{transform:translateY(-1px) scale(1.025)}
+  .compact-btn{padding:8px 14px;font-size:13px;border-radius:999px}
+  /* 面板 */
+  .panel{position:relative;border-radius:28px;background:var(--panel-bg);border:1px solid var(--line);overflow:hidden;isolation:isolate}
+  .panel::before{content:"";position:absolute;inset:-40% -20% auto;height:85%;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent-2) 18%,transparent),transparent 64%);pointer-events:none;z-index:0}
+  .frame{border-radius:0 0 24px 24px;overflow:hidden;min-height:0;border-top:1px solid var(--line)}
+  .panel-body{position:relative;padding:8px 22px 22px;z-index:1}
+  .panel-bar{position:relative;display:flex;align-items:center;gap:8px;padding:18px 22px 8px;color:var(--text-3);font-size:12px;font-weight:550;letter-spacing:.06em;text-transform:uppercase;z-index:1}
+  .panel-bar .src{margin-left:auto;text-transform:none;letter-spacing:0;font-size:11.5px}
+  .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .feed-item{display:flex;flex-direction:column;gap:7px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card-bg);text-decoration:none;color:var(--text);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+  .feed-item:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .feed-item h3{font-size:15px;font-weight:600;line-height:1.45}
+  .feed-item p{font-size:12.5px;color:var(--text-2);flex:1}
+  .feed-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--text-3)}
+  .feed-meta i{margin-right:3px}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;background:color-mix(in srgb,var(--accent-2) 12%,transparent);color:var(--accent);border-radius:999px;padding:2px 9px;width:fit-content}
+  .fallback{font-size:13px;color:var(--text-3);padding:18px 4px}
+  .fallback a{color:var(--accent)}
+  .skeleton{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;background:var(--card-bg)}
+  .sk{height:13px;border-radius:7px;background:var(--elev-2);margin-bottom:9px}
+  .sk.w60{width:60%}.sk.w40{width:40%}
+  .foot-note{color:var(--text-3);font-size:12.5px;margin:16px 2px 0}
+  @media(max-width:640px){.feed{grid-template-columns:1fr}.panel-body{padding:8px 14px 18px}}
+</style>
 </head>
 <body>
-<header>
-  <div class="container nav">
-    <a href="index.html" class="logo"><i class="fas fa-compass"></i><span>MYL</span></a>
-    <nav class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="album.html">拾迹集册</a>
-      <a href="library.html">数字图书馆</a>
-      <a href="news.html">资讯台</a>
-      <a href="tools.html">工具箱</a>
-    </nav>
-  </div>
-</header>
-
-<main class="container">
-  <section class="hero">
-    <div>
-      <h1>资讯台</h1>
-      <p>热门开源仓库、技术热点与旅行灵感，实时聚合在一栏。</p>
+<main class="wrap-wide">
+  <section class="section">
+    <div class="subpage-bar">
+      <div class="sb-title-group">
+        <div class="sb-mini-obj"><i class="fas fa-bell-concierge"></i></div>
+        <div><h1>资讯</h1></div>
+      </div>
+      <div class="sb-actions">
+        <div class="pill" data-state="up"><span class="dot" aria-hidden="true"></span><span class="state">运行中</span></div>
+        <a class="btn compact-btn" href="https://github.com/trending" target="_blank" rel="noopener">全屏浏览 ↗</a>
+      </div>
     </div>
-    <button type="button" class="refresh" id="refresh"><i class="fas fa-rotate"></i> 刷新</button>
-  </section>
 
-  <section class="group">
-    <h2><i class="fab fa-github"></i> 热门开源仓库<span class="src" id="ghSrc">GitHub · 近月星标</span></h2>
-    <div class="grid" id="gridGithub"></div>
+    <div class="panel">
+      <div class="frame">
+        <div class="panel-bar"><i class="fab fa-github"></i> 热门开源仓库<span class="src" id="ghSrc">GitHub · 近月星标</span></div>
+        <div class="panel-body"><div class="feed" id="gridGithub"></div></div>
+        <div class="panel-bar"><i class="fas fa-fire"></i> 技术热点<span class="src" id="hnSrc">Hacker News 实时榜</span></div>
+        <div class="panel-body"><div class="feed" id="gridHn"></div></div>
+      </div>
+    </div>
+    <p class="foot-note">外链在新窗口打开；GitHub / Hacker News 内容由对应平台提供，受网络与接口限流影响，加载失败时给出静态入口。</p>
   </section>
-
-  <section class="group">
-    <h2><i class="fas fa-fire"></i> 技术热点<span class="src" id="hnSrc">Hacker News 实时榜</span></h2>
-    <div class="grid" id="gridHn"></div>
-  </section>
-
-  <section class="group">
-    <h2><i class="fas fa-map-location-dot"></i> 旅行灵感与攻略</h2>
-    <div class="grid" id="gridTravel"></div>
-  </section>
-
-  <section class="group">
-    <h2><i class="fas fa-compass"></i> 本站入口</h2>
-    <div class="grid" id="gridInside"></div>
-  </section>
-
-  <p class="note">外链在新窗口打开；GitHub / Hacker News 内容由对应平台提供，受网络与接口限流影响，加载失败时给出静态入口。</p>
 </main>
 
-<script src="site-foot.js?v=20261202b"></script>
+<script src="hub-nav.js"></script>
 <script>
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function skel(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="skeleton"><div class="sk w60"></div><div class="sk"></div><div class="sk w40"></div></div>'; return h; }
 
-  function skel(n) {
-    var h = '';
-    for (var i = 0; i < n; i++) h += '<div class="skeleton"><div class="sk w60"></div><div class="sk"></div><div class="sk w40"></div></div>';
-    return h;
-  }
-
-  /* ---------- GitHub 热门仓库 ---------- */
   var GH_URL = 'https://api.github.com/search/repositories?q=created:>2026-10-13&sort=stars&order=desc&per_page=8';
   function renderGithub(list) {
     var el = document.getElementById('gridGithub');
-    if (!list.length) {
-      el.innerHTML = '<div class="fallback">暂时拉不到仓库榜单，可直接看 <a href="https://github.com/trending" target="_blank" rel="noopener">GitHub Trending</a>。</div>';
-      return;
-    }
+    if (!list.length) { el.innerHTML = '<div class="fallback">暂时拉不到仓库榜单，可直接看 <a href="https://github.com/trending" target="_blank" rel="noopener">GitHub Trending</a>。</div>'; return; }
     el.innerHTML = list.map(function (r) {
-      var desc = r.description || '暂无描述。';
       var lang = r.language ? '<span><i class="fas fa-code"></i> ' + esc(r.language) + '</span>' : '';
-      return '<a class="entry" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' +
+      return '<a class="feed-item" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' +
         '<span class="badge"><i class="fab fa-github"></i> ' + esc(r.full_name) + '</span>' +
-        '<h3>' + esc(r.description ? r.full_name : r.full_name) + '</h3>' +
-        '<p>' + esc(desc) + '</p>' +
-        '<div class="meta">' + lang +
+        '<h3>' + esc(r.full_name) + '</h3>' +
+        '<p>' + esc(r.description || '暂无描述。') + '</p>' +
+        '<div class="feed-meta">' + lang +
           '<span><i class="fas fa-star"></i> ' + (r.stargazers_count || 0) + '</span>' +
           '<span><i class="fas fa-code-branch"></i> ' + (r.forks_count || 0) + '</span>' +
         '</div></a>';
@@ -133,22 +119,17 @@
       .catch(function () { renderGithub([]); });
   }
 
-  /* ---------- Hacker News 热点 ---------- */
   var HN_TOP = 'https://hacker-news.firebaseio.com/v0/topstories.json';
   function hnItem(id) { return fetch('https://hacker-news.firebaseio.com/v0/item/' + id + '.json').then(function (r) { return r.json(); }); }
   function renderHn(list) {
     var el = document.getElementById('gridHn');
-    if (!list.length) {
-      el.innerHTML = '<div class="fallback">暂时拉不到 HN 榜单，可直接看 <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News</a>。</div>';
-      return;
-    }
+    if (!list.length) { el.innerHTML = '<div class="fallback">暂时拉不到 HN 榜单，可直接看 <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News</a>。</div>'; return; }
     el.innerHTML = list.map(function (h) {
       var url = h.url || ('https://news.ycombinator.com/item?id=' + h.id);
-      var title = h.title || '(无标题)';
-      return '<a class="entry" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+      return '<a class="feed-item" href="' + esc(url) + '" target="_blank" rel="noopener">' +
         '<span class="badge"><i class="fas fa-fire"></i> HN</span>' +
-        '<h3>' + esc(title) + '</h3>' +
-        '<div class="meta">' +
+        '<h3>' + esc(h.title || '(无标题)') + '</h3>' +
+        '<div class="feed-meta">' +
           '<span><i class="fas fa-user"></i> ' + esc(h.by || '—') + '</span>' +
           '<span><i class="fas fa-star"></i> ' + (h.score || 0) + '</span>' +
           '<span><i class="fas fa-comment"></i> ' + (h.descendants || 0) + '</span>' +
@@ -160,43 +141,13 @@
     el.innerHTML = skel(4);
     fetch(HN_TOP)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (ids) {
-        return Promise.all(ids.slice(0, 8).map(hnItem));
-      })
+      .then(function (ids) { return Promise.all(ids.slice(0, 8).map(hnItem)); })
       .then(function (items) { renderHn(items.filter(Boolean)); })
       .catch(function () { renderHn([]); });
   }
 
-  /* ---------- 静态：旅行灵感 / 本站入口 ---------- */
-  var TRAVEL = [
-    { ico: 'fa-plane', title: '马蜂窝', desc: '旅行攻略、游记与目的地灵感聚合。', href: 'https://www.mafengwo.cn' },
-    { ico: 'fa-map', title: '携程攻略', desc: '目的地景点、行程与出行贴士。', href: 'https://you.ctrip.com' },
-    { ico: 'fa-heart', title: '小红书', desc: '目的地实拍与出行种草笔记。', href: 'https://www.xiaohongshu.com' },
-    { ico: 'fa-umbrella-beach', title: '穷游', desc: '出境与长线旅行攻略、行程经验。', href: 'https://www.qyer.com' }
-  ];
-  var INSIDE = [
-    { ico: 'fa-book', title: '拾迹集册', desc: '打卡照片、足迹星图与年度回顾。', href: 'album.html' },
-    { ico: 'fa-map', title: '全站地图', desc: '城市与看点点位总览地图。', href: 'atlas.html' },
-    { ico: 'fa-star', title: '发现', desc: '按主题与片区浏览站点内容。', href: 'discover.html' },
-    { ico: 'fa-layer-group', title: '数字图书馆', desc: '个人书架与读书笔记。', href: 'library.html' }
-  ];
-  function renderStatic(elId, list, inside) {
-    var el = document.getElementById(elId);
-    el.innerHTML = list.map(function (x) {
-      var ext = x.href.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
-      return '<a class="entry' + (inside ? ' inside' : '') + '" href="' + x.href + '"' + ext + '>' +
-        '<span class="badge"><i class="fas ' + x.ico + '"></i> ' + esc(x.title) + '</span>' +
-        '<p>' + esc(x.desc) + '</p></a>';
-    }).join('');
-  }
-
-  function loadAll() { loadGithub(); loadHn(); }
-  renderStatic('gridTravel', TRAVEL, false);
-  renderStatic('gridInside', INSIDE, true);
-  loadAll();
-  document.getElementById('refresh').addEventListener('click', loadAll);
+  loadGithub(); loadHn();
 })();
 </script>
-<script src="hub-nav.js"></script>
 </body>
 </html>
