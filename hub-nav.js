@@ -3,10 +3,6 @@
   'use strict';
   var NAV = [
     { href: 'index.html', label: '首页' },
-    { href: 'trips.html', label: '行程' },
-    { href: 'planner-board.html', label: '规划台' },
-    { href: 'stamps.html', label: '打卡' },
-    { href: 'budget.html', label: '开支' },
     { href: 'tools.html', label: '工具箱' },
     { href: 'discover.html', label: '发现' },
     { href: 'account.html', label: '账号' }
