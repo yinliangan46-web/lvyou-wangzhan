@@ -1,24 +1,26 @@
-/* MYL 公共 Hub 顶栏 · 浅色主题，串联全站 */
-.hub-nav{background:#fff;box-shadow:0 2px 12px rgba(20,50,100,.08);position:sticky;top:0;z-index:60}
-.hub-nav__in{max-width:1000px;margin:0 auto;padding:0 18px;display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
-.hub-nav__logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;color:#2563eb;text-decoration:none;white-space:nowrap}
-.hub-nav__logo i{font-size:15px}
-.hub-nav__links{display:flex;gap:14px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+/* MYL 公共 Hub 顶栏 · 对齐模板 Obsidian & Champagne Gold 深色风 */
+.hub-nav{position:sticky;top:0;z-index:60;height:52px;background:#0b0b0e;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border-bottom:1px solid #28231c}
+.hub-nav__in{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;gap:20px}
+.hub-nav__logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;letter-spacing:-.03em;color:#f6f1e6;text-decoration:none;white-space:nowrap;margin-right:auto}
+.hub-nav__logo i{width:20px;height:20px;color:#e5c17b}
+.hub-nav__links{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .hub-nav__links::-webkit-scrollbar{display:none}
-.hub-nav__links a{color:#6b7787;text-decoration:none;font-size:13px;white-space:nowrap;padding:4px 2px}
-.hub-nav__links a:hover{color:#2563eb}
-.hub-nav__links a.on{color:#2563eb;font-weight:700}
-.hub-nav__clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;white-space:nowrap}
-.hub-nav__clock .t{font-size:13px;font-weight:700;color:#1a2433;font-variant-numeric:tabular-nums}
-.hub-nav__clock .d{font-size:10.5px;color:#6b7787}
-.hub-nav__weather{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #e6ecf5;border-radius:999px;background:#f7f9fc;color:#334155;font-size:12.5px;white-space:nowrap}
-.hub-nav__weather i{font-size:13px;color:#d98a2b}
+.hub-nav__links a{position:relative;color:#c2b8a5;text-decoration:none;font-size:13px;font-weight:450;padding:6px 12px;border-radius:999px;white-space:nowrap;transition:color .25s ease,background .25s ease}
+.hub-nav__links a:hover{color:#f6f1e6;background:color-mix(in srgb,#c89b48 8%,transparent)}
+.hub-nav__links a.on{color:#f6f1e6;font-weight:600;background:color-mix(in srgb,#c89b48 12%,transparent)}
+.hub-nav__links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(96deg,#a97c31 0%,#f6dfaa 34%,#cfa04e 68%,#fff1cd 100%)}
+.hub-nav__right{display:flex;align-items:center;gap:10px}
+.hub-nav__weather{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,#c89b48 9%,transparent);border:1px solid #28231c;color:#c2b8a5;font-size:12.5px;font-weight:500;white-space:nowrap}
+.hub-nav__weather i{font-size:13px;color:#e5c17b}
 .hub-nav__weather[hidden]{display:none}
-.hub-nav__burger{display:none;width:38px;height:38px;border:1px solid #e6ecf5;background:#fff;border-radius:11px;color:#1a2433;font-size:15px;cursor:pointer}
-.hub-nav__drawer{display:none;border-top:1px solid #e6ecf5;background:#fff;padding:10px 18px 14px;flex-direction:column;gap:2px}
+.hub-nav__clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#f6f1e6 4%,transparent)}
+.hub-nav__clock .t{font-size:13px;font-weight:500;color:#c2b8a5}
+.hub-nav__clock .d{font-size:10.5px;color:#857c6c}
+.hub-nav__burger{display:none;width:36px;height:36px;border:0;border-radius:999px;background:transparent;color:#f6f1e6;cursor:pointer;place-items:center;font-size:15px}
+.hub-nav__drawer{display:none;border-top:1px solid #28231c;background:#0b0b0e;padding:10px 24px 14px;flex-direction:column;gap:2px}
 .hub-nav__drawer.on{display:flex}
-.hub-nav__drawer a{padding:10px 4px;color:#1a2433;text-decoration:none;font-size:14px;border-bottom:1px solid #f1f5f9}
-.hub-nav__drawer a.on{color:#2563eb;font-weight:700}
+.hub-nav__drawer a{padding:10px 4px;color:#c2b8a5;text-decoration:none;font-size:14px;border-bottom:1px solid #1a1611}
+.hub-nav__drawer a.on{color:#e5c17b;font-weight:700}
 @media(max-width:768px){
   .hub-nav__links,.hub-nav__clock,.hub-nav__weather{display:none}
   .hub-nav__burger{display:inline-flex;align-items:center;justify-content:center}

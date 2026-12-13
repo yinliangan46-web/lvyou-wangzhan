@@ -2,10 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0b0b0e" />
-<title>数字图书馆 · MYL旅行</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="数字图书馆：收藏的书籍、文章与读书笔记。" />
+<meta name="theme-color" content="#0b0b0e" />
+<meta name="color-scheme" content="dark" />
+<title>数字图书馆 · MYL旅行</title>
 <link rel="stylesheet" href="hub-nav.css?v=w2" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -17,66 +18,98 @@
     --accent:#e5c17b; --accent-2:#c89b48; --accent-3:#f8e3b0;
     --btn-bg:linear-gradient(135deg,#ebd08c 0%,#c89742 54%,#efd494 100%);
     --btn-fg:#120e08; --card-bg:linear-gradient(180deg,#16161b 0%,#101014 100%);
-    --radius:24px; --radius-sm:16px; --ease:cubic-bezier(.22,1,.36,1);
+    --card-solid:#121216; --panel-bg:#121216;
+    --card-shadow:inset 0 1px 0 rgba(255,232,182,.08),0 1px 2px rgba(0,0,0,.55),0 12px 32px rgba(0,0,0,.48);
+    --card-shadow-hover:inset 0 1px 0 rgba(255,236,192,.16),0 4px 14px rgba(0,0,0,.62),0 18px 44px rgba(0,0,0,.6),0 0 28px rgba(208,163,76,.12);
+    --radius:24px; --radius-sm:16px; --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.4,.64,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  html{scroll-behavior:smooth;color-scheme:dark}
+  body{font-family:Inter,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:17px;color:var(--text);background:var(--bg);min-height:100vh;line-height:1.47;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px 60px}
   .section{padding-top:24px}
-  .subpage-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-radius:20px;background:var(--card-bg);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+
+  /* subpage-bar */
+  .subpage-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-radius:20px;background:var(--card-bg);border:1px solid var(--line);box-shadow:var(--card-shadow)}
   .sb-title-group{display:flex;align-items:center;gap:12px}
-  .card-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin:0;flex:none;background:linear-gradient(145deg,color-mix(in srgb,var(--accent-2) 14%,transparent),color-mix(in srgb,var(--accent-3) 12%,transparent));border:1px solid color-mix(in srgb,var(--accent-2) 18%,transparent);color:var(--accent)}
-  .card-icon svg{width:20px;height:20px}
   .sb-title-group h1{font-size:21px;font-weight:720;letter-spacing:-.03em;margin:1px 0 0}
   .sb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:980px;background:var(--btn-bg);color:var(--btn-fg)!important;font-weight:500;font-size:14.5px;letter-spacing:-.02em;border:0;cursor:pointer;transition:transform .35s var(--ease),box-shadow .3s var(--ease);font-family:inherit;text-decoration:none}
-  .btn:hover{transform:translateY(-1px) scale(1.025)}
-  .btn-ghost{background:transparent;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--line-2)}
-  .btn-ghost:hover{background:color-mix(in srgb,var(--accent-2) 8%,transparent)}
-  .compact-btn{padding:8px 14px;font-size:13px;border-radius:999px}
-  .lib-danger:hover{background:#e5484d;color:#fff;border-color:#e5484d}
+  .card-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,color-mix(in srgb,var(--accent-2) 14%,transparent),color-mix(in srgb,var(--accent-3) 12%,transparent));border:1px solid color-mix(in srgb,var(--accent-2) 18%,transparent);color:var(--accent)}
+  .card-icon svg{width:20px;height:20px}
+
+  /* quote */
   .lib-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 16px}
-  .lib-quote{color:var(--text-2);font-size:14px}
-  .lib-quote em{font-style:normal;color:var(--text-3);font-size:12.5px;margin-left:8px}
-  .lib-search{width:min(100%,305px);padding:10px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--elev);color:var(--text);font-family:inherit;font-size:14px;outline:none}
-  .lib-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-2) 22%,transparent)}
+  .site-quote{margin:0;padding:0 0 0 12px;border-left:2px solid var(--accent-2)}
+  .site-quote blockquote{margin:0;color:#f4ebd8;font:500 1.04rem/1.55 "Songti SC","Noto Serif CJK SC",SimSun,Georgia,serif}
+  .site-quote figcaption{margin-top:3px;color:var(--text-3);font-size:.75rem}
+  .site-quote cite{font-style:normal}
+  .site-quote cite a{color:var(--text-3);text-decoration:none}
+  .site-quote cite a:hover{color:var(--accent);text-decoration:underline}
+  .lib-search{width:min(100%,305px)}
+
+  /* filters */
   .lib-filters{display:flex;flex-wrap:wrap;gap:8px}
   .filter-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--elev);padding:7px 12px;border-radius:999px;color:var(--text-2);font-size:13.5px;font-weight:550;cursor:pointer;transition:all .22s var(--ease);font-family:inherit}
-  .filter-tab.active{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-fg)}
+  .filter-tab:hover{border-color:color-mix(in srgb,var(--accent-2) 34%,transparent)}
+  .filter-tab.active{background:var(--btn-bg);border-color:#f4dc9e;color:var(--btn-fg)}
   .filter-tab span{font-size:11px;font-variant-numeric:tabular-nums}
   .app-sub{color:var(--text-2);font-size:14px;margin:14px 2px}
+  .app-empty{padding:40px;text-align:center;color:var(--text-2);grid-column:1/-1}
+
+  /* progress */
+  .lib-progress{position:relative;height:26px;border-radius:8px;background:var(--elev-2);border:1px solid var(--line);margin-bottom:14px;overflow:hidden}
+  .lib-progress[hidden]{display:none}
+  .lib-progress-fill{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--accent) 25%,transparent)}
+  .lib-progress span{position:relative;font-size:12.5px;padding:0 10px;line-height:26px}
+
+  /* shelves */
   .lib-shelves{display:grid;gap:18px}
   .lib-shelf{min-width:0;padding:18px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card-bg)}
   .lib-shelf h2{margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:17px}
   .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 15px}
   .lib-item{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;border:0;background:none;padding:0;min-width:0;color:var(--text);cursor:pointer;font:inherit;scroll-margin-top:90px}
-  .lib-cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--elev-2);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
-  .lib-item:hover .lib-cover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-  .lib-cover-ph{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px;background:var(--btn-bg);color:var(--btn-fg)}
+  .lib-cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);box-shadow:var(--card-shadow);background:var(--elev-2);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+  .lib-item:hover .lib-cover,.lib-item:focus-visible .lib-cover{transform:translateY(-4px);box-shadow:var(--card-shadow-hover)}
+  .lib-cover-ph{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px;background:linear-gradient(155deg,#211c14 0%,#111013 100%);color:#f3d796;border:1px solid #4c3d26}
   .lib-cover-ph span{font-weight:700;font-size:15px;line-height:1.35}
   .lib-cover-ph em{font-style:normal;font-size:12px;opacity:.8}
   .lib-title{font-weight:600;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .lib-author{font-size:12.5px;color:var(--text-3)}
   .lib-tags{display:flex;gap:4px;flex-wrap:wrap}
-  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--text-2);background:color-mix(in srgb,var(--accent-2) 9%,transparent);border:1px solid var(--line)}
   .lib-tags .chip{font-size:11px;padding:2px 8px}
-  .app-empty{padding:40px;text-align:center;color:var(--text-2);grid-column:1/-1}
+
+  /* disclaimer */
   .lib-disclaimer{margin-top:32px;padding:16px 20px;min-height:0;font-size:13px;color:var(--text-2);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card-bg)}
+  .lib-disclaimer strong{display:block;margin-bottom:6px;color:var(--text)}
   .lib-disclaimer p{margin:6px 0 0;line-height:1.7}
-  .modal-backdrop{position:fixed;inset:0;z-index:130;background:rgba(6,18,30,.65);backdrop-filter:blur(14px);display:grid;place-items:center;padding:20px}
+
+  /* modal */
+  .modal-backdrop{position:fixed;inset:0;z-index:130;background:rgba(6,10,16,.65);backdrop-filter:blur(14px);display:grid;place-items:center;padding:20px}
   .modal-backdrop[hidden]{display:none!important}
-  .modal-card{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--elev);border:1px solid var(--line-2);border-radius:24px;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.4)}
+  .modal-card.lib-modal{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--elev);border:1px solid var(--line-2);border-radius:24px;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.4)}
   .modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
   .icon-close-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text-2);cursor:pointer}
   .kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent-2) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 22%,transparent);font-size:11px;letter-spacing:.08em;color:var(--accent)}
   .lib-detail{display:grid;grid-template-columns:180px 1fr;gap:22px;margin-top:8px}
   .lib-cover-lg{width:180px}
   .lib-detail h2{margin:0 0 4px;font-size:22px}
-  .lib-author{font-size:13px;color:var(--text-3)}
-  .lib-rating{color:#d69e2e;margin:8px 0;display:flex;gap:8px;align-items:center}
+  .lib-rating{color:#ebb955;margin:8px 0;display:flex;gap:8px;align-items:center}
   .lab-topics{display:flex;flex-wrap:wrap;gap:6px}
   .lib-summary{color:var(--text-2);line-height:1.7;font-size:14.5px;white-space:pre-wrap}
   .lib-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--text-2);background:color-mix(in srgb,var(--accent-2) 9%,transparent);border:1px solid var(--line)}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:980px;background:var(--btn-bg);color:var(--btn-fg)!important;font-weight:500;font-size:14.5px;letter-spacing:-.02em;border:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:transform .35s var(--spring),box-shadow .3s var(--ease)}
+  .btn:hover{transform:translateY(-1px) scale(1.025);box-shadow:0 8px 22px color-mix(in srgb,var(--accent-2) 24%,transparent)}
+  .btn:active{transform:scale(.98)}
+  .btn-ghost{background:transparent;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--line-2)}
+  .btn-ghost:hover{background:color-mix(in srgb,var(--accent-2) 8%,transparent)}
+  .compact-btn{padding:8px 14px;font-size:13px;border-radius:999px}
+  .lib-danger:hover{background:#e5484d;color:#fff;border-color:#e5484d}
+
+  /* edit form */
   .lib-edit{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
   .lib-edit label{display:grid;gap:4px;font-size:12.5px;color:var(--text-2)}
   .lib-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -86,6 +119,7 @@
   .lib-check{display:flex!important;align-items:center;gap:8px}
   .lib-edit-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .lib-edit-msg{flex:1;font-size:13px;color:var(--text-2)}
+
   @media(max-width:640px){
     .lib-shelf{padding:12px}
     .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
@@ -99,24 +133,25 @@
   <section class="section">
     <div class="subpage-bar">
       <div class="sb-title-group">
-        <div class="card-icon" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+        <div class="card-icon" style="margin:0;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7h7"/></svg></div>
         <div><h1>数字图书馆</h1></div>
       </div>
-      <div class="sb-actions">
-        <button type="button" class="btn btn-ghost compact-btn" data-lib-add-article><i class="fas fa-plus"></i> 添加文章</button>
-        <button type="button" class="btn compact-btn" data-lib-add-book><i class="fas fa-book"></i> 添加书籍</button>
-      </div>
+      <div class="sb-actions" data-lib-admin hidden></div>
     </div>
 
     <div class="lib-toolbar">
-      <div class="lib-quote">有些书可浅尝，有些可一口吞下，少数须细嚼慢咽。<em>弗朗西斯·培根《论读书》</em></div>
+      <figure class="site-quote">
+        <blockquote cite="https://www.gutenberg.org/files/575/575-h/575-h.htm">有些书可浅尝，有些可一口吞下，少数须细嚼慢咽。</blockquote>
+        <figcaption><cite><a href="https://www.gutenberg.org/files/575/575-h/575-h.htm" rel="noopener">弗朗西斯·培根《论读书》</a></cite></figcaption>
+      </figure>
       <input class="input-control lib-search" type="search" placeholder="搜索书名、作者、标签" aria-label="搜索书名、作者或标签" data-lib-search />
     </div>
     <div class="lib-filters" role="group" aria-label="馆藏分类" data-lib-filters></div>
     <p class="app-sub" data-lib-meta role="status">正在加载书架…</p>
+    <div class="lib-progress" data-lib-progress hidden><div class="lib-progress-fill" data-lib-progress-fill></div><span data-lib-progress-text></span></div>
     <div class="lib-shelves" data-lib-grid></div>
 
-    <aside class="lib-disclaimer">
+    <aside class="card lib-disclaimer">
       <strong>免责声明</strong>
       <p>本馆收录的书籍与文章仅用于站长个人学习、研究与收藏整理，访客仅可浏览封面与简介，本站不对外提供下载或传播。相关作品版权归原作者及出版方所有。如权利人认为本站内容侵犯其合法权益，请联系站长，核实后将第一时间删除。</p>
     </aside>
@@ -124,7 +159,7 @@
 </main>
 
 <div class="modal-backdrop" data-lib-modal hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-label="书籍详情" data-lib-modal-body></div>
+  <div class="modal-card lib-modal" role="dialog" aria-modal="true" aria-label="书籍详情" data-lib-modal-body></div>
 </div>
 
 <script src="hub-nav.js?v=w2"></script>
@@ -146,6 +181,7 @@
   ];
 
   var libFilter = 'all', libQuery = '', libItems = [];
+  var libAdmin = false; // 纯静态站点无后端认证；默认访客只读视图，与模板一致（站长视图需后端 admin 标志）
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function uid() { return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -228,7 +264,7 @@
     meta.textContent = (libQuery ? '找到' : '共') + ' ' + count + ' 项';
 
     if (!shown.length) {
-      grid.innerHTML = '<div class="app-empty">' + (libItems.length ? '此分类没有匹配项。' : '书架还是空的。') + '</div>';
+      grid.innerHTML = '<div class="card app-empty">' + (libItems.length ? '此分类没有匹配项。' : '书架还是空的。') + '</div>';
       return;
     }
     grid.innerHTML = shown.map(function (shelf) {
@@ -249,21 +285,39 @@
 
   var modal = document.querySelector('[data-lib-modal]');
   var body = document.querySelector('[data-lib-modal-body]');
-  var cur = null;
 
   function closeModal() { if (modal) modal.hidden = true; }
 
   function openBook(id) {
     var b = libItems.find(function (x) { return x.id === id; });
     if (!b || !modal || !body) return;
-    cur = b;
     var tg = tags(b);
     var actions = '';
     if (b.url) actions += '<a class="btn compact-btn" href="' + esc(b.url) + '" target="_blank" rel="noopener">阅读原文 ↗</a>';
 
+    var adminPanel = libAdmin ?
+      '<form class="lib-edit" data-lib-edit>' +
+        '<div class="lib-edit-grid">' +
+          '<label>书名<input class="input-control" name="title" value="' + esc(b.title) + '" /></label>' +
+          '<label>作者<input class="input-control" name="author" value="' + esc(b.author) + '" /></label>' +
+          '<label>标签（逗号分隔）<input class="input-control" name="tags" value="' + esc(tg.join(',')) + '" /></label>' +
+          '<label>评分<select class="input-control" name="rating">' + [0,1,2,3,4,5].map(function (n) { return '<option value="' + n + '"' + (Number(b.rating) === n ? ' selected' : '') + '>' + (n ? stars(n) : '不评分') + '</option>'; }).join('') + '</select></label>' +
+          '<label>状态<select class="input-control" name="status">' + Object.entries(STATUS_LABEL).map(function (kv) { return '<option value="' + kv[0] + '"' + (b.status === kv[0] ? ' selected' : '') + '>' + kv[1] + '</option>'; }).join('') + '</select></label>' +
+          '<label>原文链接<input class="input-control" name="url" value="' + esc(b.url) + '" placeholder="https://" /></label>' +
+        '</div>' +
+        '<label>简介（访客可见）<textarea class="input-control" name="summary" rows="3">' + esc(b.summary) + '</textarea></label>' +
+        '<label>读书笔记（仅站长可见）<textarea class="input-control" name="notes" rows="5">' + esc(b.notes) + '</textarea></label>' +
+        '<label class="lib-check"><input type="checkbox" name="is_public"' + (b.is_public !== false ? ' checked' : '') + ' /> 在书架上对访客显示</label>' +
+        '<div class="lib-edit-actions">' +
+          '<button type="button" class="btn btn-ghost compact-btn lib-danger" data-lib-delete>删除</button>' +
+          '<span class="lib-edit-msg" data-lib-edit-msg></span>' +
+          '<button type="submit" class="btn compact-btn">保存</button>' +
+        '</div>' +
+      '</form>' : '';
+
     body.innerHTML =
       '<div class="modal-head">' +
-        '<span class="kicker">' + (b.kind === 'article' ? 'ARTICLE' : 'BOOK') + '</span>' +
+        '<div><span class="kicker">' + (b.kind === 'article' ? 'ARTICLE' : 'BOOK') + '</span></div>' +
         '<button type="button" class="icon-close-btn" data-lib-close aria-label="关闭">✕</button>' +
       '</div>' +
       '<div class="lib-detail">' +
@@ -277,30 +331,14 @@
           '<div class="lib-actions">' + actions + '</div>' +
         '</div>' +
       '</div>' +
-      '<form class="lib-edit" data-lib-edit>' +
-        '<div class="lib-edit-grid">' +
-          '<label>书名<input class="input-control" name="title" value="' + esc(b.title) + '" /></label>' +
-          '<label>作者<input class="input-control" name="author" value="' + esc(b.author) + '" /></label>' +
-          '<label>标签（逗号分隔）<input class="input-control" name="tags" value="' + esc(tg.join(',')) + '" /></label>' +
-          '<label>评分<select class="input-control" name="rating">' + [0,1,2,3,4,5].map(function (n) { return '<option value="' + n + '"' + (Number(b.rating) === n ? ' selected' : '') + '>' + (n ? stars(n) : '不评分') + '</option>'; }).join('') + '</select></label>' +
-          '<label>状态<select class="input-control" name="status">' + Object.entries(STATUS_LABEL).map(function (kv) { return '<option value="' + kv[0] + '"' + (b.status === kv[0] ? ' selected' : '') + '>' + kv[1] + '</option>'; }).join('') + '</select></label>' +
-          '<label>原文链接<input class="input-control" name="url" value="' + esc(b.url) + '" placeholder="https://" /></label>' +
-        '</div>' +
-        '<label>简介（访客可见）<textarea class="input-control" name="summary" rows="3">' + esc(b.summary) + '</textarea></label>' +
-        '<label>读书笔记<textarea class="input-control" name="notes" rows="5">' + esc(b.notes) + '</textarea></label>' +
-        '<label class="lib-check"><input type="checkbox" name="is_public"' + (b.is_public !== false ? ' checked' : '') + ' /> 在书架上对访客显示</label>' +
-        '<div class="lib-edit-actions">' +
-          '<button type="button" class="btn btn-ghost compact-btn lib-danger" data-lib-delete>删除</button>' +
-          '<span class="lib-edit-msg" data-lib-edit-msg></span>' +
-          '<button type="submit" class="btn compact-btn">保存</button>' +
-        '</div>' +
-      '</form>';
+      adminPanel;
     modal.hidden = false;
 
     body.querySelector('[data-lib-close]').onclick = closeModal;
     var form = body.querySelector('[data-lib-edit]');
     var msg = body.querySelector('[data-lib-edit-msg]');
-    form.onsubmit = function (e) {
+    if (form) {
+      form.onsubmit = function (e) {
       e.preventDefault();
       var fd = new FormData(form);
       b.title = String(fd.get('title') || '').trim();
@@ -313,19 +351,13 @@
       b.notes = String(fd.get('notes') || '');
       b.is_public = fd.get('is_public') === 'on';
       idbPut(b).then(function () { if (msg) msg.textContent = '已保存'; renderLibrary(); openBook(String(b.id)); });
-    };
-    body.querySelector('[data-lib-delete]').onclick = function () {
-      if (!confirm('确定删除《' + b.title + '》吗？无法恢复。')) return;
-      idbDel(b.id).then(function () { closeModal(); loadLibrary(); });
-    };
-  }
-
-  function addBook(kind) {
-    var title = prompt(kind === 'article' ? '文章标题' : '书名');
-    if (!title) return;
-    var url = prompt('链接（可留空）') || '';
-    var rec = { id: uid(), title: title, author: '', tags: [kind === 'article' ? '文章' : '未分类'], kind: kind, status: 'want', rating: 0, summary: '', notes: '', url: url, cover_url: '', is_public: true };
-    idbPut(rec).then(function () { loadLibrary(); openBook(rec.id); });
+      };
+      var del = body.querySelector('[data-lib-delete]');
+      if (del) del.onclick = function () {
+        if (!confirm('确定删除《' + b.title + '》吗？无法恢复。')) return;
+        idbDel(b.id).then(function () { closeModal(); loadLibrary(); });
+      };
+    }
   }
 
   function loadLibrary() {
@@ -346,8 +378,6 @@
     libFilter = btn.dataset.libFilter || 'all'; renderLibrary();
   };
   document.querySelector('[data-lib-search]').oninput = function (e) { libQuery = e.target.value.trim().normalize('NFKC').toLowerCase(); renderLibrary(); };
-  document.querySelector('[data-lib-add-book]').onclick = function () { addBook('book'); };
-  document.querySelector('[data-lib-add-article]').onclick = function () { addBook('article'); };
   modal.onclick = function (e) { if (e.target === modal) closeModal(); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 

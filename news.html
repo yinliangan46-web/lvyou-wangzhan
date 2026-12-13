@@ -2,10 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Glance 信息仪表盘：AI 与科技资讯、Hacker News、GitHub 热门项目。" />
 <meta name="theme-color" content="#0b0b0e" />
+<meta name="color-scheme" content="dark" />
 <title>资讯 · MYL旅行</title>
-<meta name="description" content="信息仪表盘：AI 与科技资讯、Hacker News、GitHub 热门项目。" />
 <link rel="stylesheet" href="hub-nav.css?v=w2" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -17,73 +18,176 @@
     --accent:#e5c17b; --accent-2:#c89b48; --accent-3:#f8e3b0;
     --btn-bg:linear-gradient(135deg,#ebd08c 0%,#c89742 54%,#efd494 100%);
     --btn-fg:#120e08; --card-bg:linear-gradient(180deg,#16161b 0%,#101014 100%);
-    --panel-bg:#121216; --ok:#2bd494; --warn:#f0b44b;
-    --radius:24px; --radius-sm:16px; --ease:cubic-bezier(.22,1,.36,1);
+    --card-solid:#121216; --panel-bg:#121216; --ok:#2bd494; --warn:#f0b44b;
+    --radius:24px; --radius-sm:16px; --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.4,.64,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-  .wrap-wide{max-width:1120px;margin:0 auto;padding:0 20px 60px}
+  html{scroll-behavior:smooth;color-scheme:dark}
+  body{font-family:Inter,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:17px;color:var(--text);background:var(--bg);min-height:100vh;line-height:1.47;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  .wrap-wide{width:min(1420px,calc(100% - 40px));margin-inline:auto}
   .section{padding-top:24px}
-  .subpage-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-radius:20px;background:var(--card-bg);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.35);margin-bottom:14px}
+
+  /* subpage-bar（对齐 news.astro） */
+  .subpage-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-radius:20px;background:var(--card-bg);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,232,182,.08),0 1px 2px rgba(0,0,0,.55),0 12px 32px rgba(0,0,0,.48);margin-bottom:14px}
   .sb-title-group{display:flex;align-items:center;gap:12px}
-  .sb-mini-obj{width:46px;height:46px;object-fit:contain;flex:none;display:grid;place-items:center;color:var(--accent);font-size:22px}
+  .sb-mini-obj{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 14px rgba(24,88,140,.18))}
   .sb-title-group h1{font-size:21px;font-weight:720;letter-spacing:-.03em;margin:1px 0 0}
   .sb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--bg-2) 68%,transparent);box-shadow:0 0 0 1px var(--line);font-size:12.5px;color:var(--text-2)}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--bg-2) 68%,transparent);box-shadow:0 0 0 1px var(--line);font-size:12.5px;color:var(--text-2);backdrop-filter:blur(10px)}
   .dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--text-3);flex:none}
   .pill[data-state="up"] .dot{background:var(--ok);box-shadow:0 0 10px color-mix(in srgb,var(--ok) 65%,transparent)}
   .pill[data-state="up"] .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:pulse-ring 2.6s cubic-bezier(.22,1,.36,1) infinite}
   @keyframes pulse-ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.4);opacity:0}}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:980px;background:var(--btn-bg);color:var(--btn-fg)!important;font-weight:500;font-size:14.5px;letter-spacing:-.02em;border:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:transform .35s var(--ease)}
-  .btn:hover{transform:translateY(-1px) scale(1.025)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:980px;background:var(--btn-bg);color:var(--btn-fg)!important;font-weight:500;font-size:14.5px;letter-spacing:-.02em;border:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:transform .35s var(--spring),box-shadow .3s var(--ease)}
+  .btn:hover{transform:translateY(-1px) scale(1.025);box-shadow:0 8px 22px color-mix(in srgb,var(--accent-2) 24%,transparent)}
   .compact-btn{padding:8px 14px;font-size:13px;border-radius:999px}
-  /* 面板 */
-  .panel{position:relative;border-radius:28px;background:var(--panel-bg);border:1px solid var(--line);overflow:hidden;isolation:isolate}
-  .panel::before{content:"";position:absolute;inset:-40% -20% auto;height:85%;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent-2) 18%,transparent),transparent 64%);pointer-events:none;z-index:0}
-  .frame{border-radius:0 0 24px 24px;overflow:hidden;min-height:0;border-top:1px solid var(--line)}
-  .panel-body{position:relative;padding:8px 22px 22px;z-index:1}
-  .panel-bar{position:relative;display:flex;align-items:center;gap:8px;padding:18px 22px 8px;color:var(--text-3);font-size:12px;font-weight:550;letter-spacing:.06em;text-transform:uppercase;z-index:1}
-  .panel-bar .src{margin-left:auto;text-transform:none;letter-spacing:0;font-size:11.5px}
-  .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-  .feed-item{display:flex;flex-direction:column;gap:7px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card-bg);text-decoration:none;color:var(--text);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
-  .feed-item:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-  .feed-item h3{font-size:15px;font-weight:600;line-height:1.45}
-  .feed-item p{font-size:12.5px;color:var(--text-2);flex:1}
-  .feed-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--text-3)}
+
+  /* 大面板（对齐 news-frame-panel / news-frame） */
+  .news-frame-panel{border-radius:22px;border:1px solid #342b1e;background:#08080a;box-shadow:inset 0 1px 0 rgba(255,232,180,.1),0 16px 46px rgba(0,0,0,.62)}
+  .news-frame{border-radius:21px;border-top:0;background:#08080a;padding:18px 14px 24px}
+
+  /* Glance bento 三栏 */
+  .bento{display:grid;grid-template-columns:280px 1fr 280px;gap:18px;align-items:start}
+  .col{display:grid;gap:18px;min-width:0}
+  .widget{border-radius:20px;background:var(--card-bg);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,232,182,.08),0 2px 6px rgba(0,0,0,.55),0 14px 36px rgba(0,0,0,.5);padding:16px}
+  .widget-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-inline:4px}
+  .widget-header h2{display:inline-flex;align-items:center;gap:8px;font-size:1.05rem;letter-spacing:.04em;font-weight:700;color:var(--text)}
+  .widget-header h2::before{content:"";width:7px;height:7px;border-radius:999px;background:var(--accent);box-shadow:0 0 8px rgba(235,196,118,.6)}
+  .widget-src{margin-left:auto;font-size:11px;color:var(--text-3);letter-spacing:0}
+
+  /* 时钟 */
+  .clock-time{font-size:2.4rem;font-weight:700;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.1}
+  .clock-date{margin-top:4px;color:var(--text-3);font-size:.85rem}
+
+  /* 书签 */
+  .bookmark-group{margin-top:10px}
+  .bookmark-group:first-of-type{margin-top:0}
+  .bookmark-title{font-size:.78rem;color:var(--text-3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+  .bookmark-list{display:grid;gap:2px}
+  .bookmark-list a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;color:var(--text-2);text-decoration:none;font-size:.92rem;transition:background-color .18s ease,transform .18s ease}
+  .bookmark-list a:hover{background:var(--elev-2);color:var(--text);transform:translateX(2px)}
+  .bookmark-list a i{color:var(--accent-2);font-size:.8rem}
+
+  /* 列表条目（对齐 hub.css 短列表） */
+  .feed-list{display:grid;gap:2px}
+  .feed-item{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;text-decoration:none;transition:background-color .18s ease,transform .18s ease}
+  .feed-item + .feed-item{border-top:1px solid var(--line)}
+  .feed-item:hover{background:var(--elev-2);transform:translateX(2px)}
+  .feed-item .t{color:var(--text);font-weight:650;line-height:1.42;letter-spacing:-.018em;font-size:.95rem}
+  .feed-item:hover .t{color:var(--accent)}
+  .feed-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--text-3)}
   .feed-meta i{margin-right:3px}
-  .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;background:color-mix(in srgb,var(--accent-2) 12%,transparent);color:var(--accent);border-radius:999px;padding:2px 9px;width:fit-content}
-  .fallback{font-size:13px;color:var(--text-3);padding:18px 4px}
+  .feed-item.detailed{gap:12px;padding:15px;border:1px solid var(--line);background:var(--card-solid)}
+  .feed-item.detailed + .feed-item.detailed{border-top:0}
+  .feed-item.detailed:hover{border-color:var(--line-2)}
+  .feed-item.detailed .t{font-size:1.05rem}
+
+  .fallback{font-size:.85rem;color:var(--text-3);padding:14px 4px}
   .fallback a{color:var(--accent)}
-  .skeleton{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;background:var(--card-bg)}
+  .skeleton{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card-solid)}
   .sk{height:13px;border-radius:7px;background:var(--elev-2);margin-bottom:9px}
   .sk.w60{width:60%}.sk.w40{width:40%}
-  .foot-note{color:var(--text-3);font-size:12.5px;margin:16px 2px 0}
-  @media(max-width:640px){.feed{grid-template-columns:1fr}.panel-body{padding:8px 14px 18px}}
+  .note{margin-top:16px;color:var(--text-3);font-size:.8rem;text-align:center}
+
+  @media(max-width:1080px){.bento{grid-template-columns:1fr 1fr}.col-right{grid-column:1/-1}}
+  @media(max-width:720px){.bento{grid-template-columns:1fr}.clock-time{font-size:2rem}}
 </style>
 </head>
 <body>
 <main class="wrap-wide">
-  <section class="section">
+  <section class="section news-page-section" data-reveal>
     <div class="subpage-bar">
       <div class="sb-title-group">
-        <div class="sb-mini-obj"><i class="fas fa-bell-concierge"></i></div>
+        <img src="assets/objects/obj-news.webp" alt="" width="44" height="44" class="sb-mini-obj" />
         <div><h1>资讯</h1></div>
       </div>
       <div class="sb-actions">
-        <div class="pill" data-state="up"><span class="dot" aria-hidden="true"></span><span class="state">运行中</span></div>
-        <a class="btn compact-btn" href="https://github.com/trending" target="_blank" rel="noopener">全屏浏览 ↗</a>
+        <div class="pill" data-health="/api/health/glance" data-state="up">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="state" data-state-label>运行中</span>
+        </div>
+        <a class="btn primary compact-btn" href="https://github.com/trending" target="_blank" rel="noopener">全屏浏览 ↗</a>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="frame">
-        <div class="panel-bar"><i class="fab fa-github"></i> 热门开源仓库<span class="src" id="ghSrc">GitHub · 近月星标</span></div>
-        <div class="panel-body"><div class="feed" id="gridGithub"></div></div>
-        <div class="panel-bar"><i class="fas fa-fire"></i> 技术热点<span class="src" id="hnSrc">Hacker News 实时榜</span></div>
-        <div class="panel-body"><div class="feed" id="gridHn"></div></div>
+    <div class="panel news-frame-panel">
+      <div class="frame news-frame">
+        <div class="bento">
+          <!-- 左栏：时钟 + 书签 -->
+          <div class="col col-left">
+            <div class="widget">
+              <div class="widget-header"><h2>本地时间</h2></div>
+              <div class="clock-time" id="newsClock">--:--</div>
+              <div class="clock-date" id="newsDate">--</div>
+            </div>
+            <div class="widget">
+              <div class="widget-header"><h2>书签</h2></div>
+              <div class="bookmark-group">
+                <div class="bookmark-title">本站</div>
+                <div class="bookmark-list">
+                  <a href="index.html">主页 <i class="fas fa-chevron-right"></i></a>
+                  <a href="album.html">摄影馆 <i class="fas fa-chevron-right"></i></a>
+                  <a href="library.html">图书馆 <i class="fas fa-chevron-right"></i></a>
+                  <a href="about.html">关于 <i class="fas fa-chevron-right"></i></a>
+                </div>
+              </div>
+              <div class="bookmark-group">
+                <div class="bookmark-title">常用</div>
+                <div class="bookmark-list">
+                  <a href="https://github.com/" target="_blank" rel="noopener">GitHub <i class="fas fa-chevron-right"></i></a>
+                  <a href="https://news.ycombinator.com/" target="_blank" rel="noopener">黑客新闻 <i class="fas fa-chevron-right"></i></a>
+                  <a href="https://sspai.com/" target="_blank" rel="noopener">少数派 <i class="fas fa-chevron-right"></i></a>
+                  <a href="https://www.solidot.org/" target="_blank" rel="noopener">Solidot <i class="fas fa-chevron-right"></i></a>
+                  <a href="https://www.qbitai.com/" target="_blank" rel="noopener">量子位 <i class="fas fa-chevron-right"></i></a>
+                  <a href="https://www.ithome.com/" target="_blank" rel="noopener">IT之家 <i class="fas fa-chevron-right"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中栏：技术热点 HN -->
+          <div class="col col-center">
+            <div class="widget">
+              <div class="widget-header"><h2>技术热点</h2><span class="widget-src" id="hnSrc">Hacker News 实时榜</span></div>
+              <div class="feed-list" id="gridHn"></div>
+            </div>
+            <div class="widget">
+              <div class="widget-header"><h2>AI 与科技</h2><span class="widget-src">RSS 入口</span></div>
+              <div class="bookmark-list">
+                <a href="https://www.leiphone.com/" target="_blank" rel="noopener">雷峰网 <i class="fas fa-chevron-right"></i></a>
+                <a href="https://huggingface.co/blog" target="_blank" rel="noopener">Hugging Face Blog <i class="fas fa-chevron-right"></i></a>
+                <a href="https://blog.google/technology/ai/" target="_blank" rel="noopener">Google AI <i class="fas fa-chevron-right"></i></a>
+                <a href="https://www.theverge.com/ai-artificial-intelligence" target="_blank" rel="noopener">The Verge AI <i class="fas fa-chevron-right"></i></a>
+                <a href="https://news.mit.edu/topic/artificial-intelligence2" target="_blank" rel="noopener">MIT AI <i class="fas fa-chevron-right"></i></a>
+                <a href="https://www.36kr.com/" target="_blank" rel="noopener">36氪 <i class="fas fa-chevron-right"></i></a>
+                <a href="https://www.infoq.cn/" target="_blank" rel="noopener">InfoQ 中文 <i class="fas fa-chevron-right"></i></a>
+                <a href="https://www.ifanr.com/" target="_blank" rel="noopener">爱范儿 <i class="fas fa-chevron-right"></i></a>
+                <a href="https://www.ruanyifeng.com/blog/" target="_blank" rel="noopener">阮一峰的网络日志 <i class="fas fa-chevron-right"></i></a>
+                <a href="https://arstechnica.com/" target="_blank" rel="noopener">Ars Technica <i class="fas fa-chevron-right"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右栏：GitHub 热门 -->
+          <div class="col col-right">
+            <div class="widget">
+              <div class="widget-header"><h2>GitHub 热门项目</h2><span class="widget-src" id="ghSrc">近月星标</span></div>
+              <div class="feed-list" id="gridGithub"></div>
+            </div>
+            <div class="widget">
+              <div class="widget-header"><h2>项目更新</h2></div>
+              <div class="bookmark-list">
+                <a href="https://github.com/glanceapp/glance/releases" target="_blank" rel="noopener">Glance <i class="fas fa-chevron-right"></i></a>
+                <a href="https://github.com/withastro/astro/releases" target="_blank" rel="noopener">Astro <i class="fas fa-chevron-right"></i></a>
+                <a href="https://github.com/caddyserver/caddy/releases" target="_blank" rel="noopener">Caddy <i class="fas fa-chevron-right"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note">RSS 订阅需服务端聚合；本静态站以直连的 Hacker News / GitHub 榜单与站点入口呈现。</p>
       </div>
     </div>
-    <p class="foot-note">外链在新窗口打开；GitHub / Hacker News 内容由对应平台提供，受网络与接口限流影响，加载失败时给出静态入口。</p>
   </section>
 </main>
 
@@ -94,16 +198,25 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function skel(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="skeleton"><div class="sk w60"></div><div class="sk"></div><div class="sk w40"></div></div>'; return h; }
 
-  var GH_URL = 'https://api.github.com/search/repositories?q=created:>2026-10-13&sort=stars&order=desc&per_page=8';
+  /* 时钟 */
+  function pad(x) { return String(x).padStart(2, '0'); }
+  function tick() {
+    var n = new Date();
+    var t = document.getElementById('newsClock'), d = document.getElementById('newsDate');
+    if (t) t.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+    if (d) d.textContent = n.getFullYear() + ' 年 ' + pad(n.getMonth() + 1) + ' 月 ' + pad(n.getDate()) + ' 日 · ' + ['周日','周一','周二','周三','周四','周五','周六'][n.getDay()];
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* GitHub 热门 */
+  var GH_URL = 'https://api.github.com/search/repositories?q=stars:>=10000&sort=stars&order=desc&per_page=8';
   function renderGithub(list) {
     var el = document.getElementById('gridGithub');
     if (!list.length) { el.innerHTML = '<div class="fallback">暂时拉不到仓库榜单，可直接看 <a href="https://github.com/trending" target="_blank" rel="noopener">GitHub Trending</a>。</div>'; return; }
     el.innerHTML = list.map(function (r) {
       var lang = r.language ? '<span><i class="fas fa-code"></i> ' + esc(r.language) + '</span>' : '';
       return '<a class="feed-item" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' +
-        '<span class="badge"><i class="fab fa-github"></i> ' + esc(r.full_name) + '</span>' +
-        '<h3>' + esc(r.full_name) + '</h3>' +
-        '<p>' + esc(r.description || '暂无描述。') + '</p>' +
+        '<span class="t">' + esc(r.full_name) + '</span>' +
         '<div class="feed-meta">' + lang +
           '<span><i class="fas fa-star"></i> ' + (r.stargazers_count || 0) + '</span>' +
           '<span><i class="fas fa-code-branch"></i> ' + (r.forks_count || 0) + '</span>' +
@@ -119,16 +232,16 @@
       .catch(function () { renderGithub([]); });
   }
 
+  /* HN 榜 */
   var HN_TOP = 'https://hacker-news.firebaseio.com/v0/topstories.json';
-  function hnItem(id) { return fetch('https://hacker-news.firebaseio.com/v0/item/' + id + '.json').then(function (r) { return r.json(); }); }
+  function hnItem(id) { return fetchJson('https://hacker-news.firebaseio.com/v0/item/' + id + '.json', 6000); }
   function renderHn(list) {
     var el = document.getElementById('gridHn');
     if (!list.length) { el.innerHTML = '<div class="fallback">暂时拉不到 HN 榜单，可直接看 <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News</a>。</div>'; return; }
     el.innerHTML = list.map(function (h) {
       var url = h.url || ('https://news.ycombinator.com/item?id=' + h.id);
-      return '<a class="feed-item" href="' + esc(url) + '" target="_blank" rel="noopener">' +
-        '<span class="badge"><i class="fas fa-fire"></i> HN</span>' +
-        '<h3>' + esc(h.title || '(无标题)') + '</h3>' +
+      return '<a class="feed-item detailed" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+        '<span class="t">' + esc(h.title || '(无标题)') + '</span>' +
         '<div class="feed-meta">' +
           '<span><i class="fas fa-user"></i> ' + esc(h.by || '—') + '</span>' +
           '<span><i class="fas fa-star"></i> ' + (h.score || 0) + '</span>' +
@@ -136,14 +249,24 @@
         '</div></a>';
     }).join('');
   }
+  function fetchJson(url, ms) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms);
+    return fetch(url, { signal: ctrl.signal }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).finally(function () { clearTimeout(timer); });
+  }
   function loadHn() {
     var el = document.getElementById('gridHn');
     el.innerHTML = skel(4);
-    fetch(HN_TOP)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (ids) { return Promise.all(ids.slice(0, 8).map(hnItem)); })
-      .then(function (items) { renderHn(items.filter(Boolean)); })
-      .catch(function () { renderHn([]); });
+    var done = false;
+    var gate = setTimeout(function () { if (!done) renderHn([]); }, 9000);
+    fetchJson(HN_TOP, 8000)
+      .then(function (ids) { return Promise.allSettled(ids.slice(0, 8).map(hnItem)); })
+      .then(function (res) { renderHn(res.map(function (x) { return x.status === 'fulfilled' ? x.value : null; }).filter(Boolean)); })
+      .catch(function () { renderHn([]); })
+      .finally(function () { done = true; clearTimeout(gate); });
   }
 
   loadGithub(); loadHn();

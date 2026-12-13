@@ -73,12 +73,15 @@
 
   var bar = document.createElement('header');
   bar.className = 'hub-nav';
+  var star = '<svg viewBox="0 0 24 24" fill="none" width="20" height="20"><defs><linearGradient id="nav-brand-sea" x2="1" y2="1"><stop stop-color="#e5c17b"/><stop offset=".53" stop-color="#c89b48"/><stop offset="1" stop-color="#f8e3b0"/></linearGradient></defs><path fill="url(#nav-brand-sea)" d="M12 1.4c1.95 7.05 3.55 8.65 10.6 10.6-7.05 1.95-8.65 3.55-10.6 10.6C10.05 15.55 8.45 13.95 1.4 12 8.45 10.05 10.05 8.45 12 1.4Z"/></svg>';
   bar.innerHTML =
     '<div class="hub-nav__in">' +
-      '<a href="index.html" class="hub-nav__logo"><i class="fas fa-compass"></i><span>MYL</span></a>' +
+      '<a href="index.html" class="hub-nav__logo">' + star + '<span>MYL</span></a>' +
       '<nav class="hub-nav__links">' + NAV.map(link).join('') + '</nav>' +
-      '<div class="hub-nav__weather" id="hubWeather" hidden><i id="hubWeatherIcon" class="fas fa-sun"></i><span id="hubWeatherText">天气</span></div>' +
-      '<div class="hub-nav__clock"><span class="t" id="hubClock">--:--:--</span><span class="d" id="hubDate"></span></div>' +
+      '<div class="hub-nav__right">' +
+        '<div class="hub-nav__weather" id="hubWeather" hidden><i id="hubWeatherIcon" class="fas fa-sun"></i><span id="hubWeatherText">天气</span></div>' +
+        '<div class="hub-nav__clock"><span class="t" id="hubClock">--:--:--</span><span class="d" id="hubDate"></span></div>' +
+      '</div>' +
       '<button class="hub-nav__burger" id="hubBurger" aria-label="菜单"><i class="fas fa-bars"></i></button>' +
     '</div>' +
     '<div class="hub-nav__drawer" id="hubDrawer">' + NAV.map(link).join('') + '</div>';
