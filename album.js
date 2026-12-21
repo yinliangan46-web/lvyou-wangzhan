@@ -1734,7 +1734,7 @@
 
   if (window.MYLPhoto) {
     MYLPhoto.init().then(function () {
-      var boxes = document.querySelectorAll('[data-pk]');
+      var boxes = document.querySelectorAll('.tk-photo[data-pk]');
       for (var i = 0; i < boxes.length; i++) {
         var u = MYLPhoto.get(boxes[i].getAttribute('data-pk'));
         if (!u) continue;
