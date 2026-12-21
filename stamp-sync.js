@@ -112,16 +112,19 @@
   }
 
   function uploadPhoto(key, dataURL) {
-    if (!client || !uid || !key || !dataURL) return Promise.resolve(false);
+    if (!client || !uid || !key || !dataURL) return Promise.resolve({ ok: false, msg: '未登录或数据为空' });
     try {
       var b64 = String(dataURL).split(',')[1] || '';
       var bin = atob(b64);
       var arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       return client.storage.from(BUCKET).upload(objPath(key), arr, { contentType: 'image/jpeg', upsert: true })
-        .then(function (res) { return !res.error; })
-        .catch(function () { return false; });
-    } catch (e) { return Promise.resolve(false); }
+        .then(function (res) {
+          if (res.error) { console.warn('[stamp-sync] uploadPhoto:', res.error.message); return { ok: false, msg: res.error.message }; }
+          return { ok: true, msg: '' };
+        })
+        .catch(function (e) { console.warn('[stamp-sync] uploadPhoto catch:', e && e.message); return { ok: false, msg: (e && e.message) || 'network' }; });
+    } catch (e) { return Promise.resolve({ ok: false, msg: (e && e.message) || 'encode' }); }
   }
 
   function downloadPhoto(key) {

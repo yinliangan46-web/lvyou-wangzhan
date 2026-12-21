@@ -888,8 +888,9 @@
         $('coverBg').style.backgroundImage = 'url("' + MYLPhoto.get(withImg[withImg.length - 1].key) + '")';
       }
       if (window.MYLStampSync && logged) {
-        MYLStampSync.uploadPhoto(key, url).then(function (ok) {
-          alert(ok ? '照片已保存，并已备份到云端。' : '照片已保存到本机；云端备份失败，可再点一次重试。');
+        MYLStampSync.uploadPhoto(key, url).then(function (res) {
+          var ok = res && res.ok;
+          alert(ok ? '照片已保存，并已备份到云端。' : '照片已保存到本机；云端备份失败：' + ((res && res.msg) || '未知') + '，可再点一次重试。');
         });
       } else {
         alert('照片已保存到本机；当前未登录，不会上传云端。');
