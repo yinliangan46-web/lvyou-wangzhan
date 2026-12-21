@@ -221,7 +221,7 @@ body {
 .lb-exif { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 720px; font-size: 12.5px; color: #e6eaf0; }
 .lb-exif .ex em { font-style: normal; color: #8b95a3; margin-right: 4px; }
 .lb-exif .lb-loading, .lb-exif .lb-note { color: #8b95a3; font-size: 12px; }
-.lb-close { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 16px; cursor: pointer; }
+.lb-close { position: absolute; top: 18px; right: 18px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .lb-close:hover { background: rgba(255,255,255,.18); }
 .tk-wp {
     flex: 0 0 auto; margin: 8px 10px 10px; padding: 8px 12px; cursor: pointer;

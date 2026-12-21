@@ -1775,8 +1775,8 @@
     function close() { lb.classList.remove('on'); img.src = ''; ex.innerHTML = ''; }
     document.addEventListener('click', function (e) {
       var t = e.target;
-      if (t && t.classList && t.classList.contains('lb-close')) { close(); return; }
-      if (t && t.classList && t.classList.contains('lb-mask')) { close(); return; }
+      if (t && t.closest && t.closest('.lb-close')) { close(); return; }
+      if (t && t.closest && t.closest('.lb-mask')) { close(); return; }
       var ph = t.closest ? t.closest('.tk-photo img') : null;
       if (ph) {
         var box = ph.closest('.tk-photo');
