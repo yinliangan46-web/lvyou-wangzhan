@@ -82,6 +82,39 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
 .ac-menu-item .ac-arrow{color:var(--muted);font-size:12px}
 .ac-menu-item.disabled{cursor:default;opacity:.75}
 
+/* 弹层面板 */
+.ac-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.ac-mask{position:absolute;inset:0;background:rgba(20,20,15,.42)}
+.ac-body{position:relative;width:100%;max-width:430px;background:var(--paper);border-radius:18px 18px 0 0;padding:20px 20px 30px;max-height:78vh;overflow:auto;animation:acUp .24s ease}
+@keyframes acUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.ac-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ac-head b{font-family:var(--serif);font-size:17px}
+.ac-x{border:0;background:var(--paper);width:30px;height:30px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:13px}
+.ac-x:hover{color:var(--ink)}
+.sec-row{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fff;margin-bottom:10px}
+.sec-row .sr-mid{flex:1;min-width:0}
+.sec-row .sr-mid b{display:block;font-size:13.5px}
+.sec-row .sr-mid span{display:block;margin-top:3px;font-size:11px;color:var(--muted);line-height:1.6}
+.sec-row .sr-val{font-size:12px;color:var(--muted)}
+.tagline{font-size:11.5px;color:var(--muted);line-height:1.8;margin:4px 2px 14px}
+/* 开关 */
+.switch{position:relative;width:44px;height:25px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#d9d2c4;border-radius:25px;transition:.2s;cursor:pointer}
+.slider::before{content:'';position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked + .slider{background:var(--gold)}
+.switch input:checked + .slider::before{transform:translateX(19px)}
+/* 字号档位 */
+.scale-pick{display:flex;gap:8px}
+.scale-pick button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;font-family:var(--sans);font-size:12.5px;cursor:pointer;color:var(--ink)}
+.scale-pick button.on{border-color:var(--gold);color:var(--gold);background:#fbf5e9}
+.ac-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:var(--sans);font-size:13.5px;cursor:pointer;margin-top:8px}
+.ac-btn.danger{color:#b4452f;border-color:#ecc7bf}
+.ac-btn.ghost2{color:var(--muted);border:0;background:transparent;margin-top:14px}
+@media(min-width:860px){.ac-modal{align-items:center}
+.ac-body{border-radius:18px}
+}
+
 @media(max-width:860px){
   .wrap{grid-template-columns:1fr}
   .visual{height:200px}
@@ -154,13 +187,24 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
                 <a class="ac-menu-item" href="album.html"><i class="fas fa-user"></i><div class="ac-mid"><b>个人信息</b><span>头像、邮箱与集册</span></div><span class="ac-arrow">›</span></a>
                 <a class="ac-menu-item" href="discover.html"><i class="fas fa-heart"></i><div class="ac-mid"><b>旅行偏好</b><span>旅行人格与喜好</span></div><span class="ac-arrow">›</span></a>
                 <a class="ac-menu-item" href="planner-chat.html"><i class="fas fa-robot"></i><div class="ac-mid"><b>已连接 AI 客户端</b><span>AI 行程规划助手</span></div><span class="ac-arrow">›</span></a>
-                <a class="ac-menu-item disabled" data-soon="账户与安全"><i class="fas fa-shield-halved"></i><div class="ac-mid"><b>账户与安全</b><span>登录方式与会话管理</span></div><span class="ac-arrow">›</span></a>
-                <a class="ac-menu-item disabled" data-soon="外观"><i class="fas fa-palette"></i><div class="ac-mid"><b>外观</b><span>主题与显示模式</span></div><span class="ac-arrow">›</span></a>
-                <a class="ac-menu-item disabled" data-soon="通知设置"><i class="fas fa-bell"></i><div class="ac-mid"><b>通知设置</b><span>行程提醒与更新</span></div><span class="ac-arrow">›</span></a>
+                <a class="ac-menu-item" data-panel="security" href="javascript:void(0)"><i class="fas fa-shield-halved"></i><div class="ac-mid"><b>账户与安全</b><span>登录方式与会话管理</span></div><span class="ac-arrow">›</span></a>
+                <a class="ac-menu-item" data-panel="appear" href="javascript:void(0)"><i class="fas fa-palette"></i><div class="ac-mid"><b>外观</b><span>主题与显示模式</span></div><span class="ac-arrow">›</span></a>
+                <a class="ac-menu-item" data-panel="notify" href="javascript:void(0)"><i class="fas fa-bell"></i><div class="ac-mid"><b>通知设置</b><span>行程提醒与更新</span></div><span class="ac-arrow">›</span></a>
             </div>
             <button class="btn ghost" id="outBtn" type="button" style="margin-top:28px">退出登录</button>
         </div>
     </div>
+</div>
+
+<div class="ac-modal" id="acModal" hidden>
+  <div class="ac-mask" data-close></div>
+  <div class="ac-body">
+    <header class="ac-head">
+      <b id="acTitle"></b>
+      <button type="button" class="ac-x" data-close aria-label="关闭"><i class="fas fa-xmark"></i></button>
+    </header>
+    <div class="ac-content" id="acContent"></div>
+  </div>
 </div>
 
 <script src="lib/supabase.umd.min.js"></script>
@@ -316,10 +360,109 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
     hint('已退出。');
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll('.ac-menu-item.disabled'), function(it){
-    it.addEventListener('click', function(e){
-      e.preventDefault();
-      alert('「' + it.dataset.soon + '」将在后续版本接入。');
+  /* ---------- 账号面板弹层 ---------- */
+  var modal = document.getElementById('acModal');
+  var acTitle = document.getElementById('acTitle');
+  var acContent = document.getElementById('acContent');
+  var SCALE_KEY = 'myl-font-scale', NOTIFY_KEY = 'myl-notify';
+  var SCALE_MAP = { std: 1, md: 1.08, lg: 1.16 };
+
+  function loadNotify() { try { return JSON.parse(localStorage.getItem(NOTIFY_KEY)) || {}; } catch (e) { return {}; } }
+  function loadScale() { return localStorage.getItem(SCALE_KEY) || 'std'; }
+
+  function openModal() { modal.hidden = false; }
+  function closeModal() { modal.hidden = true; }
+  modal.querySelectorAll('[data-close]').forEach(function (el) {
+    el.addEventListener('click', closeModal);
+  });
+
+  function currentMail() {
+    return (document.getElementById('whoMail').textContent || '').trim();
+  }
+
+  /* 账户与安全 */
+  function renderSecurity() {
+    var mail = currentMail();
+    acContent.innerHTML =
+      '<div class="sec-row"><div class="sr-mid"><b>登录邮箱</b><span>' + (mail || '—') + '</span></div><span class="sr-val">已验证</span></div>' +
+      '<div class="sec-row"><div class="sr-mid"><b>登录方式</b><span>邮箱验证码登录，无需设置密码；验证码只用于识别账号。</span></div><span class="sr-val">OTP</span></div>' +
+      '<p class="tagline">清除本机保存的足迹、收藏、心愿单与行程草稿。云端已同步的内容不会被删，换设备登录仍在。</p>' +
+      '<button type="button" class="ac-btn danger" id="acClearLocal"><i class="fas fa-trash-can"></i> 清除本机缓存数据</button>' +
+      '<button type="button" class="ac-btn" id="acSignOut"><i class="fas fa-right-from-bracket"></i> 退出当前登录</button>';
+
+    document.getElementById('acClearLocal').addEventListener('click', function () {
+      if (!confirm('确定清除本机缓存的足迹、收藏、心愿单和行程草稿？云端记录不受影响。')) return;
+      var dropKeys = ['myl-stamps', 'myl_wishlist', 'myl_hunt_stamps', 'myl_hunt_progress',
+        'myl_favs', 'myl-trips', 'myl-planner-board', 'myl-budget-split', 'mylPersona', 'myl_share_plan',
+        'myl-dh-wall-custom', 'myl-enrich', 'myl-complete'];
+      dropKeys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+      alert('本机缓存已清除，刷新页面后生效。云端已同步的内容登录后仍会拉回。');
+    });
+    document.getElementById('acSignOut').addEventListener('click', function () {
+      closeModal();
+      document.getElementById('outBtn').click();
+    });
+  }
+
+  /* 外观 */
+  function renderAppear() {
+    var cur = loadScale();
+    acContent.innerHTML =
+      '<div class="sec-row"><div class="sr-mid"><b>页面字号</b><span>按手机阅读习惯放大或缩小，自动保存在本机。</span></div>' +
+      '<div class="scale-pick" id="scalePick">' +
+      '<button data-s="std">标准</button><button data-s="md">偏大</button><button data-s="lg">大号</button>' +
+      '</div></div>' +
+      '<p class="tagline">站点以浅色主题呈现；深色模式与主题色换肤将在后续版本接入。</p>' +
+      '<button type="button" class="ac-btn ghost2" id="acResetScale">恢复默认字号</button>';
+
+    var pick = document.getElementById('scalePick');
+    function mark() {
+      pick.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === loadScale()); });
+      document.body.style.zoom = SCALE_MAP[loadScale()] || 1;
+    }
+    pick.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        localStorage.setItem(SCALE_KEY, b.dataset.s);
+        mark();
+      });
+    });
+    document.getElementById('acResetScale').addEventListener('click', function () {
+      localStorage.removeItem(SCALE_KEY);
+      mark();
+    });
+    mark();
+  }
+
+  /* 通知设置 */
+  function renderNotify() {
+    var n = loadNotify();
+    var items = [
+      { k: 'reminder', b: '行程提醒', s: '临近出发、行程状态变化时提醒你' },
+      { k: 'update', b: '集册更新提示', s: '新打卡、足迹小结等更新时通知' },
+      { k: 'weekly', b: '每周足迹小结', s: '每周汇总一次走过的城市与路线' }
+    ];
+    acContent.innerHTML = items.map(function (it) {
+      var on = n[it.k] !== false;
+      return '<div class="sec-row"><div class="sr-mid"><b>' + it.b + '</b><span>' + it.s + '</span></div>' +
+        '<label class="switch"><input type="checkbox" data-k="' + it.k + '"' + (on ? ' checked' : '') + ' /><span class="slider"></span></label></div>';
+    }).join('') + '<p class="tagline">通知偏好保存在本机，仅用于站内提醒，不推送邮件或短信。</p>';
+    acContent.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        var v = loadNotify();
+        v[cb.dataset.k] = cb.checked;
+        localStorage.setItem(NOTIFY_KEY, JSON.stringify(v));
+      });
+    });
+  }
+
+  var PANELS = { security: renderSecurity, appear: renderAppear, notify: renderNotify };
+  document.querySelectorAll('[data-panel]').forEach(function (it) {
+    it.addEventListener('click', function () {
+      var fn = PANELS[it.dataset.panel];
+      if (!fn) return;
+      acTitle.textContent = it.querySelector('.ac-mid b').textContent;
+      fn();
+      openModal();
     });
   });
 
@@ -336,6 +479,9 @@ h1{font-family:var(--serif);font-size:30px;line-height:1.3;margin:14px 0 10px;fo
       if(r.data && r.data.session) showDone(r.data.session);
     });
   }
+
+  /* 恢复本机字号偏好 */
+  document.body.style.zoom = SCALE_MAP[loadScale()] || 1;
 })();
 </script>
 <script src="hub-nav.js?v=w5"></script>

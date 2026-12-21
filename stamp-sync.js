@@ -144,6 +144,33 @@
     client.storage.from(BUCKET).remove([objPath(key)]).catch(function () { });
   }
 
+  /* 强制全量补缺：遍历本机印记，缺图的逐个从云端下载补进照片仓。
+     返回 { restored:[key], missing:[key], failed:[key] }。 */
+  function restorePhotos() {
+    if (!client || !uid || !window.MYLPhoto) return Promise.resolve({ restored: [], missing: [], failed: [] });
+    var local = ls();
+    var jobs = local.map(function (r) {
+      var key = r && r.key;
+      if (!key) return Promise.resolve(null);
+      if (MYLPhoto.get(key)) return Promise.resolve('has');
+      return downloadPhoto(key).then(function (dataURL) {
+        if (dataURL) { MYLPhoto.put(key, dataURL); return 'restored'; }
+        return 'missing';
+      }).catch(function () { return 'failed'; });
+    });
+    return Promise.all(jobs).then(function (res) {
+      var out = { restored: [], missing: [], failed: [] };
+      res.forEach(function (stat, i) {
+        var key = local[i] && local[i].key;
+        if (!key) return;
+        if (stat === 'restored') out.restored.push(key);
+        else if (stat === 'missing') out.missing.push(key);
+        else if (stat === 'failed') out.failed.push(key);
+      });
+      return out;
+    });
+  }
+
   init();
 
   window.MYLStampSync = {
@@ -153,6 +180,7 @@
     remove: remove,
     uploadPhoto: uploadPhoto,
     downloadPhoto: downloadPhoto,
+    restorePhotos: restorePhotos,
     isLoggedIn: function () { return !!uid; }
   };
 })();

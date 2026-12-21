@@ -1630,6 +1630,43 @@
     }
   }
 
+  /* ---------- 从云端同步照片 ---------- */
+  function refreshWallPhotos() {
+    var boxes = document.querySelectorAll('.tk-photo[data-pk]');
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i], k = b.getAttribute('data-pk');
+      var u = window.MYLPhoto ? MYLPhoto.get(k) : '';
+      if (u) b.innerHTML = '<img src="' + u + '" alt="" loading="lazy" />';
+    }
+    fillExif();
+  }
+  (function bindSyncBtn() {
+    var btn = $('btnSyncPhoto');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (!window.MYLStampSync || !MYLStampSync.isLoggedIn()) {
+        alert('请先在「账号」页登录，再从云端补回照片');
+        return;
+      }
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在同步…';
+      function restore() {
+        MYLStampSync.restorePhotos().then(function (res) {
+          refreshWallPhotos();
+          var msg = '补回 ' + res.restored.length + ' 张';
+          if (res.missing.length) msg += '；' + res.missing.length + ' 张云端没存过（无法找回）';
+          if (res.failed.length) msg += '；' + res.failed.length + ' 张网络失败，可再点一次重试';
+          alert(msg);
+        }).catch(function () { alert('同步失败，请稍后重试'); })
+          .then(function () {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-rotate"></i> 同步照片';
+          });
+      }
+      restore();
+    });
+  })();
+
   if (window.MYLPhoto) {
     MYLPhoto.init().then(function () {
       var boxes = document.querySelectorAll('[data-pk]');
