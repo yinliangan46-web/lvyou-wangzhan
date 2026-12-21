@@ -3,7 +3,7 @@
  * 登录后：启动拉取云端记录合并到本机（含照片补缺），新增 / 重拍 / 删除 / 改日期异步上云。
  *
  * 元数据表：stamps(user_id, key, city, spot, date, updated_at)
- * 照片桶：  stamps/<uid>/<encodeURIComponent(key)>.jpg（私有，仅本人目录）
+ * 照片桶：  stamps/<uid>/<base64url(key)>.jpg（私有，仅本人目录；文件名纯 ASCII，规避 Storage 非 ASCII / % 校验）
  * 依赖：lib/supabase.umd.min.js + auth-config.js；本机记录键 myl-stamps；照片仓 window.MYLPhoto。
  */
 (function () {
@@ -40,7 +40,15 @@
     }).catch(function () { return false; });
   }
 
-  function objPath(key) { return uid + '/' + encodeURIComponent(key) + '.jpg'; }
+  /* base64url：把中文等非 ASCII 的 key 转成纯 ASCII 文件名（字符集 A-Z a-z 0-9 - _，均为 S3 安全字符）。 */
+  function b64url(s) {
+    var bytes = new TextEncoder().encode(String(s));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function objPath(key) { return uid + '/' + b64url(key) + '.jpg'; }
 
   /* 拉取云端记录合并进本机；本机存量补传云端（含照片）。返回 { added, needReload }。 */
   function pull() {
