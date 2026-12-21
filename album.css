@@ -230,6 +230,13 @@ body {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .tk-wp.done { border-color: rgba(200, 255, 61, .7); background: rgba(200, 255, 61, .18); }
+.tk-photo-btn {
+    flex: 0 0 auto; margin: 0 10px 10px; padding: 8px 12px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .22); border-radius: 9px;
+    background: rgba(255, 255, 255, .08); color: #f2f0ea; font-size: 12px; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.tk-photo-btn:hover { background: rgba(255, 255, 255, .16); }
 .tk-backno {
     font-family: var(--mono); font-size: 9px; color: #5d6673; letter-spacing: .16em;
     padding: 8px 12px 0;

@@ -9,6 +9,7 @@
   var STAMP_KEY = 'myl-stamps';
   var WISH_KEY = 'myl_wishlist';
   var NOTE_KEY = 'myl-ticket-notes';
+  var pendingPhotoKey = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -254,6 +255,7 @@
             '<div class="tk-note" contenteditable="true" spellcheck="false" data-note="' + esc(nk) + '">' +
               esc(note) + '</div>' +
             (r.img ? '<button type="button" class="tk-wp" data-wp-k="' + esc(r.key) + '"><i class="far fa-image"></i> 设为首页背景</button>' : '') +
+            '<button type="button" class="tk-photo-btn" data-pk="' + esc(r.key) + '"><i class="fas fa-camera"></i> ' + (r.img ? '换照片' : '补照片') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -289,6 +291,13 @@
     $('wallCount').textContent = REC.length + ' 张';
 
     wall.addEventListener('click', function (e) {
+      var photoBtn = e.target.closest('.tk-photo-btn');
+      if (photoBtn) {
+        e.preventDefault();
+        pendingPhotoKey = photoBtn.getAttribute('data-pk');
+        var fp = $('filePhoto'); if (fp) fp.click();
+        return;
+      }
       var wpBtn = e.target.closest('.tk-wp');
       if (wpBtn) {
         var k = wpBtn.getAttribute('data-wp-k');
@@ -832,6 +841,61 @@
   });
 
   $('btnPrint').addEventListener('click', function () { window.print(); });
+
+  /* ---------- 票根补照片 / 换照片 ---------- */
+  function shrinkPhoto(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var MAX = 1600, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var sc = Math.min(1, MAX / Math.max(w, h));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+        var ctx = cv.getContext('2d');
+        if (!ctx) { cb(e.target.result); return; }
+        ctx.fillStyle = '#111'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        var q = .85, url = cv.toDataURL('image/jpeg', q);
+        while (url.length > 900 * 1024 && q > .45) { q -= .1; url = cv.toDataURL('image/jpeg', q); }
+        cb(url);
+      };
+      img.onerror = function () { alert('这张照片读不出来，换一张试试'); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  $('filePhoto').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    var key = pendingPhotoKey;
+    this.value = ''; pendingPhotoKey = null;
+    if (!f || !key) return;
+    if (f.size > 8 * 1024 * 1024) { alert('图片超过 8MB，换一张小点的。'); return; }
+    shrinkPhoto(f, function (url) {
+      if (window.MYLPhoto) MYLPhoto.put(key, url);
+      var logged = !!(window.MYLStampSync && MYLStampSync.isLoggedIn());
+      /* 局部更新对应卡片 */
+      Array.prototype.forEach.call(document.querySelectorAll('.tk-photo[data-pk]'), function (b) {
+        if (b.getAttribute('data-pk') === key) b.innerHTML = '<img src="' + url + '" alt="" loading="lazy" />';
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.tk-photo-btn'), function (b) {
+        if (b.getAttribute('data-pk') === key) b.innerHTML = '<i class="fas fa-camera"></i> 换照片';
+      });
+      fillExif();
+      var withImg = REC.filter(function (r) { return window.MYLPhoto && MYLPhoto.get(r.key); });
+      if (withImg.length && $('coverBg')) {
+        $('coverBg').style.backgroundImage = 'url("' + MYLPhoto.get(withImg[withImg.length - 1].key) + '")';
+      }
+      if (window.MYLStampSync && logged) {
+        MYLStampSync.uploadPhoto(key, url).then(function (ok) {
+          alert(ok ? '照片已保存，并已备份到云端。' : '照片已保存到本机；云端备份失败，可再点一次重试。');
+        });
+      } else {
+        alert('照片已保存到本机；当前未登录，不会上传云端。');
+      }
+    });
+  });
 
   /* ================= 11. 年度卡存图 ================= */
   $('btnSaveWrap').addEventListener('click', function () {
